@@ -752,6 +752,154 @@
         "comprobado": "2026-12-08",
         "estado": "manual"
       }
+    ],
+    "barniz": [
+      {
+        "id": "barniz-obramat-0",
+        "tienda": "Obramat",
+        "producto": "Barniz acrílico satinado poliuretano incoloro, 750 ml",
+        "l": 0.75,
+        "rend": 9,
+        "precio": 11.99,
+        "url": "https://www.obramat.es/productos/barniz-acrilico-satinado-poliuretano-750ml-incoloro-25035163.html",
+        "nota": "Al agua, para interior. Rinde 8-10 m² por litro y mano.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      },
+      {
+        "id": "barniz-leroymerlin-1",
+        "tienda": "Leroy Merlin",
+        "producto": "Barniz interior Luxens incoloro mate, 750 ml",
+        "l": 0.75,
+        "rend": 12,
+        "precio": 12.79,
+        "url": "https://www.leroymerlin.es/productos/barniz-de-madera-interior-luxens-incoloro-acabado-mate-para-mobiliario-liquido-de-750-ml-base-agua-16699774.html",
+        "nota": "Al agua, para muebles de interior. Rinde unos 12 m² por litro y mano.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      }
+    ],
+    "aceite": [
+      {
+        "id": "aceite-obramat-0",
+        "tienda": "Obramat",
+        "producto": "Aceite de linaza Promade, 750 ml",
+        "l": 0.75,
+        "rend": 10,
+        "precio": 5.95,
+        "url": "https://www.obramat.es/productos/aceite-de-linaza-promade-750ml-10649856.html",
+        "nota": "El rendimiento (10 m² por litro y mano) es aproximado: confírmalo en el bote.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      },
+      {
+        "id": "aceite-obramat-1",
+        "tienda": "Obramat",
+        "producto": "Aceite de teca Promade, 750 ml",
+        "l": 0.75,
+        "rend": 9,
+        "precio": 6.69,
+        "url": "https://www.obramat.es/productos/aceite-de-teca-promade-750ml-teca-25084825.html",
+        "nota": "Precio de una copia de octubre: confírmalo en la ficha.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      },
+      {
+        "id": "aceite-leroymerlin-2",
+        "tienda": "Leroy Merlin",
+        "producto": "Aceite de teca Luxens incoloro, 750 ml",
+        "l": 0.75,
+        "rend": 12,
+        "precio": 13.49,
+        "url": "https://www.leroymerlin.es/productos/aceite-de-teca-color-incoloro-para-mobiliario-luxens-mate-750-ml-base-agua-88831733.html",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      }
+    ],
+    "pintura": [
+      {
+        "id": "pintura-obramat-0",
+        "tienda": "Obramat",
+        "producto": "Esmalte acrílico satinado blanco, 750 ml",
+        "l": 0.75,
+        "rend": 13,
+        "precio": 8.4,
+        "url": "https://www.obramat.es/productos/esmalte-acrilico-satinado-750ml-blanco-25069077.html",
+        "nota": "Al agua. Rinde 12-15 m² por litro y mano.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      },
+      {
+        "id": "pintura-leroymerlin-1",
+        "tienda": "Leroy Merlin",
+        "producto": "Esmalte Titanlux ecológico blanco satinado, 750 ml",
+        "l": 0.75,
+        "rend": 10,
+        "precio": 16.95,
+        "url": "https://www.leroymerlin.es/productos/esmalte-de-interior-ecologico-titanlux-color-blanco-satinado-750ml-para-puertas-ventanas-radiadores-y-muebles-81881037.html",
+        "nota": "Precio de una copia de septiembre: confírmalo en la ficha.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      }
+    ],
+    "lija": [
+      {
+        "id": "lija-obramat-0",
+        "tienda": "Obramat",
+        "producto": "Pliego de lija de papel, grano 120 (23×28 cm)",
+        "grano": 120,
+        "ud": 1,
+        "precio": 0.25,
+        "url": "https://www.obramat.es/productos/pliego-de-lija-papel-grano-120-10754373.html",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      },
+      {
+        "id": "lija-obramat-1",
+        "tienda": "Obramat",
+        "producto": "Pliego de lija de papel, grano 180 (23×28 cm)",
+        "grano": 180,
+        "ud": 1,
+        "precio": 0.25,
+        "url": "https://www.obramat.es/productos/pliego-de-lija-papel-grano-180-10754380.html",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      },
+      {
+        "id": "lija-leroymerlin-2",
+        "tienda": "Leroy Merlin",
+        "producto": "Papel de lija Dexter, grano 120 (23×28 cm)",
+        "grano": 120,
+        "ud": 1,
+        "precio": 0.52,
+        "url": "https://www.leroymerlin.es/productos/papel-de-lija-dexter-con-grano-de-120-81897185.html",
+        "nota": "Precio de una copia de octubre: confírmalo en la ficha.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      },
+      {
+        "id": "lija-leroymerlin-3",
+        "tienda": "Leroy Merlin",
+        "producto": "Papel de lija Dexter, grano 180 (23×28 cm)",
+        "grano": 180,
+        "ud": 1,
+        "precio": 0.52,
+        "url": "https://www.leroymerlin.es/productos/papel-de-lija-dexter-con-grano-de-180-81897186.html",
+        "nota": "Precio de una copia de octubre: confírmalo en la ficha.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-08",
+        "estado": "manual"
+      }
     ]
   }
 }
