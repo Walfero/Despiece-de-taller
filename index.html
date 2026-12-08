@@ -137,6 +137,14 @@ td.ok { width: 18px; color: var(--muted); }
 .montaje { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; }
 @media (max-width: 760px) { .montaje { grid-template-columns: minmax(0, 1fr); } }
 .montaje h3 { margin-bottom: 6px; }
+.uniones-def { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 12px; margin-bottom: 12px; }
+.uniones-def label { flex-basis: 100%; }
+.uniones-def select { max-width: 22em; }
+.tabla-uniones { overflow-x: auto; margin-bottom: 12px; }
+.tabla-uniones select { min-width: 9em; }
+.solo-print { display: none; }
+@media (max-width: 600px) { .tabla-uniones table, .tabla-uniones tbody, .tabla-uniones tr, .tabla-uniones td { display: block; } .tabla-uniones thead { display: none; } .tabla-uniones tr { border-bottom: 1px solid var(--line); padding: 6px 0; } .tabla-uniones td { border: 0; padding: 2px 0; } .tabla-uniones td:first-child { font-weight: 600; } .tabla-uniones select { width: 100%; } }
+@media print { .solo-print { display: inline; } #montaje select { display: none; } }
 ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .pzctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 4px; }
 .pzctrl .chk { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; font-size: 13px; }
@@ -272,8 +280,8 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
   </section>
 
   <section class="card t-salvia planos-card" id="montaje-card">
-    <h2>Montaje y tornillería</h2>
-    <p class="hint">Según las medidas de la plantilla. Si has cambiado piezas a mano, revísalo.</p>
+    <h2>Montaje, uniones y ferretería</h2>
+    <p class="hint">Según las medidas de la plantilla. Elige cómo unir las piezas: tornillo, clavo, espiga con cola o galleta con cola, para todo el proyecto o unión por unión. Si has cambiado piezas a mano, revísalo.</p>
     <div id="montaje"></div>
   </section>
 </main>
@@ -336,6 +344,41 @@ let CATALOGO = {
   tirador: [
     { tienda: 'Obramat', producto: 'Tirador de aluminio gris', precio: 2.88, url: 'https://www.obramat.es/productos/tirador-mueble-aluminio-gris-1ud-10091361.html', nota: 'Mira la distancia entre tornillos en la ficha.' },
     { tienda: 'Leroy Merlin', producto: 'Tirador REI gris, 128 mm entre ejes', seccion: '128 mm', precio: 2.29, url: 'https://www.leroymerlin.es/productos/tirador-mueble-rei-gris-plata-distancia-entre-eje-128-mm-11499831.html' },
+  ],
+  // Ferretería: d × l en mm, ud = unidades del paquete (gramos en la cola), n = número de galleta.
+  tornillo: [
+    { tienda: 'Obramat', producto: 'Tornillos para madera 3,5×16 (300 ud)', d: 3.5, l: 16, ud: 300, precio: 7.50, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-3-5x16mm-300uds-10290133.html' },
+    { tienda: 'Obramat', producto: 'Tornillos para madera 3,5×30 (200 ud)', d: 3.5, l: 30, ud: 200, precio: 6.40, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-3-5x30mm-200uds-10290161.html' },
+    { tienda: 'Obramat', producto: 'Tornillos para madera 4×30 (150 ud)', d: 4, l: 30, ud: 150, precio: 6.74, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-4x30mm-150uds-10290210.html' },
+    { tienda: 'Obramat', producto: 'Tornillos para madera 4×40 (400 ud)', d: 4, l: 40, ud: 400, precio: 14.99, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-4x40mm-400uds-10258941.html' },
+    { tienda: 'Obramat', producto: 'Tornillos para madera 4×45 (200 ud)', d: 4, l: 45, ud: 200, precio: 3.13, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-4x45mm-200uds-10982020.html', nota: 'Precio muy bajo: confírmalo en la ficha.' },
+    { tienda: 'Obramat', producto: 'Tornillos para madera 4×50 (100 ud)', d: 4, l: 50, ud: 100, precio: 6.10, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-4x50mm-100uds-10503654.html' },
+    { tienda: 'Obramat', producto: 'Tirafondos 6×40 (200 ud)', d: 6, l: 40, ud: 200, precio: 6.40, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-6x40mm-200uds-10982006.html' },
+    { tienda: 'Obramat', producto: 'Tirafondos 6×80 (100 ud)', d: 6, l: 80, ud: 100, precio: 5.98, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-6x80mm-100uds-10285611.html' },
+    { tienda: 'Obramat', producto: 'Tirafondos 6×120 (100 ud)', d: 6, l: 120, ud: 100, precio: 9.49, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-6x120mm-100uds-10982202.html' },
+  ],
+  clavo: [
+    { tienda: 'Obramat', producto: 'Puntas cabeza plana 2,25×25 (500 ud)', d: 2.25, l: 25, ud: 500, precio: 3.13, url: 'https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-2-25x25mm-500uds-10510976.html' },
+    { tienda: 'Obramat', producto: 'Puntas cabeza plana 2,5×40 (500 ud)', d: 2.5, l: 40, ud: 500, precio: 6.06, url: 'https://www.obramat.es/productos/clavo-de-acero-de-cabeza-plana-2-50x40mm-500uds-10511046.html' },
+    { tienda: 'Obramat', producto: 'Puntas cabeza plana 3,4×50 (100 ud)', d: 3.4, l: 50, ud: 100, precio: 2.42, url: 'https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-3-40x50mm-100uds-10511130.html' },
+    { tienda: 'Obramat', producto: 'Puntas cabeza plana 2,5×50 (500 ud)', d: 2.5, l: 50, ud: 500, precio: 6.49, url: 'https://www.obramat.es/productos/punta-cabeza-plana-2-50-x-50-mm-index-500-uds-10511053.html' },
+    { tienda: 'Obramat', producto: 'Puntas cabeza plana 2,9×60 (300 ud)', d: 2.9, l: 60, ud: 300, precio: 5.19, url: 'https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-2-90x60mm-300uds-10511081.html' },
+    { tienda: 'Obramat', producto: 'Puntas cabeza plana 3,4×60 (100 ud)', d: 3.4, l: 60, ud: 100, precio: 3.03, url: 'https://www.obramat.es/productos/clavo-de-acero-de-cabeza-plana-3-40x60mm-100uds-10507441.html' },
+    { tienda: 'Obramat', producto: 'Puntas cabeza plana 3,4×70 (100 ud)', d: 3.4, l: 70, ud: 100, precio: 3.35, url: 'https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-3-40x70mm-100uds-10511144.html' },
+  ],
+  espiga: [
+    { tienda: 'Obramat', producto: 'Espigas de madera 6×30 (50 ud)', d: 6, l: 30, ud: 50, precio: 1.75, url: 'https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-6x30mm-50uds-10742522.html' },
+    { tienda: 'Obramat', producto: 'Espigas de madera 8×40 (40 ud)', d: 8, l: 40, ud: 40, precio: 1.75, url: 'https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-8x40mm-40uds-10742543.html' },
+    { tienda: 'Obramat', producto: 'Espigas de madera 8×40 (150 ud)', d: 8, l: 40, ud: 150, precio: 3.39, url: 'https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-8x40mm-150uds-10742550.html' },
+    { tienda: 'Obramat', producto: 'Espigas de madera 10×40 (25 ud)', d: 10, l: 40, ud: 25, precio: 1.77, url: 'https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-10x40mm-25uds-10742564.html' },
+  ],
+  galleta: [
+    { tienda: 'Obramat', producto: 'Galletas nº 0, 47×16 (100 ud)', n: 0, ud: 100, precio: 0.60, url: 'https://www.obramat.es/productos/galletas-de-madera-para-ensamblar-num-00-47x16mm-100-uds-10793132.html', nota: 'Precio muy bajo: confírmalo en la ficha.' },
+    { tienda: 'Obramat', producto: 'Galletas nº 20, 56×23 (100 ud)', n: 20, ud: 100, precio: 6.64, url: 'https://www.obramat.es/productos/galletas-de-madera-para-ensamblar-num-20-56x23mm-100uds-10793272.html' },
+  ],
+  cola: [
+    { tienda: 'Obramat', producto: 'Cola blanca con aplicador, 750 g', ud: 750, precio: 3.59, url: 'https://www.obramat.es/productos/cola-blanca-con-autoaplicador-750g-10890271.html' },
+    { tienda: 'Leroy Merlin', producto: 'Cola blanca Ceys para madera, 750 g', ud: 750, precio: 10.09, url: 'https://www.leroymerlin.es/productos/cola-blanca-ceys-750-gr-para-madera-resiste-a-las-vibraciones-para-unir-materiales-17578855.html' },
   ],
 };
 // Papel de un material en el catálogo de precios, deducido de su nombre (p. ej. «Melamina blanca 16 mm», «DM 3 mm»).
@@ -631,13 +674,19 @@ function compute() {
   });
 
   const mont = montajeDe(state.tipo, state.tpl || {});
-  if (mont && mont.torn.length) shop.push('', 'Tornillería (aprox., con un 10 % de más; según la plantilla):', ...mont.torn.map(x => `  ${x.medida}: ${fmt(x.n)} ud. (${x.uso})`));
+  const ferr = mont ? mont.lista : [];
+  if (ferr.length) {
+    shop.push('', 'Ferretería y cola (aprox., con un 10 % de más; según la plantilla y las uniones elegidas):',
+      ...ferr.map(x => `  ${ferrTxt(x)} (${[...new Set(x.usos)].join('; ')})` + (x.pack ? `\n    → ${packTxt(x)}` : '')));
+    ferr.forEach(x => { if (x.pack) { cost += x.pack.coste; anyCost = true; } });
+  }
   shop.unshift(`Corte de sierra: ${fmt(kerf)} mm. Medidas en mm.`, '');
   shopText = shop.join('\n');
   $('#shop').textContent = shopText;
-  const shown = compras.filter(c => c.n > 0);
-  $('#buy').innerHTML = shown.length ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
-    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td><a href="${esc(c.of.url)}" target="_blank" rel="noopener">${esc(c.of.tienda)} · ${esc(c.of.producto)}</a>${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') +
+  const shown = compras.filter(c => c.n > 0), ferrBuy = ferr.filter(x => x.pack);
+  const ferrFilas = ferrBuy.map(x => `<tr><td>${esc(x.tipo === 'cola' ? 'Cola' : NOMBRE_FERR[x.tipo] + ' ' + x.medida)}</td><td><a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}</td><td class="n">${x.pack.p} × ${eurTxt(x.pack.o.precio)}</td><td class="n">${eurTxt(x.pack.coste)}</td></tr>`).join('');
+  $('#buy').innerHTML = shown.length || ferrBuy.length ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
+    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td><a href="${esc(c.of.url)}" target="_blank" rel="noopener">${esc(c.of.tienda)} · ${esc(c.of.producto)}</a>${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + ferrFilas +
     `</tbody></table><p class="hint">Precios revisados a mano en las webs de las tiendas (última vez: ${PRECIOS_FECHA}), con IVA. Pueden variar según la tienda; confírmalos antes de comprar.</p>` : '<p class="hint">Ningún material tiene tienda asignada.</p>';
   $('#plans').innerHTML = plans || '<p class="hint">Añade piezas para ver los planos de corte.</p>';
   if (tempAlert) alerts.unshift(tempAlert);
@@ -1116,86 +1165,258 @@ function renderHoja() {
 }
 $('#hoja-btn').addEventListener('click', () => { renderHoja(); imprimir('hoja-taller'); });
 
-/* ---------- Montaje y tornillería ---------- */
-// Medidas habituales de tornillo (mm) y redondeos.
+/* ---------- Montaje, uniones y ferretería ---------- */
+// Medidas habituales (mm) y redondeos.
 const LARGOS_TORN = [10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200];
 const tornHasta = (mm) => LARGOS_TORN.find(x => x >= mm) || 200;          // el primero que llega
 const tornMax = (mm) => [...LARGOS_TORN].reverse().find(x => x <= mm) || 10; // el más largo que no atraviesa
 const conMargen = (n) => Math.ceil(n * 1.1);
+// Puntas de cabeza plana: largo → diámetro habitual.
+const CLAVOS = [[20, 1.4], [25, 2.25], [30, 1.8], [40, 2.5], [50, 2.5], [60, 2.9], [70, 3.4], [80, 3.4], [90, 3.9], [100, 4.4]];
+const clavoHasta = (mm) => CLAVOS.find(x => x[0] >= mm) || CLAVOS[CLAVOS.length - 1];
+const dTxt = (d) => String(d).replace('.', ',');
 
-function montajeDe(tipo, t) {
-  const T = TEMPLATES[tipo]; if (!T || T.build(t).errors.length) return null;
-  const pasos = [], torn = [], notas = [];
-  const add = (uso, medida, n) => { if (n > 0) torn.push({ uso, medida, n: conMargen(n) }); };
+// Formas de unir. «testa»: la testa (el extremo) de una pieza contra la cara de otra; «cara»: una pieza plana encima de otra (tapa, trasera, fondo); «fijo»: herrajes con sus tornillos.
+const METODOS = {
+  tornillo: 'Tornillo',
+  clavo: 'Clavo (puntas)',
+  espiga: 'Espiga (taco de madera) y cola',
+  galleta: 'Galleta y cola',
+};
+const METODO_DEF = 'tornillo';
+const esMetodo = (v) => typeof v === 'string' && Object.prototype.hasOwnProperty.call(METODOS, v);
+function metodosPosibles(j) {
+  if (j.clase === 'fijo') return ['tornillo'];
+  if (j.clase === 'cara') return ['tornillo', 'clavo'];
+  const r = ['tornillo'];
+  if (j.pasa <= 30) r.push('clavo');
+  if (Math.min(j.pasa, j.recibe) >= 12) r.push('espiga');
+  if (Math.min(j.pasa, j.recibe) >= 12 && j.ancho >= 55) r.push('galleta');
+  return r;
+}
+const unionesDeProyecto = (p) => {
+  const u = (p && p.uniones) || {};
+  return { def: esMetodo(u.def) ? u.def : METODO_DEF, por: (u.por && typeof u.por === 'object') ? u.por : {} };
+};
+// Método de una unión: el suyo, si lo tiene y se puede; si no, el del proyecto; si tampoco se puede, tornillo.
+function metodoDe(j, u) {
+  const pos = metodosPosibles(j);
+  const propio = u.por[j.id];
+  if (propio && pos.includes(propio)) return { m: propio, propio: true };
+  return { m: pos.includes(u.def) ? u.def : 'tornillo', propio: false, noSe: j.clase === 'testa' && !pos.includes(u.def) };
+}
+const flojo = (nombre) => /melamin|\bdm\b|mdf|aglomerad/i.test(String(nombre || ''));
+
+// Lo que lleva una unión con un método: piezas de ferretería, gramos de cola y una línea para el taller.
+function herrajeDe(j, metodo) {
+  const items = [], avisos = []; let cola = 0, detalle = '';
+  const add = (tipo, d, l, n, medida) => { if (n > 0) items.push({ tipo, d, l, n: conMargen(n), medida, uso: j.uso }); };
+  const colaTesta = () => { cola += j.n * j.ancho * j.recibe * 250 / 1e6; };
+  if (j.clase === 'fijo') {
+    add('tornillo', j.fijo.d, j.fijo.l, j.fijo.n, j.fijo.medida);
+    detalle = `${fmt(conMargen(j.fijo.n))} tornillos ${j.fijo.medida}.`;
+  } else if (metodo === 'tornillo') {
+    const { d, l } = j.torn, n = j.clase === 'testa' ? j.n * j.torn.porUnion : j.torn.n;
+    add('tornillo', d, l, n, `${dTxt(d)} × ${l}`);
+    detalle = j.clase === 'testa' ? `${j.torn.porUnion} tornillos ${dTxt(d)} × ${l} por unión. Pretaladra con broca de ${dTxt(Math.max(2, d - 1.5))} mm y avellana.` : `Tornillos ${dTxt(d)} × ${l}, uno cada ${fmt(j.sep)} mm.`;
+    if (j.maciza) { colaTesta(); detalle += ' Encola también la unión.'; }
+  } else if (metodo === 'clavo') {
+    if (j.clase === 'testa') {
+      const [l, d] = clavoHasta(2.5 * j.pasa), por = Math.max(2, Math.ceil(j.ancho / 80));
+      add('clavo', d, l, j.n * por, `${dTxt(d)} × ${l}`);
+      colaTesta();
+      detalle = `${por} puntas ${dTxt(d)} × ${l} por unión, un poco cruzadas entre sí. Encola antes de clavar.`;
+      if (flojo(j.tab)) avisos.push(`${j.uso}: los clavos sujetan poco en el canto de melamina o DM. Mejor tornillo o espiga.`);
+    } else {
+      const [l, d] = clavoHasta(j.pasa + Math.min(j.recibe - 3, Math.max(15, 2 * j.pasa)));
+      const sep = Math.round(j.sep * 0.6 / 10) * 10;
+      add('clavo', d, l, Math.ceil(j.torn.n * j.sep / sep), `${dTxt(d)} × ${l}`);
+      detalle = `Puntas ${dTxt(d)} × ${l}, una cada ${fmt(sep)} mm.`;
+      if (j.pasa > 12) avisos.push(`${j.uso}: clavada no se puede desmontar. Si quieres poder quitarla, usa tornillo.`);
+    }
+  } else if (metodo === 'espiga') {
+    const t = Math.min(j.pasa, j.recibe), [d, l] = t < 16 ? [6, 30] : t <= 30 ? [8, 40] : [10, 40];
+    const por = Math.max(2, Math.floor(j.ancho / 100) + 1);
+    const cara = Math.round(Math.min(l / 2, j.pasa - 5)), testa = l - cara + 2;
+    add('espiga', d, l, j.n * por, `${d} × ${l}`);
+    colaTesta(); cola += conMargen(j.n * por) * 1;
+    detalle = `${por} espigas ${d} × ${l} por unión, a ${fmt(j.ancho / por)} mm entre ellas. Broca de ${d} mm: ${fmt(cara)} mm de hondo en la cara y ${fmt(testa)} mm en la testa.`;
+  } else if (metodo === 'galleta') {
+    const t = Math.min(j.pasa, j.recibe), nn = t < 15 ? 0 : t < 18 ? 10 : 20;
+    const por = Math.max(1, Math.round(j.ancho / 150));
+    add('galleta', nn, 0, j.n * por, `nº ${nn}`);
+    colaTesta(); cola += conMargen(j.n * por) * 1.5;
+    detalle = `${por} ${por === 1 ? 'galleta' : 'galletas'} nº ${nn} por unión, ranura centrada en el grosor. Hace falta galletera y sargentos.`;
+    if (j.maciza) avisos.push(`${j.uso}: en madera maciza gruesa la galleta sola aguanta poco. Mejor espiga o tornillo.`);
+  }
+  return { items, cola, detalle, avisos };
+}
+
+// Uniones de cada plantilla, con las medidas que se usan para calcular.
+function unionesDe(tipo, t) {
+  const J = [];
   if (tipo === 'banco') {
-    const L = num(t.largo), A = num(t.ancho), v = num(t.vuelo), r = num(t.rueda), P = num(t.pata), g = num(t.travG), tc = num(t.travC), tg = num(t.tapaG), bg = num(t.baldaG);
-    const FL = L - 2 * v, FW = A - 2 * v, nI = Math.max(0, Math.floor(num(t.nInter))), ab = alturaBajoDe(t);
-    add('Travesaños a las patas (2 por unión, atravesando la pata)', `6 × ${tornHasta(P + 50)}`, 16 * 2);
-    if (nI) add('Travesaños intermedios (2 por extremo)', `6 × ${tornHasta(g + 50)}`, nI * 2 * 2);
-    add('Tapa a los travesaños (cada 25 cm)', `4 × ${tornHasta(tg + 25)}`, Math.ceil(2 * (FL + FW) / 250) + nI * Math.ceil(FW / 250));
-    if (t.balda === 'si') add('Balda a los travesaños bajos (cada 30 cm)', `4 × ${tornHasta(bg + 25)}`, Math.ceil(2 * (FL - 2 * P) / 300) + 2);
-    add('Ruedas (4 por rueda)', '6 × 40 (tirafondo)', 16);
+    const L = num(t.largo), A = num(t.ancho), v = num(t.vuelo), P = num(t.pata), g = num(t.travG), tc = num(t.travC), tg = num(t.tapaG), bg = num(t.baldaG);
+    const FL = L - 2 * v, FW = A - 2 * v, nI = Math.max(0, Math.floor(num(t.nInter)));
+    J.push({ id: 'trav-pata', uso: 'Travesaños a las patas', clase: 'testa', n: 16, pasa: P, recibe: g, ancho: tc, maciza: true, torn: { d: 6, l: tornHasta(P + 50), porUnion: 2 } });
+    if (nI) J.push({ id: 'inter', uso: 'Travesaños intermedios a los largos', clase: 'testa', n: nI * 2, pasa: g, recibe: g, ancho: tc, maciza: true, torn: { d: 6, l: tornHasta(g + 50), porUnion: 2 } });
+    J.push({ id: 'tapa', uso: 'Tapa a los travesaños', clase: 'cara', pasa: tg, recibe: g, sep: 250, torn: { d: 4, l: tornHasta(tg + 25), n: Math.ceil(2 * (FL + FW) / 250) + nI * Math.ceil(FW / 250) } });
+    if (t.balda === 'si') J.push({ id: 'balda', uso: 'Balda a los travesaños bajos', clase: 'cara', pasa: bg, recibe: g, sep: 300, torn: { d: 4, l: tornHasta(bg + 25), n: Math.ceil(2 * (FL - 2 * P) / 300) + 2 } });
+    J.push({ id: 'ruedas', uso: 'Ruedas (4 por rueda)', clase: 'fijo', fijo: { d: 6, l: 40, n: 16, medida: '6 × 40 (tirafondo)' } });
+  } else if (tipo === 'estanteria') {
+    const H = num(t.alto), W = num(t.ancho), D = num(t.fondo), g = num(t.grosor), z = num(t.zocalo), tr = num(t.traseraG);
+    const { n } = baldasDe(t);
+    J.push({ id: 'cuerpo', uso: 'Techo, suelo y baldas a los laterales', clase: 'testa', n: 2 * (2 + n), pasa: g, recibe: g, ancho: D, tab: t.mat, torn: { d: 4, l: tornHasta(g + 30), porUnion: 3 } });
+    if (z > 0) J.push({ id: 'zocalo', uso: 'Zócalo a los laterales', clase: 'testa', n: 2, pasa: g, recibe: g, ancho: z, tab: t.mat, torn: { d: 4, l: tornHasta(g + 30), porUnion: 2 } });
+    if (t.trasera === 'si') J.push({ id: 'trasera', uso: 'Trasera', clase: 'cara', pasa: tr, recibe: g, sep: 150, torn: { d: 3.5, l: tornHasta(tr + 13), n: Math.ceil(2 * (H + W) / 150) + n * Math.ceil(W / 200) } });
+  } else if (tipo === 'mesa') {
+    const L = num(t.largo), A = num(t.ancho), v = num(t.vuelo), P = num(t.pata), fg = num(t.faldG), fc = num(t.faldC), tg = num(t.tapaG);
+    const fl = L - 2 * v - 2 * P, fcorto = A - 2 * v - 2 * P, esc = 2 * Math.ceil(fl / 400) + 2 * Math.ceil(fcorto / 400);
+    J.push({ id: 'fald-pata', uso: 'Faldones a las patas', clase: 'testa', n: 8, pasa: P, recibe: fg, ancho: fc, maciza: true, torn: { d: 6, l: tornHasta(P + 50), porUnion: 2 } });
+    J.push({ id: 'escuadras', uso: `Escuadras para sujetar la tapa (${esc} escuadras, 4 tornillos cada una)`, clase: 'fijo', fijo: { d: 3.5, l: tornMax(tg - 3), n: esc * 4, medida: `3,5 × ${tornMax(tg - 3)}` } });
+  } else if (tipo === 'cajonera') {
+    const W = num(t.ancho), H = num(t.alto), D = num(t.fondo), g = num(t.grosor), fg = num(t.fondoG), G = num(t.guia), hol = num(t.holgura);
+    const n = Math.max(1, Math.floor(num(t.nCaj))), Hi = H - 2 * g, bw = W - 2 * g - hol, bh = Math.floor(Hi / n - 30);
+    J.push({ id: 'cuerpo', uso: 'Cuerpo: techo y base a los laterales', clase: 'testa', n: 4, pasa: g, recibe: g, ancho: D, tab: t.mat, torn: { d: 4, l: tornHasta(g + 30), porUnion: 3 } });
+    J.push({ id: 'cajas', uso: 'Cajas: delantera y trasera a los laterales', clase: 'testa', n: 4 * n, pasa: g, recibe: g, ancho: bh, tab: t.mat, torn: { d: 4, l: tornHasta(g + 20), porUnion: 2 } });
+    J.push({ id: 'fondos', uso: 'Fondos de cajón', clase: 'cara', pasa: fg, recibe: g, sep: 100, torn: { d: 3.5, l: tornHasta(fg + 13), n: n * Math.ceil(2 * (G + bw) / 100) } });
+    J.push({ id: 'trasera', uso: 'Trasera del mueble', clase: 'cara', pasa: fg, recibe: g, sep: 150, torn: { d: 3.5, l: tornHasta(fg + 13), n: Math.ceil(2 * (H + W) / 150) } });
+    J.push({ id: 'guias', uso: 'Guías, si no traen tornillos (unos 12 por par)', clase: 'fijo', fijo: { d: 3.5, l: 16, n: 12 * n, medida: '3,5 × 16' } });
+    J.push({ id: 'frentes', uso: 'Frentes a las cajas, desde dentro (4 por frente)', clase: 'fijo', fijo: { d: 4, l: tornMax(2 * g - 4), n: 4 * n, medida: `4 × ${tornMax(2 * g - 4)}` } });
+    if (t.tirador === 'si') J.push({ id: 'tiradores', uso: 'Tiradores, si no traen tornillos (2 por tirador)', clase: 'fijo', fijo: { d: 0, l: tornHasta(g + 10), n: 2 * n, medida: `M4 × ${tornHasta(g + 10)}` } });
+  }
+  return J;
+}
+
+// Junta lo que lleva cada unión: líneas de ferretería sumadas por medida, cola y el paquete más barato del catálogo.
+const NOMBRE_FERR = { tornillo: 'Tornillos', clavo: 'Puntas', espiga: 'Espigas', galleta: 'Galletas' };
+function ferreteriaDe(uniones, u) {
+  const filas = [], avisos = [], lineas = new Map(); let cola = 0;
+  uniones.forEach(j => {
+    const me = metodoDe(j, u), h = herrajeDe(j, me.m);
+    filas.push({ j, m: me.m, propio: me.propio, noSe: me.noSe, detalle: h.detalle });
+    avisos.push(...h.avisos); cola += h.cola;
+    h.items.forEach(it => {
+      const k = `${it.tipo}|${it.medida}`;
+      const x = lineas.get(k) || { ...it, n: 0, usos: [] };
+      x.n += it.n; x.usos.push(it.uso); lineas.set(k, x);
+    });
+  });
+  const lista = [...lineas.values()].map(x => ({ ...x, pack: paqueteDe(x) }));
+  if (cola > 0) { const g = Math.ceil(cola * 1.2 / 10) * 10; const x = { tipo: 'cola', medida: 'blanca (vinílica) para madera', n: g, usos: ['Uniones encoladas'] }; x.pack = paqueteDe(x); lista.push(x); }
+  return { filas, lista, avisos: [...new Set(avisos)] };
+}
+// Paquete del catálogo que cubre la cantidad por menos dinero.
+function paqueteDe(x) {
+  const of = (CATALOGO[x.tipo] || []).filter(o => o.ud > 0 && (
+    x.tipo === 'cola' ? true :
+    x.tipo === 'galleta' ? o.n === x.d :
+    x.tipo === 'clavo' ? o.l === x.l && Math.abs(o.d - x.d) <= 0.5 :
+    o.d === x.d && o.l === x.l));
+  let best = null;
+  of.forEach(o => { const p = Math.ceil(x.n / o.ud), c = p * o.precio; if (!best || c < best.coste || (c === best.coste && p * o.ud < best.p * best.o.ud)) best = { o, p, coste: c }; });
+  return best;
+}
+
+function montajeDe(tipo, t, uni) {
+  const T = TEMPLATES[tipo]; if (!T || T.build(t).errors.length) return null;
+  const u = uni || unionesDeProyecto(state);
+  const pasos = [], notas = [];
+  const uniones = unionesDe(tipo, t), ferr = ferreteriaDe(uniones, u);
+  const usa = (m) => ferr.filas.some(f => f.m === m && f.j.clase !== 'fijo');
+  if (tipo === 'banco') {
+    const L = num(t.largo), A = num(t.ancho), v = num(t.vuelo), r = num(t.rueda), P = num(t.pata), g = num(t.travG);
+    const FL = L - 2 * v, nI = Math.max(0, Math.floor(num(t.nInter))), ab = alturaBajoDe(t);
     pasos.push('Corta y lija todas las piezas y escribe a lápiz el nombre de cada una.',
-      `Monta los dos lados cortos: dos patas con un travesaño corto arriba, enrasado con la cabeza de las patas, y otro abajo con su cara de arriba a ${fmt(ab - r)} mm del pie de la pata. Encola y atornilla; comprueba la escuadra.`,
-      'Une los dos lados con los travesaños largos, a las mismas alturas. Los tornillos de los travesaños largos y cortos se cruzan dentro de la pata: desplaza unos 20 mm los de un lado. Mide las dos diagonales del bastidor: tienen que ser iguales.');
+      `Monta los dos lados cortos: dos patas con un travesaño corto arriba, enrasado con la cabeza de las patas, y otro abajo con su cara de arriba a ${fmt(ab - r)} mm del pie de la pata. Encola y une; comprueba la escuadra.`,
+      'Une los dos lados con los travesaños largos, a las mismas alturas.' + (metodoDe(uniones[0], u).m === 'tornillo' ? ' Los tornillos de los travesaños largos y cortos se cruzan dentro de la pata: desplaza unos 20 mm los de un lado.' : '') + ' Mide las dos diagonales del bastidor: tienen que ser iguales.');
     if (nI) pasos.push(`Reparte los ${nI} travesaños intermedios entre los largos de arriba, a ${fmt((FL - 2 * P - nI * g) / (nI + 1))} mm de hueco entre ellos.`);
     pasos.push('Atornilla las ruedas al pie de las patas. Pon las de freno al menos en dos esquinas opuestas.');
-    if (t.balda === 'si') pasos.push('Apoya la balda sobre los travesaños bajos y atorníllala.');
-    pasos.push(`Coloca la tapa centrada, con ${fmt(v)} mm de vuelo por cada lado, y atorníllala desde arriba a los travesaños. Avellana para que las cabezas no sobresalgan.`);
+    if (t.balda === 'si') pasos.push('Apoya la balda sobre los travesaños bajos y fíjala.');
+    pasos.push(`Coloca la tapa centrada, con ${fmt(v)} mm de vuelo por cada lado, y fíjala desde arriba a los travesaños. Avellana o embute las cabezas para que no sobresalgan.`);
   } else if (tipo === 'estanteria') {
-    const H = num(t.alto), W = num(t.ancho), g = num(t.grosor), z = num(t.zocalo), tr = num(t.traseraG);
+    const H = num(t.alto), z = num(t.zocalo);
     const { n, tops } = baldasDe(t);
-    add('Laterales a techo, suelo y baldas (3 por extremo)', `4 × ${tornHasta(g + 30)}`, 2 * (2 + n) * 3);
-    if (z > 0) add('Zócalo (2 por extremo)', `4 × ${tornHasta(g + 30)}`, 4);
-    if (t.trasera === 'si') add('Trasera (cada 15 cm por el borde y cada 20 cm en las baldas)', `3 × ${tornHasta(tr + 13)}`, Math.ceil(2 * (H + W) / 150) + n * Math.ceil(W / 200));
     pasos.push('Corta y lija las piezas.',
       n ? `Marca en la cara interior de los dos laterales, desde abajo, la cara de arriba de cada balda: ${tops.map(fmt).join(', ')} mm.` : 'Sin baldas intermedias: solo techo y suelo.',
-      `Atornilla el techo y el suelo a un lateral${z > 0 ? ` (el suelo, con su cara de abajo a ${fmt(z)} mm del borde)` : ''}, y luego el otro lateral. Pretaladra con broca de 3 mm y avellana.`);
-    if (z > 0) pasos.push('Mete el zócalo bajo el suelo, enrasado por delante, y atorníllalo a los laterales.');
-    if (n) pasos.push('Coloca las baldas en sus marcas y atorníllalas desde fuera de los laterales.');
-    if (t.trasera === 'si') pasos.push('Tumba el mueble boca abajo, mide las diagonales hasta que sean iguales y atornilla la trasera: es la que mantiene la escuadra.');
+      `Une el techo y el suelo a un lateral${z > 0 ? ` (el suelo, con su cara de abajo a ${fmt(z)} mm del borde)` : ''}, y luego el otro lateral.`);
+    if (z > 0) pasos.push('Mete el zócalo bajo el suelo, enrasado por delante, y únelo a los laterales.');
+    if (n) pasos.push('Coloca las baldas en sus marcas y fíjalas a los laterales.');
+    if (t.trasera === 'si') pasos.push('Tumba el mueble boca abajo, mide las diagonales hasta que sean iguales y fija la trasera: es la que mantiene la escuadra.');
     if (H > 1500) pasos.push('Fíjala a la pared con dos escuadras en la parte de arriba.');
   } else if (tipo === 'mesa') {
     const L = num(t.largo), A = num(t.ancho), v = num(t.vuelo), P = num(t.pata), tg = num(t.tapaG);
     const fl = L - 2 * v - 2 * P, fcorto = A - 2 * v - 2 * P, esc = 2 * Math.ceil(fl / 400) + 2 * Math.ceil(fcorto / 400);
-    add('Faldones a las patas (2 por unión, atravesando la pata)', `6 × ${tornHasta(P + 50)}`, 8 * 2);
-    add(`Escuadras para sujetar la tapa (${esc} escuadras, 4 tornillos cada una)`, `3,5 × ${tornMax(tg - 3)}`, esc * 4);
     pasos.push('Corta y lija las piezas.',
-      'Monta los dos lados cortos: dos patas con su faldón corto, enrasado con la cabeza de las patas. Encola y atornilla.',
-      'Une los dos lados con los faldones largos. Los tornillos de los dos faldones se cruzan dentro de la pata: desplaza unos 20 mm los de un lado. Mide las diagonales: tienen que ser iguales.',
+      'Monta los dos lados cortos: dos patas con su faldón corto, enrasado con la cabeza de las patas. Encola y une.',
+      'Une los dos lados con los faldones largos.' + (metodoDe(uniones[0], u).m === 'tornillo' ? ' Los tornillos de los dos faldones se cruzan dentro de la pata: desplaza unos 20 mm los de un lado.' : '') + ' Mide las diagonales: tienen que ser iguales.',
       `Pon la tapa boca abajo sobre una manta, centra encima el bastidor con ${fmt(v)} mm de vuelo por cada lado y fíjalo con ${esc} escuadras repartidas por los faldones.`);
     notas.push(`Los tornillos de las escuadras no pueden pasar de ${fmt(tg - 3)} mm, para que no atraviesen la tapa.`);
   } else if (tipo === 'cajonera') {
-    const W = num(t.ancho), H = num(t.alto), g = num(t.grosor), fg = num(t.fondoG), G = num(t.guia), hol = num(t.holgura);
+    const H = num(t.alto), W = num(t.ancho), g = num(t.grosor), G = num(t.guia), hol = num(t.holgura);
     const n = Math.max(1, Math.floor(num(t.nCaj))), Hi = H - 2 * g, bw = W - 2 * g - hol, bh = Math.floor(Hi / n - 30);
-    add('Cuerpo: techo y base a los laterales (3 por extremo)', `4 × ${tornHasta(g + 30)}`, 12);
-    add('Cajas: delantera y trasera a los laterales (2 por unión)', `4 × ${tornHasta(g + 20)}`, 8 * n);
-    add('Fondos de cajón (cada 10 cm)', `3 × ${tornHasta(fg + 13)}`, n * Math.ceil(2 * (G + bw) / 100));
-    add('Trasera del mueble (cada 15 cm)', `3 × ${tornHasta(fg + 13)}`, Math.ceil(2 * (H + W) / 150));
-    add('Guías, si no traen tornillos (unos 12 por par)', '3,5 × 16', 12 * n);
-    add('Frentes a las cajas, desde dentro (4 por frente)', `4 × ${tornMax(2 * g - 4)}`, 4 * n);
-    if (t.tirador === 'si') add('Tiradores, si no traen tornillos (2 por tirador)', `M4 × ${tornHasta(g + 10)}`, 2 * n);
     pasos.push('Corta y lija las piezas y pon los cantos antes de montar.',
-      'Monta el cuerpo: techo y base entre los dos laterales. Pretaladra y avellana.',
-      'Mide las diagonales hasta que sean iguales y atornilla la trasera para fijar la escuadra.',
+      'Monta el cuerpo: techo y base entre los dos laterales.',
+      'Mide las diagonales hasta que sean iguales y fija la trasera para mantener la escuadra.',
       `Atornilla la parte fija de las guías en los laterales del cuerpo, a ras del borde delantero. Cada cajón ocupa ${fmt(Hi / n)} mm de alto: pon cada guía a ${fmt(bh / 2)} mm por encima del fondo de su hueco y usa un taco de madera como plantilla para que queden todas iguales.`,
-      `Monta las cajas: la delantera y la trasera van entre los dos laterales. El fondo se clava por debajo. Cada caja queda de ${fmt(bw)} × ${fmt(bh)} × ${fmt(G)} mm.`,
+      `Monta las cajas: la delantera y la trasera van entre los dos laterales. El fondo se fija por debajo. Cada caja queda de ${fmt(bw)} × ${fmt(bh)} × ${fmt(G)} mm.`,
       'Atornilla la parte móvil de las guías en las cajas y mete los cajones.',
       'Pega cada frente a su caja con cinta de doble cara, dejando 3 mm entre frentes, y atorníllalo desde dentro de la caja.');
     if (t.tirador === 'si') pasos.push('Taladra y pon los tiradores, todos a la misma altura en su frente.');
     notas.push(`Comprueba la holgura que pide tu guía: aquí van ${fmt(hol)} mm entre las dos.`);
   }
-  notas.push('Cantidades aproximadas, con un 10 % de más.' + (tipo === 'banco' || tipo === 'mesa' ? ' Encola todas las uniones de madera maciza.' : ''));
-  return { pasos, torn, notas };
+  // Pasos de cada forma de unir, antes de montar.
+  const prep = [];
+  if (usa('tornillo')) prep.push('Tornillos: pretaladra y avellana, sobre todo cerca de los bordes y en tablero, para que no se abra.');
+  if (usa('clavo')) prep.push('Puntas: clava un poco inclinadas, alternando el ángulo, y hunde la cabeza con un botador.');
+  if (usa('espiga')) prep.push('Espigas: marca los agujeros de las dos piezas a la vez (con centradores de espiga o una guía de espigar), taladra con tope de profundidad, pon cola en los agujeros y en la testa y aprieta con sargentos.');
+  if (usa('galleta')) prep.push('Galletas: marca la línea de cada galleta en las dos piezas juntas, corta las ranuras con la galletera, encola las ranuras y aprieta con sargentos. Monta en seco antes para ver que encaja.');
+  if (prep.length) pasos.splice(1, 0, ...prep);
+  if (usa('espiga') || usa('galleta') || ferr.lista.some(x => x.tipo === 'cola')) notas.push('Deja secar la cola con los sargentos puestos al menos 30 minutos y no cargues el mueble hasta el día siguiente. Limpia la cola que rebose con un trapo húmedo.');
+  notas.push('Cantidades aproximadas, con un 10 % de más.');
+  return { pasos, notas, uniones, ...ferr, u };
 }
+
+const ferrTxt = (x) => x.tipo === 'cola' ? `Cola ${x.medida}: unos ${fmt(x.n)} g` : `${NOMBRE_FERR[x.tipo]} ${x.medida}: ${fmt(x.n)} ud.`;
+const packTxt = (x) => x.pack ? `${x.pack.p} × ${x.pack.o.producto} (${x.pack.o.tienda}, ${eurTxt(x.pack.o.precio)})` : '';
 
 function renderMontaje() {
   const r = montajeDe(state.tipo, state.tpl || {});
   const card = $('#montaje-card'); card.hidden = !r; if (!r) return;
-  $('#montaje').innerHTML = `<div class="montaje"><div><h3>Pasos</h3><ol class="pasos">${r.pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>
-    <div><h3>Tornillería</h3><table class="prev"><thead><tr><th>Para qué</th><th style="text-align:right">Medida (mm)</th><th style="text-align:right">Cant.</th></tr></thead><tbody>${r.torn.map(x => `<tr><td>${esc(x.uso)}</td><td class="n">${esc(x.medida)}</td><td class="n">${fmt(x.n)}</td></tr>`).join('')}</tbody></table>
+  const u = r.u;
+  const opts = (lista, sel) => lista.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(METODOS[k])}</option>`).join('');
+  const filas = r.filas.map(f => {
+    const pos = metodosPosibles(f.j);
+    const sel = f.j.clase === 'fijo' ? '<span class="hint">Herraje</span>' :
+      `<select data-union="${esc(f.j.id)}" aria-label="Unión: ${esc(f.j.uso)}"><option value="">Como el proyecto${f.propio ? '' : ` (${esc(METODOS[f.m])})`}</option>${opts(pos, f.propio ? f.m : '')}</select><span class="solo-print">${esc(METODOS[f.m])}</span>`;
+    return `<tr><td>${esc(f.j.uso)}${f.noSe ? `<div class="hint warn">${esc(METODOS[u.def])} no sirve aquí: va con tornillo.</div>` : ''}</td><td>${sel}</td><td>${esc(f.detalle)}</td></tr>`;
+  }).join('');
+  let total = 0;
+  const lista = r.lista.map(x => {
+    if (x.pack) total += x.pack.coste;
+    return `<tr><td>${esc(x.tipo === 'cola' ? 'Cola ' + x.medida : NOMBRE_FERR[x.tipo] + ' ' + x.medida)}<div class="hint">${esc([...new Set(x.usos)].join(' · '))}</div></td><td class="n">${x.tipo === 'cola' ? fmt(x.n) + ' g' : fmt(x.n)}</td><td>${x.pack ? `<a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${x.pack.p} × ${esc(x.pack.o.producto)}</a><div class="hint">${esc(x.pack.o.tienda)}${x.pack.o.nota ? ' · ' + esc(x.pack.o.nota) : ''}</div>` : '<span class="hint">No está en el catálogo: busca esta medida en la tienda.</span>'}</td><td class="n">${x.pack ? eurTxt(x.pack.coste) : '—'}</td></tr>`;
+  }).join('');
+  $('#montaje').innerHTML = `<div class="uniones-def"><label class="small" for="union-def">Cómo se unen las piezas en este proyecto</label>
+      <select id="union-def">${opts(Object.keys(METODOS), u.def)}</select>
+      <span class="solo-print">${esc(METODOS[u.def])}</span></div>
+    <h3>Uniones</h3>
+    <div class="tabla-uniones"><table class="prev"><thead><tr><th>Unión</th><th>Cómo</th><th>Qué lleva</th></tr></thead><tbody>${filas}</tbody></table></div>
+    ${r.avisos.map(a => `<p class="hint warn">${esc(a)}</p>`).join('')}
+    <div class="montaje"><div><h3>Pasos</h3><ol class="pasos">${r.pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>
+    <div><h3>Ferretería y cola</h3><table class="prev"><thead><tr><th>Qué</th><th style="text-align:right">Cant.</th><th>Paquete</th><th style="text-align:right">Total</th></tr></thead><tbody>${lista}</tbody></table>
+    ${total ? `<p class="hint">Ferretería con precio: ${eurTxt(total)}, ya sumado al coste estimado.</p>` : ''}
     ${r.notas.map(n => `<p class="hint">${esc(n)}</p>`).join('')}</div></div>`;
 }
+$('#montaje').addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.id === 'union-def') { state.uniones = { ...unionesDeProyecto(state), def: el.value }; }
+  else if (el.dataset.union) {
+    const u = unionesDeProyecto(state), por = { ...u.por };
+    if (el.value) por[el.dataset.union] = el.value; else delete por[el.dataset.union];
+    state.uniones = { def: u.def, por };
+  } else return;
+  save(); compute();
+});
 
 /* ---------- Proyectos ---------- */
 function newProject(tipo, nombre) {
@@ -1293,7 +1514,10 @@ function limpiarProyecto(d) {
     tpl = { ...T.defaults };
     Object.keys(T.defaults).forEach(k => { if (d.tpl && d.tpl[k] != null) tpl[k] = fieldKind(T, k) === 'n' ? num(d.tpl[k]) : txt(d.tpl[k], '', 200); });
   }
-  return { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces };
+  const u = d.uniones && typeof d.uniones === 'object' ? d.uniones : {}, por = {};
+  if (u.por && typeof u.por === 'object') Object.keys(u.por).slice(0, 50).forEach(k => { if (esMetodo(u.por[k]) && /^[a-z-]{1,40}$/.test(k)) por[k] = u.por[k]; });
+  const uniones = { def: esMetodo(u.def) ? u.def : METODO_DEF, por };
+  return { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces, uniones };
 }
 
 function descargar(nombre, datos) {
