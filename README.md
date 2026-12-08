@@ -1,6 +1,6 @@
 # Despiece de taller
 
-App web para sacar el despiece de un mueble, el plan de cortes, los planos de cada pieza con sus medidas, cantos y veta (y del mueble montado, de frente y de lado), los pasos de montaje con la tornillería, la lista para la tienda y el coste. La «Hoja de taller» lo imprime todo o lo guarda en PDF. 
+App web para sacar el despiece de un mueble, el plan de cortes, los planos de cada pieza con sus medidas, cantos y veta (y del mueble montado, de frente y de lado), los pasos de montaje, las uniones (tornillo, clavo, espiga con cola o galleta con cola, para todo el proyecto o unión por unión) con la ferretería y la cola que hacen falta, la lista para la tienda y el coste. La «Hoja de taller» lo imprime todo o lo guarda en PDF. 
 
 Cada lunes llega un recordatorio por Telegram con las fichas de Obramat, Leroy Merlin y Brico Depôt y su último precio, para revisarlos a mano.
 
@@ -27,7 +27,7 @@ Tus piezas y materiales se guardan solo en tu navegador; el repositorio no los g
 
 ## Añadir o cambiar productos
 
-En `prices.json`, cada material (`pata`, `trav`, `tapa`, `balda`, `rueda`, `melamina`, `dm`, `trasera`, `guias`, `tirador`) tiene una lista de ofertas. La app elige la lista por el nombre del material: «Melamina…», «DM…» o «MDF…», un tablero de 5 mm o menos (trasera), «Contrachapado…» (tapa), «OSB…» (balda), «Guías…» y «Tirador». Para añadir otra, copia una entrada, cambia `id`, `tienda`, `producto`, `url` y `precio`. En los tableros indica también `largo` y `ancho` en mm.
+En `prices.json`, cada material (`pata`, `trav`, `tapa`, `balda`, `rueda`, `melamina`, `dm`, `trasera`, `guias`, `tirador`) y la ferretería (`tornillo`, `clavo`, `espiga`, `galleta`, `cola`) tiene una lista de ofertas. La app elige la lista por el nombre del material: «Melamina…», «DM…» o «MDF…», un tablero de 5 mm o menos (trasera), «Contrachapado…» (tapa), «OSB…» (balda), «Guías…» y «Tirador». Para añadir otra, copia una entrada, cambia `id`, `tienda`, `producto`, `url` y `precio`. En los tableros indica también `largo` y `ancho` en mm. En la ferretería, `ud` son las unidades del paquete (gramos en la cola), `d` y `l` el diámetro y el largo en mm y `n` el número de galleta: la app elige el paquete más barato de la medida que hace falta.
 
 ## Revisar los precios
 
