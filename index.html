@@ -124,6 +124,12 @@ table.prev td, table.prev th { text-align: left; padding: 4px 6px; border-bottom
 table.prev th { font-size: 12px; color: var(--muted); font-weight: 500; }
 table.prev td.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 [hidden] { display: none !important; }
+#comparar { overflow-x: auto; display: flex; flex-direction: column; gap: 10px; }
+#comparar td.n small { display: block; color: var(--muted); font-size: 11px; }
+@media (max-width: 560px) { #comparar table { font-size: 13px; } }
+#comparar tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
+#comparar td.mejor { color: var(--t-salvia); }
+#comparar th.n, #comparar td.n { text-align: right; }
 #instalar-ios { flex-basis: 100%; }
 @media print { .app-btns, #instalar-ios { display: none !important; } }
 .etq-ops { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; }
@@ -370,6 +376,12 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
     <section class="card t-salvia">
       <h2>Dónde comprar</h2>
       <div id="buy"></div>
+    </section>
+
+    <section class="card t-salvia" id="comparar-card">
+      <h2>Comparar tiendas</h2>
+      <p class="hint">Lo que cuesta el proyecto comprándolo todo en una sola tienda, con su producto más barato de cada cosa. Si el tablero o el listón de una tienda tiene otra medida, se recalcula cuántos hacen falta.</p>
+      <div id="comparar"></div>
     </section>
 
     <section class="card t-pizarra">
@@ -897,7 +909,7 @@ function compute() {
     [fmt(nSheets), nSheets === 1 ? 'tablero' : 'tableros'],
     [anyCost ? eur(cost) + (priced ? '' : '*') : '—', anyCost && !priced ? 'coste (*faltan precios)' : 'coste estimado'],
   ].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
-  ultimoCorte = corte; renderRetalesResumen(); renderAcabado();
+  ultimoCorte = corte; renderRetalesResumen(); renderAcabado(); renderComparar();
   renderPlanos();
 }
 
@@ -1830,12 +1842,16 @@ function ferreteriaDe(uniones, u) {
   return { filas, lista, avisos: [...new Set(avisos)] };
 }
 // Paquete del catálogo que cubre la cantidad por menos dinero.
-function paqueteDe(x) {
-  const of = (CATALOGO[x.tipo] || []).filter(o => o.ud > 0 && (
+// «tienda»: solo esa tienda (para comparar). Sin ella, la tienda elegida en el proyecto si la tiene, y si no, la más barata.
+function paqueteDe(x, tienda) {
+  const todas = (CATALOGO[x.tipo] || []).filter(o => o.ud > 0 && (
     x.tipo === 'cola' ? true :
     x.tipo === 'galleta' ? o.n === x.d :
     x.tipo === 'clavo' ? o.l === x.l && Math.abs(o.d - x.d) <= 0.5 :
     o.d === x.d && o.l === x.l));
+  const pref = tienda === undefined ? (state && state.tiendaPref) || null : tienda;
+  let of = pref ? todas.filter(o => o.tienda === pref) : todas;
+  if (!of.length && tienda === undefined) of = todas;
   let best = null;
   of.forEach(o => { const p = Math.ceil(x.n / o.ud), c = p * o.precio; if (!best || c < best.coste || (c === best.coste && p * o.ud < best.p * best.o.ud)) best = { o, p, coste: c }; });
   return best;
@@ -2054,6 +2070,7 @@ function limpiarProyecto(d) {
   const uniones = { def: esMetodo(u.def) ? u.def : METODO_DEF, por };
   const r = { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces, uniones };
   if (d.usarRetales === false) r.usarRetales = false;
+  if (typeof d.tiendaPref === 'string' && d.tiendaPref) r.tiendaPref = d.tiendaPref.slice(0, 40);
   if (d.taller && typeof d.taller === 'object') {
     const marcas = (o, val) => { const r2 = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 500).forEach(k => { const id = pids.get(k); if (id && num(o[k]) > 0) r2[id] = val(o[k]); }); return r2; };
     const pasos = {}; if (d.taller.pasos && typeof d.taller.pasos === 'object') Object.keys(d.taller.pasos).slice(0, 100).forEach(k => { if (/^\d{1,3}$/.test(k)) pasos[k] = 1; });
@@ -2326,6 +2343,7 @@ function superficieDe(p) {
 }
 // Envases y lija para un proyecto. «tienda»: solo productos de esa tienda (para comparar); sin ella, lo más barato.
 function acabadoDe(p, tienda) {
+  if (tienda === undefined && p.tiendaPref) { const r = acabadoDe(p, p.tiendaPref); if (!r || !r.falta) return r; }
   const ac = acabadoDeProyecto(p); if (ac.tipo === 'no' || !ACABADOS[ac.tipo]) return null;
   const sup = superficieDe(p), area = sup.m2 * (ac.caras === 'vistas' ? .5 : 1), manos = Math.max(1, Math.min(6, Math.floor(num(ac.manos)) || 1));
   const deTienda = (o) => !tienda || o.tienda === tienda;
@@ -2581,6 +2599,80 @@ function refrescar3D() { if (!V3.abierto) return; clearTimeout(espera3D); espera
 $('#v3d-btn').addEventListener('click', abrir3D);
 $('#v3d-centrar').addEventListener('click', () => pintar3D(true));
 $('#v3d-desp').addEventListener('click', (e) => { V3.separar = !V3.separar; e.currentTarget.setAttribute('aria-pressed', String(V3.separar)); e.currentTarget.textContent = V3.separar ? 'Juntar piezas' : 'Separar piezas'; pintar3D(true); });
+
+/* ---------- Comparar tiendas ---------- */
+// Cuántas barras, tableros o unidades hay que comprar de m si se compra la oferta o (con su medida); null si alguna pieza no cabe.
+function compraCon(m, o, kerf) {
+  const items = expand(state.pieces.filter(p => p.mat === m.id)); if (!items.length) return 0;
+  if (m.tipo === 'unidad') return items.length;
+  if (m.tipo === 'barra') {
+    const L = num(o && o.largo) || num(m.largo); if (!L) return null;
+    const r = packBars(items, L, kerf, retalesDe(m)); return r.bad.length ? null : r.nuevas;
+  }
+  const W = o && o.largo && o.ancho ? num(o.largo) : num(m.largo), H = o && o.largo && o.ancho ? num(o.ancho) : num(m.ancho); if (!W || !H) return null;
+  const r = packSheets(items.filter(i => i.ancho && i.largo), W, H, kerf, retalesDe(m)); return r.bad.length ? null : r.nuevas;
+}
+function comparacion() {
+  const kerf = num(state.kerf), filas = [], tiendas = new Set();
+  const usados = state.mats.filter(m => state.pieces.some(p => p.mat === m.id && num(p.cant) > 0));
+  usados.forEach(m => ofertasDe(m).forEach(o => tiendas.add(o.tienda)));
+  const mont = montajeDe(state.tipo, state.tpl || {}), ferr = mont ? mont.lista : [];
+  ferr.forEach(x => (CATALOGO[x.tipo] || []).forEach(o => tiendas.add(o.tienda)));
+  const ac = acabadoDe(state, null);
+  if (ac && ac.lineas.length) [acabadoDeProyecto(state).tipo, 'lija'].forEach(k => (CATALOGO[k] || []).forEach(o => tiendas.add(o.tienda)));
+  const lista = [...tiendas].sort((a, b) => ['Obramat', 'Leroy Merlin', 'Brico Depôt'].indexOf(a) - ['Obramat', 'Leroy Merlin', 'Brico Depôt'].indexOf(b));
+  usados.forEach(m => {
+    const of = ofertasDe(m);
+    if (!of.length) {
+      const n = compraCon(m, null, kerf), pr = m.precio === '' || m.precio == null ? null : num(m.precio);
+      filas.push({ nombre: m.nombre, celdas: lista.map(() => pr != null && n != null ? { coste: pr * n, txt: `${n} × ${eurTxt(pr)} (a mano)` } : null), manual: pr == null });
+      return;
+    }
+    filas.push({ nombre: m.nombre, m, celdas: lista.map(t => {
+      let best = null;
+      of.forEach((o, i) => { if (o.tienda !== t) return; const n = compraCon(m, o, kerf); if (n == null) return; const c = n * o.precio; if (!best || c < best.coste) best = { o, i, n, coste: c, txt: `${n} × ${eurTxt(o.precio)}` }; });
+      return best;
+    }) });
+  });
+  if (ferr.length) filas.push({ nombre: 'Ferretería y cola', celdas: lista.map(t => {
+    let c = 0, falta = 0; ferr.forEach(x => { const p = paqueteDe(x, t); if (p) c += p.coste; else falta++; });
+    return falta === ferr.length ? null : { coste: c, txt: falta ? `falta${falta === 1 ? '' : 'n'} ${falta}` : '', falta };
+  }) });
+  if (ac && ac.lineas.length) filas.push({ nombre: 'Acabado y lija', celdas: lista.map(t => {
+    const r = acabadoDe(state, t); return r && r.coste ? { coste: r.coste, txt: r.falta ? 'falta algo' : '', falta: r.falta ? 1 : 0 } : null;
+  }) });
+  const totales = lista.map((t, i) => ({ t, coste: filas.reduce((a, f) => a + (f.celdas[i] ? f.celdas[i].coste : 0), 0), faltan: filas.filter(f => !f.celdas[i] || f.celdas[i].falta).length }));
+  // Mezclando: en cada fila, la tienda más barata que lo tiene completo (si ninguna, la más barata que lo tenga).
+  const minFila = (f) => { const ok = f.celdas.filter(c => c && !c.falta), alg = f.celdas.filter(Boolean); const v = (ok.length ? ok : alg).map(c => c.coste); return v.length ? Math.min(...v) : 0; };
+  filas.forEach(f => { f.min = minFila(f); });
+  const mezcla = filas.reduce((a, f) => a + f.min, 0);
+  return { lista, filas, totales, mezcla };
+}
+function renderComparar() {
+  const box = $('#comparar'); if (!box) return;
+  const r = comparacion();
+  if (r.lista.length < 2 || !r.filas.length) { box.innerHTML = '<p class="hint">Hace falta que los materiales tengan precios de al menos dos tiendas.</p>'; return; }
+  const completas = r.totales.filter(x => !x.faltan), mejor = completas.length ? completas.reduce((a, b) => b.coste < a.coste ? b : a) : null;
+  const casi = mejor ? null : r.totales.reduce((a, b) => (b.faltan < a.faltan || (b.faltan === a.faltan && b.coste < a.coste)) ? b : a);
+  box.innerHTML = `<table class="prev"><thead><tr><th>Qué</th>${r.lista.map(t => `<th class="n">${esc(t)}</th>`).join('')}</tr></thead><tbody>` +
+    r.filas.map(f => {
+      return `<tr><td>${esc(f.nombre)}</td>${f.celdas.map(c => c ? `<td class="n ${c.coste === f.min && !c.falta && f.celdas.filter(Boolean).length > 1 ? 'mejor' : ''}">${eurTxt(c.coste)}${c.o && c.o.aviso ? ' ≠' : ''}${c.txt ? `<small>${esc(c.txt)}</small>` : ''}</td>` : '<td class="n"><span class="hint" title="No está en el catálogo de esta tienda">—</span></td>').join('')}</tr>`;
+    }).join('') +
+    `<tr class="total"><td>Total</td>${r.totales.map(x => `<td class="n ${mejor && x.t === mejor.t ? 'mejor' : ''}">${eurTxt(x.coste)}${x.faltan ? `<small>sin ${x.faltan} ${x.faltan === 1 ? 'cosa' : 'cosas'}</small>` : ''}</td>`).join('')}</tr></tbody></table>` +
+    (r.filas.some(f => f.celdas.some(c => c && c.o && c.o.aviso)) ? '<p class="hint warn">≠ El listón o el tablero de esa tienda tiene otra sección o grosor: si lo eliges, cambia la medida en la plantilla y genera las piezas.</p>' : '') +
+    `<p class="hint">${mejor ? `Todo en una tienda, lo más barato es ${esc(mejor.t)}: ${eurTxt(mejor.coste)}. ` : casi ? `Ninguna tienda lo tiene todo en el catálogo; la que más tiene es ${esc(casi.t)}: ${eurTxt(casi.coste)} sin ${casi.faltan} ${casi.faltan === 1 ? 'cosa' : 'cosas'}. ` : ''}Mezclando lo más barato de cada una: ${eurTxt(r.mezcla)}${mejor ? ` (${eurTxt(mejor.coste - r.mezcla)} menos, a cambio de ir a más tiendas)` : ''}.</p>` +
+    `<div class="btns">${r.lista.map(t => `<button type="button" data-tienda="${esc(t)}" ${state.tiendaPref === t ? 'aria-pressed="true" class="primary"' : ''}>Comprar en ${esc(t)}</button>`).join('')}<button type="button" data-tienda="" ${!state.tiendaPref ? 'aria-pressed="true" class="primary"' : ''}>Lo más barato de cada una</button></div>`;
+}
+$('#comparar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tienda]'); if (!b) return;
+  const t = b.dataset.tienda, r = comparacion(), col = r.lista.indexOf(t);
+  if (!t) { delete state.tiendaPref; state.mats.forEach(m => { if (m.rol && m.oferta !== 'manual') m.oferta = 'auto'; }); }
+  else {
+    state.tiendaPref = t;
+    r.filas.forEach(f => { if (f.m && f.celdas[col] && f.m.oferta !== 'manual') f.m.oferta = f.celdas[col].i; });
+  }
+  save(); renderMats(); compute();
+});
 
 /* ---------- Retales del taller ---------- */
 // Se guardan junto a los proyectos (store.retales) porque son del taller, no de un proyecto.
