@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Despiece de taller</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c27a12">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -118,6 +124,8 @@ table.prev td, table.prev th { text-align: left; padding: 4px 6px; border-bottom
 table.prev th { font-size: 12px; color: var(--muted); font-weight: 500; }
 table.prev td.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 [hidden] { display: none !important; }
+#instalar-ios { flex-basis: 100%; }
+@media print { .app-btns, #instalar-ios { display: none !important; } }
 .etq-ops { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; }
 .etq-ops > div { min-width: 140px; }
 .etq-ops select { min-width: 15em; }
@@ -257,6 +265,8 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
     <h1>Despiece de taller</h1>
     <p class="sub">Piezas y materiales → lista de cortes para la tienda, planos de corte, planos de piezas y coste. Medidas en milímetros.</p>
   </div>
+  <div class="btns app-btns"><span class="chip" id="sin-red" hidden>Sin conexión</span><button id="instalar" type="button" hidden>Instalar en el móvil</button></div>
+  <p class="hint" id="instalar-ios" hidden>Para instalarla en el iPhone o iPad: abre la app en Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio».</p>
 </header>
 
 <main>
@@ -2661,6 +2671,21 @@ $('#ret-deshacer').addEventListener('click', () => {
   store.retales = retalesAntes; retalesAntes = null; state.usarRetales = true;
   save(); renderRetales(); compute(); $('#ret-deshacer').hidden = true; $('#ret-msg').textContent = 'Deshecho.';
 });
+
+/* ---------- Instalar y sin conexión ---------- */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+let avisoInstalar = null;
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); avisoInstalar = e; $('#instalar').hidden = instalada(); });
+window.addEventListener('appinstalled', () => { $('#instalar').hidden = true; avisoInstalar = null; });
+// Safari en iPhone/iPad no avisa: se enseña cómo hacerlo a mano.
+if (!instalada() && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) $('#instalar').hidden = false;
+$('#instalar').addEventListener('click', async () => {
+  if (avisoInstalar) { avisoInstalar.prompt(); const r = await avisoInstalar.userChoice.catch(() => null); if (r && r.outcome === 'accepted') $('#instalar').hidden = true; avisoInstalar = null; return; }
+  $('#instalar-ios').hidden = !$('#instalar-ios').hidden;
+});
+const estadoRed = () => { $('#sin-red').hidden = navigator.onLine; };
+window.addEventListener('online', estadoRed); window.addEventListener('offline', estadoRed); estadoRed();
 
 /* ---------- Arranque ---------- */
 loadStore();
