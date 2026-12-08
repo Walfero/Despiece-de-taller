@@ -118,6 +118,7 @@ table.prev td, table.prev th { text-align: left; padding: 4px 6px; border-bottom
 table.prev th { font-size: 12px; color: var(--muted); font-weight: 500; }
 table.prev td.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 [hidden] { display: none !important; }
+#acabado { display: flex; flex-direction: column; gap: 10px; }
 .v3d-wrap { position: relative; }
 #v3d { width: 100%; height: 420px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--t-pizarra) 5%, var(--surface)); touch-action: none; overflow: hidden; }
 @media (max-width: 560px) { #v3d { height: 340px; } }
@@ -321,6 +322,18 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
       <div id="plans"></div>
     </section>
   </div>
+  <section class="card t-roble planos-card" id="acabado-card">
+    <h2>Acabados</h2>
+    <p class="hint">Lija y barniz, aceite o pintura según la superficie de las piezas, con su precio. La melamina ya viene acabada y no se cuenta.</p>
+    <div class="settings" id="acabado-campos">
+      <div><label class="small" for="ac-tipo">Acabado</label><select id="ac-tipo"><option value="no">Sin acabado</option><option value="barniz">Barniz</option><option value="aceite">Aceite</option><option value="pintura">Pintura (esmalte)</option></select></div>
+      <div><label class="small" for="ac-manos">Manos</label><input id="ac-manos" type="number" min="1" max="6" inputmode="numeric"></div>
+      <div><label class="small" for="ac-caras">Qué se acaba</label><select id="ac-caras"><option value="todas">Todo (caras y cantos)</option><option value="vistas">Lo que se ve (½ aprox.)</option></select></div>
+      <div><label class="small" for="ac-lijar">Lija</label><select id="ac-lijar"><option value="si">Sí (120 y 180)</option><option value="no">No, ya tengo</option></select></div>
+    </div>
+    <div id="acabado"></div>
+  </section>
+
   <section class="card t-pizarra planos-card" id="v3d-card">
     <div class="head"><h2>Vista 3D</h2>
       <div class="btns"><button class="primary" id="v3d-btn" type="button">Ver en 3D</button><button id="v3d-desp" type="button" hidden aria-pressed="false">Separar piezas</button><button id="v3d-centrar" type="button" hidden>Centrar</button></div>
@@ -435,6 +448,25 @@ let CATALOGO = {
   cola: [
     { tienda: 'Obramat', producto: 'Cola blanca con aplicador, 750 g', ud: 750, precio: 3.59, url: 'https://www.obramat.es/productos/cola-blanca-con-autoaplicador-750g-10890271.html' },
     { tienda: 'Leroy Merlin', producto: 'Cola blanca Ceys para madera, 750 g', ud: 750, precio: 10.09, url: 'https://www.leroymerlin.es/productos/cola-blanca-ceys-750-gr-para-madera-resiste-a-las-vibraciones-para-unir-materiales-17578855.html' },
+  ],
+  barniz: [
+    { tienda: 'Obramat', producto: 'Barniz acrílico satinado poliuretano incoloro, 750 ml', l: 0.75, rend: 9, precio: 11.99, url: 'https://www.obramat.es/productos/barniz-acrilico-satinado-poliuretano-750ml-incoloro-25035163.html', nota: 'Al agua, para interior. Rinde 8-10 m² por litro y mano.' },
+    { tienda: 'Leroy Merlin', producto: 'Barniz interior Luxens incoloro mate, 750 ml', l: 0.75, rend: 12, precio: 12.79, url: 'https://www.leroymerlin.es/productos/barniz-de-madera-interior-luxens-incoloro-acabado-mate-para-mobiliario-liquido-de-750-ml-base-agua-16699774.html', nota: 'Al agua, para muebles de interior. Rinde unos 12 m² por litro y mano.' },
+  ],
+  aceite: [
+    { tienda: 'Obramat', producto: 'Aceite de linaza Promade, 750 ml', l: 0.75, rend: 10, precio: 5.95, url: 'https://www.obramat.es/productos/aceite-de-linaza-promade-750ml-10649856.html', nota: 'El rendimiento (10 m² por litro y mano) es aproximado: confírmalo en el bote.' },
+    { tienda: 'Obramat', producto: 'Aceite de teca Promade, 750 ml', l: 0.75, rend: 9, precio: 6.69, url: 'https://www.obramat.es/productos/aceite-de-teca-promade-750ml-teca-25084825.html', nota: 'Precio de una copia de octubre: confírmalo en la ficha.' },
+    { tienda: 'Leroy Merlin', producto: 'Aceite de teca Luxens incoloro, 750 ml', l: 0.75, rend: 12, precio: 13.49, url: 'https://www.leroymerlin.es/productos/aceite-de-teca-color-incoloro-para-mobiliario-luxens-mate-750-ml-base-agua-88831733.html' },
+  ],
+  pintura: [
+    { tienda: 'Obramat', producto: 'Esmalte acrílico satinado blanco, 750 ml', l: 0.75, rend: 13, precio: 8.4, url: 'https://www.obramat.es/productos/esmalte-acrilico-satinado-750ml-blanco-25069077.html', nota: 'Al agua. Rinde 12-15 m² por litro y mano.' },
+    { tienda: 'Leroy Merlin', producto: 'Esmalte Titanlux ecológico blanco satinado, 750 ml', l: 0.75, rend: 10, precio: 16.95, url: 'https://www.leroymerlin.es/productos/esmalte-de-interior-ecologico-titanlux-color-blanco-satinado-750ml-para-puertas-ventanas-radiadores-y-muebles-81881037.html', nota: 'Precio de una copia de septiembre: confírmalo en la ficha.' },
+  ],
+  lija: [
+    { tienda: 'Obramat', producto: 'Pliego de lija de papel, grano 120 (23×28 cm)', grano: 120, ud: 1, precio: 0.25, url: 'https://www.obramat.es/productos/pliego-de-lija-papel-grano-120-10754373.html' },
+    { tienda: 'Obramat', producto: 'Pliego de lija de papel, grano 180 (23×28 cm)', grano: 180, ud: 1, precio: 0.25, url: 'https://www.obramat.es/productos/pliego-de-lija-papel-grano-180-10754380.html' },
+    { tienda: 'Leroy Merlin', producto: 'Papel de lija Dexter, grano 120 (23×28 cm)', grano: 120, ud: 1, precio: 0.52, url: 'https://www.leroymerlin.es/productos/papel-de-lija-dexter-con-grano-de-120-81897185.html', nota: 'Precio de una copia de octubre: confírmalo en la ficha.' },
+    { tienda: 'Leroy Merlin', producto: 'Papel de lija Dexter, grano 180 (23×28 cm)', grano: 180, ud: 1, precio: 0.52, url: 'https://www.leroymerlin.es/productos/papel-de-lija-dexter-con-grano-de-180-81897186.html', nota: 'Precio de una copia de octubre: confírmalo en la ficha.' },
   ],
 };
 // Papel de un material en el catálogo de precios, deducido de su nombre (p. ej. «Melamina blanca 16 mm», «DM 3 mm»).
@@ -763,13 +795,20 @@ function compute() {
       ...ferr.map(x => `  ${ferrTxt(x)} (${[...new Set(x.usos)].join('; ')})` + (x.pack ? `\n    → ${packTxt(x)}` : '')));
     ferr.forEach(x => { if (x.pack) { cost += x.pack.coste; anyCost = true; } });
   }
+  const acab = acabadoDe(state);
+  if (acab && acab.lineas.length) {
+    shop.push('', `Acabado: ${ACABADOS[acab.ac.tipo].toLowerCase()}, ${acab.manos} ${acab.manos === 1 ? 'mano' : 'manos'} sobre ${acab.area.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m² (aprox.):`,
+      ...acab.lineas.map(x => `  ${x.nombre}` + (x.pack ? `\n    → ${x.pack.p} × ${x.pack.o.producto} (${x.pack.o.tienda}, ${eurTxt(x.pack.o.precio)})` : '')));
+    if (acab.coste) { cost += acab.coste; anyCost = true; }
+  }
   shop.unshift(`Corte de sierra: ${fmt(kerf)} mm. Medidas en mm.`, '');
   shopText = shop.join('\n');
   $('#shop').textContent = shopText;
   const shown = compras.filter(c => c.n > 0), ferrBuy = ferr.filter(x => x.pack);
   const ferrFilas = ferrBuy.map(x => `<tr><td>${esc(x.tipo === 'cola' ? 'Cola' : NOMBRE_FERR[x.tipo] + ' ' + x.medida)}</td><td><a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}</td><td class="n">${x.pack.p} × ${eurTxt(x.pack.o.precio)}</td><td class="n">${eurTxt(x.pack.coste)}</td></tr>`).join('');
-  $('#buy').innerHTML = shown.length || ferrBuy.length ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
-    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td><a href="${esc(c.of.url)}" target="_blank" rel="noopener">${esc(c.of.tienda)} · ${esc(c.of.producto)}</a>${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + ferrFilas +
+  const acFilas = (acab ? acab.lineas.filter(x => x.pack) : []).map(x => `<tr><td>${esc(x.nombre.split(':')[0])}</td><td><a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}</td><td class="n">${x.pack.p} × ${eurTxt(x.pack.o.precio)}</td><td class="n">${eurTxt(x.pack.coste)}</td></tr>`).join('');
+  $('#buy').innerHTML = shown.length || ferrBuy.length || acFilas ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
+    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td><a href="${esc(c.of.url)}" target="_blank" rel="noopener">${esc(c.of.tienda)} · ${esc(c.of.producto)}</a>${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + ferrFilas + acFilas +
     `</tbody></table><p class="hint">Precios revisados a mano en las webs de las tiendas (última vez: ${PRECIOS_FECHA}), con IVA. Pueden variar según la tienda; confírmalos antes de comprar.</p>` : '<p class="hint">Ningún material tiene tienda asignada.</p>';
   $('#plans').innerHTML = plans || '<p class="hint">Añade piezas para ver los planos de corte.</p>';
   if (tempAlert) alerts.unshift(tempAlert);
@@ -780,7 +819,7 @@ function compute() {
     [fmt(nSheets), nSheets === 1 ? 'tablero' : 'tableros'],
     [anyCost ? eur(cost) + (priced ? '' : '*') : '—', anyCost && !priced ? 'coste (*faltan precios)' : 'coste estimado'],
   ].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
-  ultimoCorte = corte; renderRetalesResumen();
+  ultimoCorte = corte; renderRetalesResumen(); renderAcabado();
   renderPlanos();
 }
 
@@ -1936,6 +1975,10 @@ function limpiarProyecto(d) {
   const uniones = { def: esMetodo(u.def) ? u.def : METODO_DEF, por };
   const r = { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces, uniones };
   if (d.usarRetales === false) r.usarRetales = false;
+  if (d.acabado && typeof d.acabado === 'object' && ACABADOS[d.acabado.tipo]) {
+    const a = d.acabado;
+    r.acabado = { tipo: a.tipo, manos: Math.max(1, Math.min(6, Math.floor(num(a.manos)) || 2)), caras: a.caras === 'vistas' ? 'vistas' : 'todas', lijar: a.lijar === 'no' ? 'no' : 'si' };
+  }
   if (Array.isArray(d.notas)) { const notas = d.notas.slice(0, 12).map(x => txt(x, '', 400).trim()).filter(Boolean); if (notas.length) r.notas = notas; }
   return r;
 }
@@ -2068,6 +2111,77 @@ $('#ia-create').addEventListener('click', () => {
   err(''); $('#ia-resp').value = ''; $('#ia-desc').value = ''; $('#ia').open = false;
   store.list.push(r.p); toggleNew(false); openProject(r.p.id);
   if (r.aviso) showAlert(r.aviso);
+});
+
+/* ---------- Acabados ---------- */
+const ACABADOS = { no: 'Sin acabado', barniz: 'Barniz', aceite: 'Aceite', pintura: 'Pintura (esmalte)' };
+const ACABADO_DEF = { tipo: 'no', manos: 2, caras: 'todas', lijar: 'si' };
+const acabadoDeProyecto = (p) => ({ ...ACABADO_DEF, ...(p.acabado && typeof p.acabado === 'object' ? p.acabado : {}) });
+const M2_POR_HOJA = 0.6, M2_POR_HOJA_ENTRE_MANOS = 1.5; // lo que da de sí un pliego de 23×28 cm, a mano o en lijadora
+// Superficie a acabar (m²) de las piezas de barra y tablero; la melamina viene acabada de fábrica.
+function superficieDe(p) {
+  let a = 0, melamina = false, dm = false;
+  p.pieces.forEach(x => {
+    const m = p.mats.find(mm => mm.id === x.mat); if (!m || m.tipo === 'unidad') return;
+    if (/melamin/i.test(m.nombre)) { melamina = true; return; }
+    if (/\b(dm|mdf|hdf)\b/i.test(m.nombre)) dm = true;
+    const L = num(x.largo), n = Math.max(0, Math.floor(num(x.cant)));
+    let u;
+    if (m.tipo === 'tablero') { const A = num(x.ancho), g = grosorDe(m.nombre) || 18; u = 2 * L * A + 2 * (L + A) * g; }
+    else { const s = seccionDe(m.nombre) || [45, 45]; u = 2 * (s[0] + s[1]) * L + 2 * s[0] * s[1]; }
+    a += u * n;
+  });
+  return { m2: a / 1e6, melamina, dm };
+}
+// Envases y lija para un proyecto. «tienda»: solo productos de esa tienda (para comparar); sin ella, lo más barato.
+function acabadoDe(p, tienda) {
+  const ac = acabadoDeProyecto(p); if (ac.tipo === 'no' || !ACABADOS[ac.tipo]) return null;
+  const sup = superficieDe(p), area = sup.m2 * (ac.caras === 'vistas' ? .5 : 1), manos = Math.max(1, Math.min(6, Math.floor(num(ac.manos)) || 1));
+  const deTienda = (o) => !tienda || o.tienda === tienda;
+  const r = { ac, area, manos, sup, lineas: [], coste: 0, falta: false, avisos: [] };
+  if (area <= 0) return r;
+  let best = null;
+  (CATALOGO[ac.tipo] || []).filter(o => deTienda(o) && o.l > 0 && o.rend > 0).forEach(o => {
+    const litros = area * manos / o.rend * 1.1, n = Math.ceil(litros / o.l), c = n * o.precio;
+    if (!best || c < best.coste) best = { o, p: n, coste: c, litros };
+  });
+  if (best) r.lineas.push({ nombre: `${ACABADOS[ac.tipo]}: unos ${(best.litros).toLocaleString('es-ES', { maximumFractionDigits: 2 })} l`, pack: best }); else r.falta = true;
+  if (ac.lijar !== 'no') {
+    const hojas = { 120: Math.ceil(area / M2_POR_HOJA), 180: Math.ceil(area / M2_POR_HOJA) + (ac.tipo === 'aceite' ? 0 : (manos - 1) * Math.ceil(area / M2_POR_HOJA_ENTRE_MANOS)) };
+    Object.entries(hojas).forEach(([g, n]) => {
+      let b = null;
+      (CATALOGO.lija || []).filter(o => deTienda(o) && o.grano === Number(g) && o.ud > 0).forEach(o => { const k = Math.ceil(n / o.ud), c = k * o.precio; if (!b || c < b.coste) b = { o, p: k, coste: c }; });
+      r.lineas.push({ nombre: `Lija grano ${g}: ${n} ${n === 1 ? 'pliego' : 'pliegos'}`, pack: b });
+      if (!b) r.falta = true;
+    });
+  }
+  r.lineas.forEach(x => { if (x.pack) r.coste += x.pack.coste; });
+  if (sup.melamina) r.avisos.push('Las piezas de melamina no se cuentan: vienen acabadas y ni el barniz ni la pintura agarran sin una imprimación especial.');
+  if (ac.tipo === 'pintura' && sup.dm) r.avisos.push('En DM, da antes una mano de imprimación (o el esmalte se chupa y queda con poro), sobre todo en los cantos.');
+  return r;
+}
+const PASOS_ACABADO = {
+  barniz: 'Lija con grano 120 y luego 180 a favor de la veta y quita el polvo con un trapo húmedo. Da la primera mano un poco rebajada (un 10 % de agua en el barniz al agua). Cuando seque, lija suave con 180, limpia y da la siguiente.',
+  aceite: 'Lija con 120 y 180 y quita el polvo. Da el aceite con trapo o brocha a favor de la veta, déjalo penetrar 15-20 minutos y retira el sobrante con un trapo limpio. La segunda mano, al día siguiente. Los trapos con aceite de linaza pueden arder solos al secarse: extiéndelos al aire o mételos en agua antes de tirarlos.',
+  pintura: 'Lija con 120 y 180 y quita el polvo. En madera con nudos o en DM, da antes una imprimación. Mejor dos manos finas que una gruesa; entre manos, lija suave con 180.',
+};
+function renderAcabado() {
+  const ac = acabadoDeProyecto(state);
+  $('#ac-tipo').value = ac.tipo; $('#ac-manos').value = ac.manos; $('#ac-caras').value = ac.caras; $('#ac-lijar').value = ac.lijar;
+  ['#ac-manos', '#ac-caras', '#ac-lijar'].forEach(k => { $(k).disabled = ac.tipo === 'no'; });
+  const r = acabadoDe(state), box = $('#acabado');
+  if (!r) { box.innerHTML = '<p class="hint">Elige barniz, aceite o pintura para calcular cuánto hace falta.</p>'; return; }
+  if (r.area <= 0) { box.innerHTML = '<p class="hint">No hay piezas de madera que acabar.</p>'; return; }
+  box.innerHTML = `<div class="tiles"><div class="tile"><div class="v">${r.area.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m²</div><div class="k">superficie por mano</div></div><div class="tile"><div class="v">${r.manos}</div><div class="k">${r.manos === 1 ? 'mano' : 'manos'}</div></div><div class="tile"><div class="v">${r.coste ? eur(r.coste) : '—'}</div><div class="k">acabado${r.falta ? ' (faltan precios)' : ''}</div></div></div>
+    <table class="prev"><thead><tr><th>Qué</th><th>Tienda y producto</th><th style="text-align:right">Total</th></tr></thead><tbody>${r.lineas.map(x => `<tr><td>${esc(x.nombre)}</td><td>${x.pack ? `<a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${x.pack.p} × ${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}` : '<span class="hint">Sin precio en el catálogo</span>'}</td><td class="n">${x.pack ? eurTxt(x.pack.coste) : '—'}</td></tr>`).join('')}</tbody></table>
+    ${r.avisos.map(a => `<p class="hint warn">${esc(a)}</p>`).join('')}
+    <p class="hint">${esc(PASOS_ACABADO[r.ac.tipo])}</p>
+    <p class="hint">Cantidades aproximadas, con un 10 % de más; ya sumadas al coste estimado. Comprueba el rendimiento que pone el bote.</p>`;
+}
+$('#acabado-campos').addEventListener('input', (e) => {
+  const k = { 'ac-tipo': 'tipo', 'ac-manos': 'manos', 'ac-caras': 'caras', 'ac-lijar': 'lijar' }[e.target.id]; if (!k) return;
+  state.acabado = { ...acabadoDeProyecto(state), [k]: k === 'manos' ? Math.max(1, Math.min(6, Math.floor(num(e.target.value)) || 1)) : e.target.value };
+  save(); compute();
 });
 
 /* ---------- Vista 3D ---------- */
