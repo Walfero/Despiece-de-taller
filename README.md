@@ -5,9 +5,21 @@ App web para sacar el despiece de un mueble, el plan de cortes, los planos de ca
 Cada lunes llega un recordatorio por Telegram con las fichas de Obramat, Leroy Merlin y Brico Depôt y su último precio, para revisarlos a mano.
 
 - `index.html`: la app. Se publica con GitHub Pages y lee `prices.json`.
+- `sw.js`, `manifest.webmanifest` e `icons/`: para instalarla y usarla sin conexión. Si añades archivos que la app necesita, ponlos en la lista de `sw.js` y sube su `VERSION`.
+- `vendor/`: three.js (licencia MIT), para la vista 3D.
 - `prices.json`: los productos de cada tienda con su precio y la fecha en que se revisó.
 - `scripts/recordatorio_precios.py`: manda por Telegram la lista de fichas con su precio y su enlace.
 - `.github/workflows/precios.yml`: lo ejecuta cada lunes. También puedes lanzarlo a mano.
+
+Además:
+
+- **Retales del taller**: apunta los trozos de barra o tablero que ya tienes y el plan de corte los usa antes de comprar. Al terminar, «Ya lo he cortado» quita los retales usados y apunta los sobrantes aprovechables.
+- **Vista 3D** del mueble montado, que se gira con el dedo; «Separar piezas» lo enseña despiezado. Toca una pieza para ver su nombre y medidas.
+- **Acabados**: barniz, aceite o pintura y lija según la superficie de las piezas, con su precio.
+- **Modo taller**: pantalla con letra grande para marcar cada pieza al cortarla y cada paso o pieza al montarla. Mantiene la pantalla encendida.
+- **Etiquetas** para pegar en cada pieza (hojas adhesivas de 70×37 o 105×57 mm, o papel normal).
+- **Comparar tiendas**: el proyecto entero en Obramat, Leroy Merlin o Brico Depôt, y elegir una con un botón.
+- **Instalable y sin conexión**: desde el móvil, «Instalar en el móvil» (en iPhone, Compartir → Añadir a pantalla de inicio). Funciona en el taller sin cobertura con los últimos precios que descargó.
 
 Plantillas: banco de trabajo, estantería, mesa, cajonera, armario con puertas, estantería de garaje, taburete y caja de almacenaje. También puedes describir el mueble (o hacerle una foto) y pedírselo a Claude: en «+ Nuevo», «Copiar instrucciones» prepara el mensaje para pegarlo en claude.ai y la respuesta se pega de vuelta para crear el proyecto. No hace falta clave de API.
 
@@ -27,7 +39,7 @@ Tus piezas y materiales se guardan solo en tu navegador; el repositorio no los g
 
 ## Añadir o cambiar productos
 
-En `prices.json`, cada material (`pata`, `trav`, `tapa`, `balda`, `rueda`, `melamina`, `dm`, `trasera`, `guias`, `tirador`) y la ferretería (`tornillo`, `clavo`, `espiga`, `galleta`, `cola`) tiene una lista de ofertas. La app elige la lista por el nombre del material: «Melamina…», «DM…» o «MDF…», un tablero de 5 mm o menos (trasera), «Contrachapado…» (tapa), «OSB…» (balda), «Guías…» y «Tirador». Para añadir otra, copia una entrada, cambia `id`, `tienda`, `producto`, `url` y `precio`. En los tableros indica también `largo` y `ancho` en mm. En la ferretería, `ud` son las unidades del paquete (gramos en la cola), `d` y `l` el diámetro y el largo en mm y `n` el número de galleta: la app elige el paquete más barato de la medida que hace falta.
+En `prices.json`, cada material (`pata`, `trav`, `tapa`, `balda`, `rueda`, `melamina`, `dm`, `trasera`, `guias`, `tirador`), la ferretería (`tornillo`, `clavo`, `espiga`, `galleta`, `cola`) y los acabados (`barniz`, `aceite`, `pintura`, `lija`) tienen una lista de ofertas. La app elige la lista por el nombre del material: «Melamina…», «DM…» o «MDF…», un tablero de 5 mm o menos (trasera), «Contrachapado…» (tapa), «OSB…» (balda), «Guías…» y «Tirador». Para añadir otra, copia una entrada, cambia `id`, `tienda`, `producto`, `url` y `precio`. En los tableros indica también `largo` y `ancho` en mm. En la ferretería, `ud` son las unidades del paquete (gramos en la cola), `d` y `l` el diámetro y el largo en mm y `n` el número de galleta: la app elige el paquete más barato de la medida que hace falta. En los acabados, `l` son los litros del bote y `rend` los m² por litro y mano; en la lija, `grano`.
 
 ## Revisar los precios
 
