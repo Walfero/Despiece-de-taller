@@ -85,6 +85,10 @@ section.card[class*="t-"] input, section.card[class*="t-"] select, section.card[
   .mrow .f-price { grid-column: 3 / 5; }
 }
 .hint { color: var(--muted); font-size: 13px; margin: 0; }
+.rrow { grid-template-columns: minmax(0, 2fr) 84px 84px 60px auto; }
+@media (max-width: 560px) { .rrow { grid-template-columns: 1fr 1fr 1fr auto; } .rrow .f-name { grid-column: 1 / 4; } .rrow .f-del { grid-column: 4; grid-row: 1; } }
+label.chk { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+label.chk input { width: auto; }
 #buy, #montaje .montaje > div { overflow-x: auto; min-width: 0; }
 table.prev td a { overflow-wrap: anywhere; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
@@ -270,6 +274,14 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
       <div class="rows" id="mats"></div>
     </section>
 
+    <section class="card t-salvia" id="retales-card">
+      <div class="head"><h2>Retales del taller</h2><button id="add-retal" type="button">+ Añadir retal</button></div>
+      <p class="hint">Trozos de barra o tablero que ya tienes en el taller. Si son del mismo material que una pieza, el plan de corte los usa antes de comprar. Valen para todos tus proyectos.</p>
+      <label class="chk"><input type="checkbox" id="usar-retales"> Usar los retales en este proyecto</label>
+      <div class="rows" id="retales"></div>
+      <p class="hint" id="ret-resumen" aria-live="polite"></p>
+      <div class="btns"><button id="ret-cortado" type="button">Ya lo he cortado: actualizar el taller</button><button id="ret-deshacer" type="button" hidden>Deshacer</button><span class="copied" id="ret-msg" aria-live="polite"></span></div>
+    </section>
     <section class="card t-gris">
       <h2>Ajustes</h2>
       <div class="settings">
@@ -561,28 +573,37 @@ function showAlert(t) { tempAlert = t; compute(); setTimeout(() => { tempAlert =
 
 /* ---------- Cálculo ---------- */
 // Barras: First Fit Decreasing. Cada corte consume largo + sierra; la barra admite largo + sierra (el último corte no necesita sierra).
-function packBars(items, stock, kerf) {
+// «retales»: trozos que ya hay en el taller ([{ largo, rid }]); se llenan antes de empezar barras nuevas.
+function packBars(items, stock, kerf, retales = []) {
   const sorted = [...items].sort((a, b) => b.largo - a.largo);
+  const viejas = retales.map(r => ({ used: 0, cuts: [], stock: r.largo, retal: r.rid }));
   const bars = []; const bad = [];
+  const cabe = (b, it) => b.used + it.largo + kerf <= b.stock + kerf;
   for (const it of sorted) {
+    const enRetal = viejas.filter(b => cabe(b, it)).sort((a, b) => (a.stock - a.used) - (b.stock - b.used))[0];
+    if (enRetal) { enRetal.cuts.push(it); enRetal.used += it.largo + kerf; continue; }
     if (it.largo > stock) { bad.push(it); continue; }
-    let bar = bars.find(b => b.used + it.largo + kerf <= stock + kerf);
-    if (!bar) { bar = { used: 0, cuts: [] }; bars.push(bar); }
+    let bar = bars.find(b => cabe(b, it));
+    if (!bar) { bar = { used: 0, cuts: [], stock }; bars.push(bar); }
     bar.cuts.push(it); bar.used += it.largo + kerf;
   }
-  bars.forEach(b => { b.sobra = Math.max(0, stock - (b.used - kerf)); });
-  return { bars, bad };
+  const todas = [...viejas.filter(b => b.cuts.length), ...bars];
+  todas.forEach(b => { b.sobra = Math.max(0, b.stock - (b.used - kerf)); });
+  return { bars: todas, nuevas: bars.length, bad };
 }
 
 // Tableros: guillotina con mejor ajuste por lado corto y giro de piezas.
-function packSheets(items, W, H, kerf) {
+// «retales»: trozos de tablero del taller ([{ largo, ancho, rid }]); se usan antes que un tablero nuevo.
+function packSheets(items, W, H, kerf, retales = []) {
   const sorted = [...items].sort((a, b) => (b.largo * b.ancho) - (a.largo * a.ancho) || Math.max(b.largo, b.ancho) - Math.max(a.largo, a.ancho));
-  const sheets = []; const bad = [];
-  const newSheet = () => { const s = { free: [{ x: 0, y: 0, w: W + kerf, h: H + kerf }], placed: [] }; sheets.push(s); return s; };
+  const hoja = (w, h, rid) => ({ W: w, H: h, retal: rid, free: [{ x: 0, y: 0, w: w + kerf, h: h + kerf }], placed: [] });
+  const sheets = retales.map(r => hoja(r.largo, r.ancho, r.rid)); const bad = [];
   for (const it of sorted) {
     const opts = it.veta ? [[it.largo, it.ancho, false]] : [[it.largo, it.ancho, false], [it.ancho, it.largo, true]];
-    if (!opts.some(([w, h]) => w <= W && h <= H)) { bad.push(it); continue; }
+    const cabeEn = (w0, h0) => opts.some(([w, h]) => w <= w0 && h <= h0);
+    if (!cabeEn(W, H) && !retales.some(r => cabeEn(r.largo, r.ancho))) { bad.push(it); continue; }
     let best = null;
+    // Primero los retales; si la pieza no entra en ninguno, los tableros nuevos.
     const tryIn = (s, si) => s.free.forEach((r, ri) => opts.forEach(([w, h, rot]) => {
       const pw = w + kerf, ph = h + kerf;
       if (pw <= r.w && ph <= r.h) {
@@ -590,8 +611,9 @@ function packSheets(items, W, H, kerf) {
         if (!best || score < best.score) best = { si, ri, pw, ph, w, h, rot, score };
       }
     }));
-    sheets.forEach((s, si) => tryIn(s, si));
-    if (!best) { newSheet(); tryIn(sheets[sheets.length - 1], sheets.length - 1); }
+    sheets.forEach((s, si) => { if (s.retal) tryIn(s, si); });
+    if (!best) sheets.forEach((s, si) => { if (!s.retal) tryIn(s, si); });
+    if (!best) { if (!cabeEn(W, H)) { bad.push(it); continue; } sheets.push(hoja(W, H)); tryIn(sheets[sheets.length - 1], sheets.length - 1); }
     const s = sheets[best.si]; const r = s.free[best.ri];
     s.placed.push({ ...it, x: r.x, y: r.y, w: best.w, h: best.h, rot: best.rot });
     const lw = r.w - best.pw, lh = r.h - best.ph;
@@ -600,7 +622,8 @@ function packSheets(items, W, H, kerf) {
     else { a = { x: r.x + best.pw, y: r.y, w: lw, h: r.h }; b = { x: r.x, y: r.y + best.ph, w: best.pw, h: lh }; }
     s.free.splice(best.ri, 1, ...[a, b].filter(q => q.w > kerf && q.h > kerf));
   }
-  return { sheets, bad };
+  const usados = sheets.filter(s => s.placed.length);
+  return { sheets: usados, nuevas: usados.filter(s => !s.retal).length, bad };
 }
 
 function expand(pieces) {
@@ -615,8 +638,8 @@ function groupCuts(list, key) {
   return [...g.entries()];
 }
 
-function barSVG(bar, stock, kerf) {
-  const H = 60; let x = 0; let parts = '';
+function barSVG(bar, kerf) {
+  const stock = bar.stock, H = 60; let x = 0; let parts = '';
   bar.cuts.forEach(c => {
     parts += `<rect x="${x}" y="0" width="${c.largo}" height="${H}" fill="var(--piece)" stroke="var(--piece-line)" stroke-width="3"/>`;
     if (c.largo > 260) parts += `<text x="${x + c.largo / 2}" y="${H / 2 + 12}" font-size="34" text-anchor="middle">${fmt(c.largo)}</text>`;
@@ -625,8 +648,8 @@ function barSVG(bar, stock, kerf) {
   return `<svg viewBox="-2 -2 ${stock + 4} ${H + 4}" role="img" aria-label="Barra de ${fmt(stock)} mm"><rect x="0" y="0" width="${stock}" height="${H}" fill="var(--waste)"/>${parts}</svg>`;
 }
 
-function sheetSVG(s, W, H) {
-  let parts = '';
+function sheetSVG(s) {
+  const W = s.W, H = s.H; let parts = '';
   s.placed.forEach(p => {
     parts += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="var(--piece)" stroke="var(--piece-line)" stroke-width="5"/>`;
     const fs = Math.max(28, Math.min(70, Math.min(p.w, p.h) / 5));
@@ -642,6 +665,7 @@ let shopText = '';
 function compute() {
   const kerf = num(state.kerf);
   const alerts = []; let shop = []; let plans = ''; const compras = [];
+  const corte = { usados: [], sobrantes: [] };
   let nPieces = 0, nBars = 0, nSheets = 0, cost = 0, priced = true, anyCost = false;
 
   state.mats.forEach(m => {
@@ -660,20 +684,26 @@ function compute() {
       return;
     }
     nPieces += items.length;
+    const ret = retalesDe(m);
     if (m.tipo === 'barra') {
       const L = num(m.largo);
       if (!L) { alerts.push(`Pon el largo de la barra de «${m.nombre}».`); return; }
-      const { bars, bad } = packBars(items, L, kerf);
+      const { bars, nuevas, bad } = packBars(items, L, kerf, ret);
       bad.forEach(b => alerts.push(`«${b.nombre}» (${fmt(b.largo)} mm) no cabe en una barra de ${fmt(L)} mm de ${m.nombre}.`));
       if (!bars.length) return;
-      nBars += bars.length; if (comp) comp.n = bars.length;
-      if (price != null) { cost += price * bars.length; anyCost = true; } else priced = false;
-      shop.push(`${m.nombre} — barra de ${fmt(L)} mm: ${bars.length} ${bars.length === 1 ? 'barra' : 'barras'}` + tiendaTxt);
-      plans += `<div class="mat"><h3>${esc(m.nombre)} <span class="chip">${bars.length} × ${fmt(L)} mm</span></h3>`;
-      bars.forEach((b, i) => {
+      const nRet = bars.length - nuevas;
+      nBars += nuevas; if (comp) comp.n = nuevas;
+      if (nuevas) { if (price != null) { cost += price * nuevas; anyCost = true; } else priced = false; }
+      shop.push(nuevas ? `${m.nombre} — barra de ${fmt(L)} mm: ${nuevas} ${nuevas === 1 ? 'barra' : 'barras'}` + (nRet ? ` (y ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller)` : '') + tiendaTxt : `${m.nombre}: no hay que comprar, sale de ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller`);
+      plans += `<div class="mat"><h3>${esc(m.nombre)} ${nuevas ? `<span class="chip">${nuevas} × ${fmt(L)} mm</span>` : ''}${nRet ? `<span class="chip good">${nRet} ${nRet === 1 ? 'retal' : 'retales'}</span>` : ''}</h3>`;
+      let iB = 0, iR = 0;
+      bars.forEach(b => {
+        const nombre = b.retal ? `Retal ${++iR} (${fmt(b.stock)} mm)` : `Barra ${++iB}`;
         const desc = b.cuts.map(c => `${fmt(c.largo)}`).join(' + ');
-        shop.push(`  Barra ${i + 1}: ${desc}  (sobran ${fmt(b.sobra)})`);
-        plans += `<p class="sheetlabel mono">Barra ${i + 1}: ${b.cuts.map(c => esc(c.nombre) + ' ' + fmt(c.largo)).join(' · ')} — sobran ${fmt(b.sobra)} mm</p><div class="diag">${barSVG(b, L, kerf)}</div>`;
+        shop.push(`  ${nombre}: ${desc}  (sobran ${fmt(b.sobra)})`);
+        plans += `<p class="sheetlabel mono">${nombre}: ${b.cuts.map(c => esc(c.nombre) + ' ' + fmt(c.largo)).join(' · ')} — sobran ${fmt(b.sobra)} mm</p><div class="diag">${barSVG(b, kerf)}</div>`;
+        if (b.retal) corte.usados.push(b.retal);
+        if (b.sobra - kerf >= SOBRANTE_MIN_BARRA) corte.sobrantes.push({ nombre: m.nombre, tipo: 'barra', largo: Math.floor(b.sobra - kerf), ancho: 0 });
       });
       plans += `</div>`;
     } else {
@@ -681,21 +711,30 @@ function compute() {
       if (!W || !H) { alerts.push(`Pon largo y ancho del tablero de «${m.nombre}».`); return; }
       const miss = items.filter(i => !i.ancho);
       miss.forEach(i => alerts.push(`A «${i.nombre}» le falta el ancho (es de tablero).`));
-      const { sheets, bad } = packSheets(items.filter(i => i.ancho && i.largo), W, H, kerf);
+      const { sheets, nuevas, bad } = packSheets(items.filter(i => i.ancho && i.largo), W, H, kerf, ret);
       bad.forEach(b => alerts.push(`«${b.nombre}» (${fmt(b.largo)}×${fmt(b.ancho)}) no cabe en un tablero de ${fmt(W)}×${fmt(H)} de ${m.nombre}${b.veta ? ' con la veta a lo largo' : ''}.`));
       if (!sheets.length) return;
-      nSheets += sheets.length; if (comp) comp.n = sheets.length;
-      if (price != null) { cost += price * sheets.length; anyCost = true; } else priced = false;
+      const nRet = sheets.length - nuevas;
+      nSheets += nuevas; if (comp) comp.n = nuevas;
+      if (nuevas) { if (price != null) { cost += price * nuevas; anyCost = true; } else priced = false; }
       const used = sheets.reduce((a, s) => a + s.placed.reduce((b, p) => b + p.w * p.h, 0), 0);
-      const pct = Math.round(100 * used / (W * H * sheets.length));
-      shop.push(`${m.nombre} — tablero de ${fmt(W)}×${fmt(H)} mm: ${sheets.length} ${sheets.length === 1 ? 'tablero' : 'tableros'}` + tiendaTxt);
+      const pct = Math.round(100 * used / sheets.reduce((a, s) => a + s.W * s.H, 0));
+      shop.push(nuevas ? `${m.nombre} — tablero de ${fmt(W)}×${fmt(H)} mm: ${nuevas} ${nuevas === 1 ? 'tablero' : 'tableros'}` + (nRet ? ` (y ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller)` : '') + tiendaTxt : `${m.nombre}: no hay que comprar, sale de ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller`);
       const canto = state.pieces.filter(p => p.mat === m.id).reduce((a, p) => a + (num(p.cantoL) * num(p.largo) + num(p.cantoA) * num(p.ancho)) * Math.max(0, Math.floor(p.cant)), 0);
       const cantoTxt = canto > 0 && ((g) => (`  Canto${g ? ` para ${fmt(g)} mm (cinta de ${fmt(g <= 20 ? 22 : g + 4)} mm de ancho)` : ''}: ${(canto / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} m; compra un 10 % más para recortes.`))(grosorDe(m.nombre));
-      plans += `<div class="mat"><h3>${esc(m.nombre)} <span class="chip">${sheets.length} × ${fmt(W)}×${fmt(H)}</span><span class="chip ${pct >= 60 ? 'good' : ''}">aprovechado ${pct}%</span></h3>`;
-      sheets.forEach((s, i) => {
+      plans += `<div class="mat"><h3>${esc(m.nombre)} ${nuevas ? `<span class="chip">${nuevas} × ${fmt(W)}×${fmt(H)}</span>` : ''}${nRet ? `<span class="chip good">${nRet} ${nRet === 1 ? 'retal' : 'retales'}</span>` : ''}<span class="chip ${pct >= 60 ? 'good' : ''}">aprovechado ${pct}%</span></h3>`;
+      let iT = 0, iR = 0;
+      sheets.forEach(s => {
+        const nombre = s.retal ? `Retal ${++iR} (${fmt(s.W)}×${fmt(s.H)})` : `Tablero ${++iT}`;
         const g = groupCuts(s.placed, p => `${fmt(p.largo)} × ${fmt(p.ancho)}  (${p.nombre})`);
-        shop.push(`  Tablero ${i + 1}: ` + g.map(([k, n]) => `${n} × ${k}`).join(', '));
-        plans += `<p class="sheetlabel">Tablero ${i + 1}</p><div class="diag">${sheetSVG(s, W, H)}</div>`;
+        shop.push(`  ${nombre}: ` + g.map(([k, n]) => `${n} × ${k}`).join(', '));
+        plans += `<p class="sheetlabel">${nombre}</p><div class="diag">${sheetSVG(s)}</div>`;
+        if (s.retal) corte.usados.push(s.retal);
+        s.free.forEach(r => {
+          // Los huecos del borde llevan de más el corte de sierra; lo que sobra se guarda como retal si es aprovechable.
+          const w = Math.floor(Math.min(r.w, s.W - r.x)), h = Math.floor(Math.min(r.h, s.H - r.y));
+          if (Math.min(w, h) >= SOBRANTE_MIN_LADO && Math.max(w, h) >= SOBRANTE_MIN_BARRA) corte.sobrantes.push({ nombre: m.nombre, tipo: 'tablero', largo: Math.max(w, h), ancho: Math.min(w, h) });
+        });
       });
       if (cantoTxt) shop.push(cantoTxt);
       plans += `</div>`;
@@ -726,6 +765,7 @@ function compute() {
     [fmt(nSheets), nSheets === 1 ? 'tablero' : 'tableros'],
     [anyCost ? eur(cost) + (priced ? '' : '*') : '—', anyCost && !priced ? 'coste (*faltan precios)' : 'coste estimado'],
   ].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  ultimoCorte = corte; renderRetalesResumen();
   renderPlanos();
 }
 
@@ -1880,6 +1920,7 @@ function limpiarProyecto(d) {
   if (u.por && typeof u.por === 'object') Object.keys(u.por).slice(0, 50).forEach(k => { if (esMetodo(u.por[k]) && /^[a-z-]{1,40}$/.test(k)) por[k] = u.por[k]; });
   const uniones = { def: esMetodo(u.def) ? u.def : METODO_DEF, por };
   const r = { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces, uniones };
+  if (d.usarRetales === false) r.usarRetales = false;
   if (Array.isArray(d.notas)) { const notas = d.notas.slice(0, 12).map(x => txt(x, '', 400).trim()).filter(Boolean); if (notas.length) r.notas = notas; }
   return r;
 }
@@ -1893,7 +1934,7 @@ const nombreArchivo = (n) => (String(n || 'proyecto').normalize('NFD').replace(/
 const avisoArchivo = (t) => { $('#io-msg').textContent = t; setTimeout(() => { if ($('#io-msg').textContent === t) $('#io-msg').textContent = ''; }, 5000); };
 
 $('#exp-uno').addEventListener('click', () => descargar(`despiece-${nombreArchivo(state.nombre)}.json`, { app: 'despiece-taller', version: 2, proyecto: state }));
-$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list }));
+$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list, retales: retalesTaller() }));
 $('#imp-btn').addEventListener('click', () => $('#imp-file').click());
 $('#imp-file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1901,6 +1942,8 @@ $('#imp-file').addEventListener('change', async (e) => {
   const lista = Array.isArray(d && d.list) ? d.list : [d && d.proyecto ? d.proyecto : d];
   const nuevos = lista.map(limpiarProyecto).filter(Boolean);
   if (!nuevos.length) { avisoArchivo('Ese archivo no tiene ningún proyecto.'); return; }
+  const ret = Array.isArray(d.retales) ? d.retales.slice(0, 300).map(limpiarRetal).filter(r => r && r.cant > 0) : [];
+  if (ret.length) retalesTaller().push(...ret);
   store.list.push(...nuevos); openProject(nuevos[0].id);
   avisoArchivo(nuevos.length === 1 ? `Añadido «${nuevos[0].nombre}».` : `Añadidos ${nuevos.length} proyectos; tus proyectos de antes siguen ahí.`);
 });
@@ -2012,11 +2055,101 @@ $('#ia-create').addEventListener('click', () => {
   if (r.aviso) showAlert(r.aviso);
 });
 
+/* ---------- Retales del taller ---------- */
+// Se guardan junto a los proyectos (store.retales) porque son del taller, no de un proyecto.
+const SOBRANTE_MIN_BARRA = 300, SOBRANTE_MIN_LADO = 150; // lo que se guarda como retal aprovechable (mm)
+let ultimoCorte = { usados: [], sobrantes: [] }, retalesAntes = null;
+const normNombre = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const retalesTaller = () => (store.retales = Array.isArray(store.retales) ? store.retales : []);
+// Retales del mismo material que m, uno por unidad, para el plan de corte.
+function retalesDe(m) {
+  if (state.usarRetales === false || m.tipo === 'unidad') return [];
+  const out = [];
+  retalesTaller().forEach(r => {
+    if (r.tipo !== m.tipo || normNombre(r.nombre) !== normNombre(m.nombre) || !(num(r.largo) > 0) || (m.tipo === 'tablero' && !(num(r.ancho) > 0))) return;
+    for (let i = 0; i < Math.max(0, Math.floor(num(r.cant))); i++) out.push({ largo: num(r.largo), ancho: num(r.ancho), rid: r.id });
+  });
+  return out;
+}
+function limpiarRetal(r) {
+  if (!r || typeof r !== 'object') return null;
+  const tipo = r.tipo === 'tablero' ? 'tablero' : 'barra';
+  return { id: nid(), nombre: String(r.nombre ?? 'Retal').slice(0, 120), tipo, largo: Math.max(0, num(r.largo)), ancho: tipo === 'tablero' ? Math.max(0, num(r.ancho)) : 0, cant: Math.max(0, Math.min(999, Math.floor(num(r.cant) || 1))) };
+}
+function renderRetales() {
+  $('#usar-retales').checked = state.usarRetales !== false;
+  const mats = state.mats.filter(m => m.tipo !== 'unidad');
+  $('#retales').innerHTML = retalesTaller().map(r => {
+    const propios = mats.some(m => normNombre(m.nombre) === normNombre(r.nombre));
+    const opts = (propios ? '' : `<option value="${esc(r.nombre)}" selected>${esc(r.nombre)} (no está en este proyecto)</option>`) +
+      mats.map(m => `<option value="${esc(m.nombre)}" ${normNombre(m.nombre) === normNombre(r.nombre) ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('');
+    return `<div class="row rrow" data-id="${esc(r.id)}">
+      <div class="f-name"><label class="small" for="rn-${r.id}">Material</label><select id="rn-${r.id}" data-f="nombre">${opts}</select></div>
+      <div><label class="small" for="rl-${r.id}">Largo</label><input id="rl-${r.id}" data-f="largo" type="number" min="0" inputmode="numeric" value="${r.largo || ''}"></div>
+      <div><label class="small" for="ra-${r.id}">Ancho</label><input id="ra-${r.id}" data-f="ancho" type="number" min="0" inputmode="numeric" value="${r.ancho || ''}" ${r.tipo !== 'tablero' ? 'disabled' : ''}></div>
+      <div><label class="small" for="rc-${r.id}">Cant.</label><input id="rc-${r.id}" data-f="cant" type="number" min="0" inputmode="numeric" value="${r.cant}"></div>
+      <div class="f-del"><button class="icon" type="button" data-del="retal" aria-label="Quitar retal de ${esc(r.nombre)}">✕</button></div>
+    </div>`;
+  }).join('') || '<p class="hint">No hay retales apuntados.</p>';
+  renderRetalesResumen();
+}
+function renderRetalesResumen() {
+  const el = $('#ret-resumen'); if (!el) return;
+  const u = ultimoCorte.usados.length, s = ultimoCorte.sobrantes;
+  const sob = s.map(x => x.tipo === 'barra' ? `${fmt(x.largo)} mm de ${x.nombre}` : `${fmt(x.largo)}×${fmt(x.ancho)} de ${x.nombre}`);
+  el.textContent = (u ? `Este proyecto usa ${u} ${u === 1 ? 'retal' : 'retales'} del taller. ` : 'Este proyecto no usa retales. ') +
+    (s.length ? `Al cortarlo te sobran trozos aprovechables: ${sob.slice(0, 8).join('; ')}${sob.length > 8 ? '…' : ''}.` : 'No deja sobrantes aprovechables.');
+  $('#ret-cortado').disabled = !u && !s.length;
+}
+$('#retales').addEventListener('input', (e) => {
+  const row = e.target.closest('.row'), f = e.target.dataset.f; if (!row || !f) return;
+  const r = retalesTaller().find(x => x.id === row.dataset.id); if (!r) return;
+  if (f === 'nombre') {
+    r.nombre = e.target.value;
+    const m = state.mats.find(x => normNombre(x.nombre) === normNombre(r.nombre));
+    if (m && m.tipo !== r.tipo) { r.tipo = m.tipo; if (r.tipo === 'barra') r.ancho = 0; save(); renderRetales(); compute(); return; }
+  } else r[f] = num(e.target.value);
+  save(); compute();
+});
+$('#retales').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  store.retales = retalesTaller().filter(x => x.id !== b.closest('.row').dataset.id); save(); renderRetales(); compute();
+});
+$('#add-retal').addEventListener('click', () => {
+  const m = state.mats.find(x => x.tipo === 'tablero') || state.mats.find(x => x.tipo === 'barra');
+  if (!m) { showAlert('Añade antes un material de barra o de tablero.'); return; }
+  retalesTaller().push({ id: nid(), nombre: m.nombre, tipo: m.tipo, largo: m.tipo === 'tablero' ? 600 : 800, ancho: m.tipo === 'tablero' ? 400 : 0, cant: 1 });
+  save(); renderRetales(); compute();
+  const last = document.querySelector('#retales .row:last-child input'); if (last) last.focus();
+});
+$('#usar-retales').addEventListener('change', (e) => { state.usarRetales = e.target.checked; save(); compute(); });
+// Tras cortar: quita del taller los retales usados y apunta los sobrantes aprovechables.
+$('#ret-cortado').addEventListener('click', () => {
+  retalesAntes = JSON.parse(JSON.stringify(retalesTaller()));
+  const lista = retalesTaller();
+  ultimoCorte.usados.forEach(rid => { const r = lista.find(x => x.id === rid); if (r) r.cant = Math.max(0, num(r.cant) - 1); });
+  ultimoCorte.sobrantes.forEach(s => {
+    const igual = lista.find(x => x.tipo === s.tipo && normNombre(x.nombre) === normNombre(s.nombre) && num(x.largo) === s.largo && num(x.ancho) === s.ancho && x.cant > 0);
+    if (igual) igual.cant++; else lista.push({ id: nid(), ...s, cant: 1 });
+  });
+  const u = ultimoCorte.usados.length, n = ultimoCorte.sobrantes.length;
+  store.retales = lista.filter(x => num(x.cant) > 0);
+  state.usarRetales = false; // lo ya cortado no vuelve a usar los retales nuevos
+  save(); renderRetales(); compute();
+  $('#ret-deshacer').hidden = false;
+  $('#ret-msg').textContent = `${u ? `Quitado${u === 1 ? '' : 's'} ${u} ${u === 1 ? 'retal usado' : 'retales usados'}. ` : ''}${n ? `Apuntado${n === 1 ? '' : 's'} ${n} ${n === 1 ? 'sobrante' : 'sobrantes'}. ` : ''}En este proyecto ya no se usan retales.`;
+});
+$('#ret-deshacer').addEventListener('click', () => {
+  if (!retalesAntes) return;
+  store.retales = retalesAntes; retalesAntes = null; state.usarRetales = true;
+  save(); renderRetales(); compute(); $('#ret-deshacer').hidden = true; $('#ret-msg').textContent = 'Deshecho.';
+});
+
 /* ---------- Arranque ---------- */
 loadStore();
-function renderAll() { renderProj(); $('#kerf').value = state.kerf; renderTpl(); renderPieces(); renderMats(); compute(); }
+function renderAll() { renderProj(); $('#kerf').value = state.kerf; renderTpl(); renderPieces(); renderMats(); renderRetales(); compute(); }
 bindEditor('#pieces', 'pieces', renderPieces);
-bindEditor('#mats', 'mats', () => { renderMats(); renderPieces(); });
+bindEditor('#mats', 'mats', () => { renderMats(); renderPieces(); renderRetales(); });
 $('#kerf').addEventListener('input', e => { state.kerf = num(e.target.value); save(); compute(); });
 $('#add-piece').addEventListener('click', () => {
   const mat = state.mats.find(m => m.tipo !== 'unidad') || state.mats[0];
