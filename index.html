@@ -118,6 +118,16 @@ table.prev td.n { text-align: right; font-family: var(--font-mono); font-variant
 @media (max-width: 560px) { .projrow { grid-template-columns: minmax(0, 1fr); } }
 .newproj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 10px; align-items: end; padding-top: 12px; border-top: 1px dashed var(--line); }
 @media (max-width: 560px) { .newproj { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .newproj > div { grid-column: 1 / -1; } }
+.ia { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: color-mix(in srgb, var(--t-pizarra) 4%, var(--surface)); }
+.ia summary { cursor: pointer; font-weight: 600; }
+.ia[open] summary { margin-bottom: 2px; }
+.ia-pasos { margin: 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
+textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; min-width: 0; resize: vertical; }
+#ia-resp { font: 12px/1.4 var(--font-mono); }
+a.boton { font: 600 14px/1 var(--font-body); border-radius: 6px; padding: 9px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+#proj-notas { border-left: 3px solid var(--t-pizarra); padding: 6px 10px; font-size: 13px; color: var(--muted); }
+button.enlace { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+#proj-notas ul { margin: 2px 0 0; padding-left: 18px; }
 .tplinfo { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 .planos-card { grid-column: 1 / -1; }
 .vistas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 20px; align-items: end; }
@@ -206,7 +216,26 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
       <div><label class="small" for="np-name">Nombre del proyecto</label><input id="np-name" autocomplete="off"></div>
       <button class="primary" id="np-create" type="button">Crear</button>
       <button id="np-cancel" type="button">Cancelar</button>
+      <details class="ia" id="ia">
+        <summary>O descríbelo (o hazle una foto) y que Claude prepare el proyecto</summary>
+        <ol class="ia-pasos">
+          <li>Escribe qué quieres construir: para qué es, medidas que sepas y material.</li>
+          <li>Pulsa «Copiar instrucciones», abre Claude y pégalas en un chat nuevo. Si tienes foto o dibujo, adjúntalo en el mismo mensaje.</li>
+          <li>Copia la respuesta de Claude, pégala abajo y pulsa «Crear proyecto».</li>
+        </ol>
+        <div><label class="small" for="ia-desc">Qué quieres construir</label>
+          <textarea id="ia-desc" rows="3" placeholder="Ej.: armario para el garaje de 2 m de alto y 1 m de ancho, con dos puertas y 4 baldas, en melamina blanca de 16 mm"></textarea></div>
+        <div class="btns">
+          <button class="primary" id="ia-copy" type="button">Copiar instrucciones</button>
+          <a class="boton" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude ↗</a>
+          <span class="copied" id="ia-msg" aria-live="polite"></span>
+        </div>
+        <div><label class="small" for="ia-resp">Respuesta de Claude</label>
+          <textarea id="ia-resp" rows="4" placeholder="Pega aquí la respuesta entera"></textarea></div>
+        <div class="btns"><button class="primary" id="ia-create" type="button">Crear proyecto</button><span class="hint warn" id="ia-err" aria-live="polite"></span></div>
+      </details>
     </div>
+    <div id="proj-notas" hidden></div>
     <div class="io">
       <div class="btns">
         <button id="exp-uno" type="button">Descargar proyecto</button>
@@ -831,6 +860,252 @@ function drawerPieces(t) {
   return { list, m, tipos: { cuerpo: 'tablero', fondo: 'tablero', guias: 'unidad', tirador: 'unidad' }, roles: rolesDe(m), errors, avisos, info };
 }
 
+/* Armario con puertas: el cuerpo es como la estantería; puertas superpuestas con bisagras de cazoleta. */
+const bisagrasPorPuerta = (h) => (h <= 900 ? 2 : h <= 1600 ? 3 : 4);
+function puertasDe(t) {
+  const H = num(t.alto), W = num(t.ancho), z = num(t.zocalo);
+  const n = Math.max(0, Math.min(2, Math.floor(num(t.puertas))));
+  const ph = H - z - 4, pw = n === 2 ? Math.floor((W - 4 - 3) / 2) : W - 4;
+  return { n, ph, pw, nb: bisagrasPorPuerta(ph) };
+}
+function cabinetPieces(t) {
+  const H = num(t.alto), W = num(t.ancho), D = num(t.fondo), g = num(t.grosor), z = num(t.zocalo), r = num(t.retr);
+  const Wi = W - 2 * g, avisos = [], info = [];
+  const { n, huecos, errors, libre } = baldasDe(t);
+  const P = puertasDe(t);
+  if (Wi <= 0 || D <= 0) errors.push('El ancho no da para dos laterales de ese grosor.');
+  if (r >= D) errors.push('El retranqueo de las baldas es mayor que el fondo.');
+  if (Wi > 800 && g <= 19) avisos.push('Con más de 80 cm de luz, las baldas de 18 mm se comban con peso. Añade un lateral central o sube el grosor.');
+  if (P.n === 1 && W > 600) avisos.push('Una sola puerta de más de 60 cm de ancho pesa y acaba descolgándose: mejor dos.');
+  if (H > 1500 && D < 400) avisos.push('Es alto y poco profundo: fíjalo a la pared.');
+  if (!errors.length) {
+    info.push(libre ? `Hueco libre entre baldas: ${fmt(huecos[0])} mm.` : `Huecos libres, de abajo arriba: ${huecos.map(fmt).join(', ')} mm.`);
+    if (P.n) info.push(`${P.n === 1 ? 'Puerta' : 'Dos puertas'} de ${fmt(P.pw)} × ${fmt(P.ph)} mm, superpuestas, con ${P.nb} bisagras de cazoleta cada una.`);
+  }
+  const m = {
+    cuerpo: `${t.mat || 'Tablero'} ${fmt(g)} mm`,
+    trasera: `${t.traseraMat || 'Tablero'} ${fmt(num(t.traseraG))} mm`,
+    bisagra: 'Bisagra de cazoleta 35 mm, recta',
+    tirador: 'Tirador',
+  };
+  const list = [
+    { nombre: 'Lateral', mk: 'cuerpo', largo: H, ancho: D, cant: 2, cantoL: 1 },
+    { nombre: 'Techo y suelo', mk: 'cuerpo', largo: Wi, ancho: D, cant: 2, cantoL: 1 },
+  ];
+  if (n) list.push({ nombre: 'Balda', mk: 'cuerpo', largo: Wi, ancho: D - r, cant: n, cantoL: 1 });
+  if (z > 0) list.push({ nombre: 'Zócalo', mk: 'cuerpo', largo: Wi, ancho: z, cant: 1 });
+  if (P.n) list.push({ nombre: 'Puerta', mk: 'cuerpo', largo: P.ph, ancho: P.pw, cant: P.n, cantoL: 2, cantoA: 2 });
+  if (t.trasera === 'si') list.push({ nombre: 'Trasera', mk: 'trasera', largo: H, ancho: W, cant: 1 });
+  if (P.n) list.push({ nombre: 'Bisagra', mk: 'bisagra', largo: 0, ancho: 0, cant: P.n * P.nb });
+  if (P.n && t.tirador === 'si') list.push({ nombre: 'Tirador', mk: 'tirador', largo: 0, ancho: 0, cant: P.n });
+  return { list, m, tipos: { cuerpo: 'tablero', trasera: 'tablero', bisagra: 'unidad', tirador: 'unidad' }, roles: rolesDe(m), errors, avisos, info };
+}
+
+/* Estantería de garaje: cuatro postes de madera maciza, un bastidor de travesaños en cada estante y un tablero encima. */
+function nivelesDe(t) {
+  const H = num(t.alto), n = Math.max(1, Math.floor(num(t.niveles))), a = num(t.primera);
+  return n === 1 ? [H] : [...Array(n)].map((_, i) => a + i * (H - a) / (n - 1));
+}
+const intermediosDe = (luz) => Math.max(0, Math.ceil(luz / 800) - 1);
+function garagePieces(t) {
+  const H = num(t.alto), W = num(t.ancho), D = num(t.fondo), P = num(t.pata), g = num(t.travG), c = num(t.travC), tg = num(t.tabG);
+  const n = Math.max(1, Math.floor(num(t.niveles))), tops = nivelesDe(t);
+  const luz = W - 2 * P, corto = D - 2 * P, nI = intermediosDe(luz);
+  const errors = [], avisos = [], info = [];
+  if (luz <= 0 || corto <= 0) errors.push('El ancho o el fondo no dan para los postes.');
+  if (tops[0] - tg - c < 0) errors.push('El primer estante está demasiado bajo para el travesaño y el tablero.');
+  const hueco = n > 1 ? (tops[1] - tops[0]) - tg - c : 0;
+  if (n > 1 && hueco < 150) errors.push('No caben tantos estantes en ese alto.');
+  if (luz > 1200) avisos.push('Más de 120 cm entre postes: los travesaños de 45×70 flechan con mucho peso. Pon un poste en medio o haz dos estanterías.');
+  if (H > 1500) avisos.push('Fíjala a la pared: con peso arriba puede volcar.');
+  if (!errors.length) info.push(`Estantes a ${tops.map(fmt).join(', ')} mm del suelo (cara de arriba). Hueco libre entre estantes: ${fmt(hueco)} mm.`);
+  const m = { pata: `Pino ${fmt(P)}×${fmt(P)}`, trav: `Pino ${fmt(g)}×${fmt(c)}`, tab: `${t.tabMat || 'Tablero'} ${fmt(tg)} mm` };
+  const list = [
+    { nombre: 'Poste', mk: 'pata', largo: H, ancho: 0, cant: 4 },
+    { nombre: 'Travesaño largo', mk: 'trav', largo: luz, ancho: 0, cant: 2 * n },
+    { nombre: 'Travesaño corto', mk: 'trav', largo: corto, ancho: 0, cant: 2 * n },
+  ];
+  if (nI) list.push({ nombre: 'Travesaño intermedio', mk: 'trav', largo: D - 2 * g, ancho: 0, cant: nI * n });
+  list.push({ nombre: 'Estante', mk: 'tab', largo: luz, ancho: D, cant: n });
+  return { list, m, tipos: { pata: 'barra', trav: 'barra', tab: 'tablero' }, roles: rolesDe(m, { pata: 'pata', trav: 'trav', tab: 'balda' }), errors, avisos, info };
+}
+
+/* Taburete: cuatro patas, faldones bajo el asiento y travesaños bajos para los pies. */
+function stoolPieces(t) {
+  const H = num(t.alto), S = num(t.asiento), v = num(t.vuelo), P = num(t.pata), fg = num(t.faldG), fc = num(t.faldC), ag = num(t.asientoG), ab = num(t.alturaTrav);
+  const errors = [], avisos = [], info = [];
+  const pata = H - ag, fl = S - 2 * v - 2 * P;
+  if (pata <= 0) errors.push('El alto no da para las patas.');
+  if (fl <= 0) errors.push('El asiento es demasiado pequeño para ese vuelo y esas patas.');
+  if (t.travBajo === 'si' && (ab - fc < 0 || ab > H - ag - fc - 40)) errors.push(`Los travesaños bajos tienen que ir entre ${fmt(fc)} y ${fmt(H - ag - fc - 40)} mm del suelo.`);
+  if (S - 2 * v < H * 0.45) avisos.push('Las patas quedan muy juntas para ese alto y puede volcar: agranda el asiento o baja el taburete.');
+  if (H > 700 && t.travBajo !== 'si') avisos.push('A esa altura hacen falta travesaños bajos para apoyar los pies y dar rigidez.');
+  info.push(H >= 700 ? 'Altura de taburete de barra (encimera a 90 cm o barra a 105 cm).' : H >= 550 ? 'Altura para banco de trabajo o mesa alta.' : 'Altura de asiento bajo o escalón.');
+  const m = { pata: `Pino ${fmt(P)}×${fmt(P)}`, fald: `Pino ${fmt(fg)}×${fmt(fc)}`, asiento: `${t.asientoMat || 'Tablero'} ${fmt(ag)} mm` };
+  const list = [
+    { nombre: 'Pata', mk: 'pata', largo: pata, ancho: 0, cant: 4 },
+    { nombre: 'Faldón', mk: 'fald', largo: fl, ancho: 0, cant: 4 },
+  ];
+  if (t.travBajo === 'si') list.push({ nombre: 'Travesaño bajo', mk: 'fald', largo: fl, ancho: 0, cant: 4 });
+  list.push({ nombre: 'Asiento', mk: 'asiento', largo: S, ancho: S, cant: 1, cantoL: 2, cantoA: 2 });
+  return { list, m, tipos: { pata: 'barra', fald: 'barra', asiento: 'tablero' }, roles: rolesDe(m), errors, avisos, info };
+}
+
+/* Caja de almacenaje: frente y trasera enteros, costados entre ellos, fondo encajado y tapa opcional con bisagras. */
+function boxPieces(t) {
+  const L = num(t.largo), A = num(t.ancho), H = num(t.alto), g = num(t.grosor), fg = num(t.fondoG);
+  const errors = [], avisos = [], info = [];
+  const Li = L - 2 * g, Ai = A - 2 * g, Hi = H - fg;
+  if (Li <= 0 || Ai <= 0) errors.push('Las medidas no dan para las paredes con ese grosor.');
+  if (Hi <= 0) errors.push('El fondo es más grueso que el alto de la caja.');
+  if (fg < 9) avisos.push('Un fondo de menos de 9 mm encajado entre las paredes no aguanta peso: atorníllalo por debajo o súbelo a 12-18 mm.');
+  if (!errors.length) info.push(`Medida interior: ${fmt(Li)} × ${fmt(Ai)} × ${fmt(Hi)} mm (${(Li * Ai * Hi / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 0 })} litros).`);
+  const m = { pared: `${t.mat || 'Tablero'} ${fmt(g)} mm`, fondo: `${t.fondoMat || 'Tablero'} ${fmt(fg)} mm`, bisagra: 'Bisagra de libro 40 mm', tirador: 'Asa' };
+  const list = [
+    { nombre: 'Frente y trasera', mk: 'pared', largo: L, ancho: H, cant: 2, cantoL: 1, veta: true },
+    { nombre: 'Costado', mk: 'pared', largo: Ai, ancho: H, cant: 2, cantoL: 1, veta: true },
+    { nombre: 'Fondo', mk: 'fondo', largo: Li, ancho: Ai, cant: 1 },
+  ];
+  if (t.tapa === 'si') list.push({ nombre: 'Tapa', mk: 'pared', largo: L, ancho: A, cant: 1, cantoL: 2, cantoA: 2 }, { nombre: 'Bisagra', mk: 'bisagra', largo: 0, ancho: 0, cant: 2 });
+  if (t.asas === 'si') list.push({ nombre: 'Asa', mk: 'tirador', largo: 0, ancho: 0, cant: 2 });
+  return { list, m, tipos: { pared: 'tablero', fondo: 'tablero', bisagra: 'unidad', tirador: 'unidad' }, roles: rolesDe(m, { tirador: 'tirador' }), errors, avisos, info };
+}
+
+/* Vistas y montaje de las plantillas nuevas (cada una lleva los suyos). */
+function vistasArmario(t, v2) {
+  const H = num(t.alto), W = num(t.ancho), D = num(t.fondo), g = num(t.grosor), z = num(t.zocalo), re = num(t.retr), tr = t.trasera === 'si' ? num(t.traseraG) : 0;
+  const { tops } = baldasDe(t), P = puertasDe(t), ys = tops.map(a => H - a);
+  return v2(W, g + D + tr, H, d => {
+    d.rect(0, 0, g, H, 'pz2'); d.rect(W - g, 0, g, H, 'pz2'); d.rect(g, 0, W - 2 * g, g, 'pz2'); d.rect(g, H - z - g, W - 2 * g, g, 'pz2');
+    if (z > 0) d.rect(g, H - z, W - 2 * g, z, 'pz2');
+    if (P.n) {
+      const yc = Math.max(2 + 120, Math.min(2 + P.ph - 120, H - 1000));
+      [...Array(P.n)].forEach((_, i) => {
+        const x = 2 + i * (P.pw + 3); d.rect(x, 2, P.pw, P.ph);
+        if (t.tirador === 'si') d.rect(P.n === 2 ? (i ? x + 30 : x + P.pw - 40) : x + P.pw - 40, yc - 64, 10, 128, 'pz2');
+      });
+    } else ys.forEach(y => d.rect(g, y, W - 2 * g, g));
+    d.line(-25, H, W + 25, H);
+    d.cotaH(0, W, H, 26); d.cotaV(0, H, W, 14);
+    if (P.n) d.cotaV(2, 2 + P.ph, 0, -14, fmt(P.ph));
+    d.title(W / 2, 'FRENTE');
+  }, d => {
+    if (P.n) d.rect(0, 2, g, P.ph);
+    d.rect(g, 0, D, H); if (tr) d.rect(g + D, 0, tr, H, 'pz2');
+    ys.forEach(y => d.rect(g + re, y, D - re, g, 'oc'));
+    d.line(-25, H, g + D + tr + 25, H);
+    d.cotaH(g, g + D, H, 26); d.cotaV(0, H, g + D + tr, 14);
+    d.title((g + D + tr) / 2, 'LATERAL');
+  }, ['En el lateral, las líneas discontinuas son las baldas; a la izquierda, la puerta.']);
+}
+function montajeArmario(t, add, pasos, notas) {
+  const H = num(t.alto), W = num(t.ancho), g = num(t.grosor), z = num(t.zocalo), tr = num(t.traseraG);
+  const { n, tops } = baldasDe(t), P = puertasDe(t);
+  add('Laterales a techo, suelo y baldas (3 por extremo)', `4 × ${tornHasta(g + 30)}`, 2 * (2 + n) * 3);
+  if (z > 0) add('Zócalo (2 por extremo)', `4 × ${tornHasta(g + 30)}`, 4);
+  if (t.trasera === 'si') add('Trasera (cada 15 cm)', `3 × ${tornHasta(tr + 13)}`, Math.ceil(2 * (H + W) / 150) + n * Math.ceil(W / 200));
+  if (P.n) add('Bisagras: cazoleta y base (4 por bisagra, si no los traen)', '3,5 × 16', P.n * P.nb * 4);
+  if (P.n && t.tirador === 'si') add('Tiradores, si no traen tornillos (2 por tirador)', `M4 × ${tornHasta(g + 10)}`, 2 * P.n);
+  pasos.push('Corta las piezas y pon los cantos antes de montar.',
+    n ? `Marca en la cara interior de los laterales la cara de arriba de cada balda, desde abajo: ${tops.map(fmt).join(', ')} mm.` : 'Sin baldas intermedias: solo techo y suelo.',
+    `Atornilla techo y suelo entre los laterales${z > 0 ? ` (el suelo con su cara de abajo a ${fmt(z)} mm del borde, y el zócalo debajo)` : ''}. Pretaladra con broca de 3 mm y avellana.`);
+  if (n) pasos.push('Coloca las baldas en sus marcas y atorníllalas desde fuera.');
+  if (t.trasera === 'si') pasos.push('Tumba el mueble, iguala las diagonales y atornilla la trasera.');
+  if (P.n) pasos.push(`En cada puerta, taladra ${P.nb} cazoletas con broca Forstner de 35 mm y 12-13 mm de hondo, con el borde a 4 mm del canto de la bisagra; la primera y la última a 100 mm de los extremos.`,
+    'Atornilla las bisagras a la puerta, presenta la puerta en su sitio, marca las bases en el lateral y atorníllalas.',
+    `Regula los tornillos de las bisagras hasta que las juntas queden de 2-3 mm${P.n === 2 ? ' y las dos puertas enrasadas' : ''}.`);
+  if (P.n && t.tirador === 'si') pasos.push('Pon los tiradores en el canto de apertura, a la altura de la mano.');
+  if (H > 1500) pasos.push('Fíjalo a la pared con dos escuadras arriba.');
+  notas.push('Bisagras rectas (de puerta superpuesta) de 35 mm. Si el mueble va junto a una pared, usa bisagras de apertura de 165° o deja 3 cm de separación.');
+}
+
+function vistasGaraje(t, v2) {
+  const H = num(t.alto), W = num(t.ancho), D = num(t.fondo), P = num(t.pata), g = num(t.travG), c = num(t.travC), tg = num(t.tabG);
+  const ys = nivelesDe(t).map(a => H - a);
+  const nivel = (d, Wd, frente) => {
+    d.rect(0, 0, P, H); d.rect(Wd - P, 0, P, H);
+    ys.forEach(y => { if (frente) d.rect(P, y, Wd - 2 * P, tg, 'pz2'); else d.rect(0, y, Wd, tg, 'pz2'); d.rect(P, y + tg, Wd - 2 * P, c); });
+    d.line(-25, H, Wd + 25, H);
+    d.cotaH(0, Wd, H, 26); d.cotaV(0, H, Wd, 14);
+  };
+  return v2(W, D, H, d => {
+    nivel(d, W, true);
+    const tops = nivelesDe(t);
+    d.cotaV(ys[0], H, 0, -14, fmt(tops[0]));
+    if (ys.length > 1) d.cotaV(ys[1] + tg + c, ys[0], 0, -14);
+    d.title(W / 2, 'FRENTE');
+  }, d => { nivel(d, D, false); d.title(D / 2, 'LATERAL'); }, ['A la izquierda: altura del primer estante y hueco libre entre estantes.']);
+}
+function montajeGaraje(t, add, pasos, notas) {
+  const H = num(t.alto), W = num(t.ancho), D = num(t.fondo), P = num(t.pata), g = num(t.travG), c = num(t.travC), tg = num(t.tabG);
+  const tops = nivelesDe(t), n = tops.length, luz = W - 2 * P, nI = intermediosDe(luz);
+  add('Travesaños a los postes (2 por unión, atravesando el poste)', `6 × ${tornHasta(P + 50)}`, 8 * n * 2);
+  if (nI) add('Travesaños intermedios (2 por extremo)', `6 × ${tornHasta(g + 50)}`, nI * n * 2 * 2);
+  add('Estantes a los travesaños (cada 25 cm)', `4 × ${tornHasta(tg + 25)}`, n * (2 * Math.ceil(luz / 250) + nI * Math.ceil(D / 250)));
+  pasos.push('Corta las piezas y lija los cantos.',
+    `Marca en los cuatro postes, desde el pie, la cara de arriba de cada travesaño: ${tops.map(a => fmt(a - tg)).join(', ')} mm.`,
+    'En el suelo, monta los dos laterales como escaleras: dos postes con sus travesaños cortos en las marcas. Encola, atornilla y comprueba la escuadra.',
+    'Pon los dos laterales de pie y únelos con los travesaños largos, delante y detrás. Desplaza 20 mm los tornillos de los largos para que no choquen con los de los cortos. Iguala las diagonales.');
+  if (nI) pasos.push(`Reparte ${nI === 1 ? 'el travesaño intermedio' : `los ${nI} travesaños intermedios`} de cada estante entre los largos, a la misma altura.`);
+  pasos.push('Apoya cada estante entre los postes y atorníllalo a los travesaños.');
+  if (H > 1500) pasos.push('Fíjala a la pared con dos escuadras arriba, atornilladas a los postes traseros.');
+  notas.push('Encola todas las uniones de madera maciza.');
+}
+
+function vistasTaburete(t, v2) {
+  const H = num(t.alto), S = num(t.asiento), v = num(t.vuelo), P = num(t.pata), fc = num(t.faldC), ag = num(t.asientoG), ab = num(t.alturaTrav);
+  const lado = (d, nombre) => {
+    d.rect(0, 0, S, ag); d.rect(v, ag, P, H - ag); d.rect(S - v - P, ag, P, H - ag); d.rect(v + P, ag, S - 2 * v - 2 * P, fc);
+    if (t.travBajo === 'si') d.rect(v + P, H - ab, S - 2 * v - 2 * P, fc);
+    d.line(-25, H, S + 25, H);
+    d.cotaH(0, S, H, 26); d.cotaV(0, H, S, 14);
+    if (t.travBajo === 'si') d.cotaV(H - ab, H, 0, -14, fmt(ab));
+    d.title(S / 2, nombre);
+  };
+  return v2(S, S, H, d => lado(d, 'FRENTE'), d => lado(d, 'LATERAL'), t.travBajo === 'si' ? ['La cota de la izquierda es la altura de los travesaños bajos (cara de arriba).'] : []);
+}
+function montajeTaburete(t, add, pasos, notas) {
+  const S = num(t.asiento), v = num(t.vuelo), P = num(t.pata), fg = num(t.faldG), ag = num(t.asientoG), ab = num(t.alturaTrav);
+  const nT = t.travBajo === 'si' ? 4 : 0;
+  add('Faldones y travesaños a las patas (2 por unión)', `5 × ${tornHasta(P + 30)}`, (8 + 2 * nT) * 2);
+  add('Escuadras para el asiento (4 escuadras, 4 tornillos cada una)', `3,5 × ${tornMax(ag - 3)}`, 16);
+  pasos.push('Corta las piezas, lija y redondea un poco las aristas del asiento.',
+    'Monta dos lados: dos patas con un faldón arriba, enrasado con la cabeza de las patas' + (nT ? `, y un travesaño bajo con su cara de arriba a ${fmt(ab)} mm del suelo` : '') + '. Encola y atornilla.',
+    'Une los dos lados con los otros faldones' + (nT ? ' y travesaños bajos. Pon estos travesaños 20 mm más arriba o más abajo que los primeros para que los tornillos no choquen' : '') + '. Comprueba que las cuatro patas apoyan a la vez.',
+    `Pon el asiento boca abajo, centra el bastidor con ${fmt(v)} mm de vuelo por lado y fíjalo con 4 escuadras.`);
+  notas.push(`Los tornillos de las escuadras no pueden pasar de ${fmt(ag - 3)} mm, para que no atraviesen el asiento.`, 'Encola todas las uniones: un taburete trabaja mucho.');
+  if (S - 2 * v > 0 && fg < 20) notas.push('Faldones de menos de 20 mm de grueso dan poca madera para el tornillo: mejor tacos de madera (espigas) y cola.');
+}
+
+function vistasCaja(t, v2) {
+  const L = num(t.largo), A = num(t.ancho), H = num(t.alto), g = num(t.grosor), fg = num(t.fondoG), tp = t.tapa === 'si' ? g : 0;
+  const lado = (d, W, nombre, ext) => {
+    d.rect(0, tp, W, H, ext ? 'pz' : 'pz2');
+    if (!ext) { d.rect(0, tp, g, H); d.rect(W - g, tp, g, H); }
+    d.rect(g, tp + H - fg, W - 2 * g, fg, 'oc');
+    if (tp) d.rect(0, 0, W, tp);
+    if (t.asas === 'si' && !ext) d.rect(W / 2 - 64, tp + Math.min(40, H / 4), 128, 12, 'pz2');
+    d.line(-25, H + tp, W + 25, H + tp);
+    d.cotaH(0, W, H + tp, 26); d.cotaV(tp, H + tp, W, 14);
+    d.title(W / 2, nombre);
+  };
+  return v2(L, A, H + tp, d => lado(d, L, 'FRENTE', true), d => lado(d, A, 'LATERAL', false), ['La línea discontinua es el fondo, encajado entre las paredes.']);
+}
+function montajeCaja(t, add, pasos, notas) {
+  const L = num(t.largo), A = num(t.ancho), H = num(t.alto), g = num(t.grosor);
+  const porEsquina = Math.max(2, Math.ceil(H / 120));
+  add('Esquinas: frente y trasera a los costados', `4 × ${tornHasta(g + 30)}`, 4 * porEsquina);
+  add('Fondo, desde fuera por las paredes (cada 15 cm)', `4 × ${tornHasta(g + 25)}`, Math.ceil(2 * (L + A) / 150));
+  if (t.tapa === 'si') add('Bisagras de la tapa (si no traen tornillos)', `3 × ${tornMax(g - 3)}`, 2 * 6);
+  if (t.asas === 'si') add('Asas, si no traen tornillos (2 por asa)', `M4 × ${tornHasta(g + 10)}`, 4);
+  pasos.push('Corta las piezas y pon los cantos.',
+    'Atornilla los dos costados entre el frente y la trasera. Encola las esquinas.',
+    'Mete el fondo entre las paredes, enrasado por abajo, y atorníllalo desde fuera. Comprueba que las diagonales son iguales antes de apretar.');
+  if (t.tapa === 'si') pasos.push('Atornilla las bisagras a la trasera y a la tapa, a 60-80 mm de cada extremo.');
+  if (t.asas === 'si') pasos.push('Pon un asa en el centro de cada costado.');
+  notas.push('Si va a cargar herramientas pesadas, refuerza las esquinas con un listón por dentro.');
+}
+
 const TEMPLATES = {
   banco: {
     nombre: 'Banco de trabajo', build: benchPieces, defaults: { ...TPL_DEFAULT },
@@ -879,6 +1154,56 @@ const TEMPLATES = {
       ['guia', 'Largo de la guía'], ['holgura', 'Holgura de las guías (las dos)'], ['tirador', 'Tiradores', SI_NO],
       ['t', 'Tableros'],
       ['mat', 'Cuerpo y cajones: material', 'txt'], ['grosor', 'Grosor (mm)'], ['fondoMat', 'Trasera y fondos: material', 'txt'], ['fondoG', 'Grosor (mm)'],
+    ],
+  },
+  armario: {
+    nombre: 'Armario con puertas', build: cabinetPieces, vistas: vistasArmario, montaje: montajeArmario,
+    defaults: { alto: 1800, ancho: 800, fondo: 450, grosor: 18, nBaldas: 3, alturas: '', zocalo: 70, retr: 20, puertas: '2', tirador: 'si', mat: 'Melamina blanca', trasera: 'si', traseraMat: 'DM', traseraG: 3 },
+    hint: 'Cuerpo de tablero con baldas fijas, trasera clavada y puertas superpuestas con bisagras de cazoleta.',
+    fields: [
+      ['t', 'Armario (mm)'],
+      ['alto', 'Alto total'], ['ancho', 'Ancho total'], ['fondo', 'Fondo del cuerpo'], ['nBaldas', 'Baldas intermedias'], ['alturas', 'Alturas de las baldas desde el suelo (cara de arriba, separadas por comas; vacío = repartidas)', 'txt'], ['zocalo', 'Alto del zócalo (0 = sin zócalo)'], ['retr', 'Retranqueo de las baldas'],
+      ['t', 'Puertas'],
+      ['puertas', 'Número de puertas', [['0', 'Sin puertas'], ['1', 'Una'], ['2', 'Dos']]], ['tirador', 'Tiradores', SI_NO],
+      ['t', 'Tableros'],
+      ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)'], ['trasera', 'Trasera', SI_NO], ['traseraMat', 'Trasera: material', 'txt'], ['traseraG', 'Trasera: grosor (mm)'],
+    ],
+  },
+  garaje: {
+    nombre: 'Estantería de garaje', build: garagePieces, vistas: vistasGaraje, montaje: montajeGaraje,
+    defaults: { alto: 1800, ancho: 1200, fondo: 500, niveles: 4, primera: 150, pata: 70, travG: 45, travC: 70, tabMat: 'OSB', tabG: 18 },
+    hint: 'Estantería de carga con cuatro postes de pino, un bastidor de travesaños por estante y tablero de OSB.',
+    fields: [
+      ['t', 'Estantería (mm)'],
+      ['alto', 'Alto total'], ['ancho', 'Ancho total'], ['fondo', 'Fondo'], ['niveles', 'Número de estantes (el último arriba del todo)'], ['primera', 'Primer estante: altura del suelo (cara de arriba)'],
+      ['t', 'Madera maciza (mm)'],
+      ['pata', 'Grosor del poste (cuadrado)'], ['travG', 'Travesaño: grosor'], ['travC', 'Travesaño: canto'],
+      ['t', 'Estantes'],
+      ['tabMat', 'Material', 'txt'], ['tabG', 'Grosor (mm)'],
+    ],
+  },
+  taburete: {
+    nombre: 'Taburete', build: stoolPieces, vistas: vistasTaburete, montaje: montajeTaburete,
+    defaults: { alto: 650, asiento: 350, vuelo: 20, pata: 45, faldG: 20, faldC: 70, travBajo: 'si', alturaTrav: 220, asientoMat: 'Contrachapado', asientoG: 18 },
+    hint: 'Taburete cuadrado de patas rectas, con faldones bajo el asiento y travesaños bajos para los pies.',
+    fields: [
+      ['t', 'Taburete (mm)'],
+      ['alto', 'Alto del asiento'], ['asiento', 'Lado del asiento'], ['vuelo', 'Vuelo del asiento por lado'],
+      ['t', 'Madera maciza (mm)'],
+      ['pata', 'Grosor de la pata (cuadrada)'], ['faldG', 'Faldón: grosor'], ['faldC', 'Faldón: canto'], ['travBajo', 'Travesaños bajos', SI_NO], ['alturaTrav', 'Travesaños bajos: altura del suelo (cara de arriba)'],
+      ['t', 'Asiento'],
+      ['asientoMat', 'Material', 'txt'], ['asientoG', 'Grosor (mm)'],
+    ],
+  },
+  caja: {
+    nombre: 'Caja de almacenaje', build: boxPieces, vistas: vistasCaja, montaje: montajeCaja,
+    defaults: { largo: 600, ancho: 400, alto: 300, grosor: 18, mat: 'Contrachapado', fondoMat: 'Contrachapado', fondoG: 15, tapa: 'si', asas: 'si' },
+    hint: 'Caja de tablero atornillada, con el fondo encajado entre las paredes, tapa con bisagras y asas.',
+    fields: [
+      ['t', 'Caja (mm, por fuera)'],
+      ['largo', 'Largo'], ['ancho', 'Ancho'], ['alto', 'Alto (sin tapa)'], ['tapa', 'Tapa', SI_NO], ['asas', 'Asas', SI_NO],
+      ['t', 'Tableros'],
+      ['mat', 'Paredes y tapa: material', 'txt'], ['grosor', 'Grosor (mm)'], ['fondoMat', 'Fondo: material', 'txt'], ['fondoG', 'Fondo: grosor (mm)'],
     ],
   },
 };
@@ -1043,6 +1368,7 @@ function vistasMueble(tipo, t) {
     frente(f); lado(l);
     return { frente: f.svg('Vista de frente'), lado: l.svg('Vista lateral'), notas };
   };
+  if (T.vistas) return T.vistas(t, v2);
   if (tipo === 'banco') {
     const L = num(t.largo), A = num(t.ancho), H = num(t.alto), v = num(t.vuelo), r = num(t.rueda), P = num(t.pata), tc = num(t.travC), tg = num(t.tapaG), bg = num(t.baldaG);
     const pata = H - r - tg, bajo = H - alturaBajoDe(t); // cara de arriba del travesaño bajo, medida desde arriba
@@ -1285,6 +1611,31 @@ function unionesDe(tipo, t) {
     J.push({ id: 'frentes', uso: 'Frentes a las cajas, desde dentro (4 por frente)', clase: 'fijo', fijo: { d: 4, l: tornMax(2 * g - 4), n: 4 * n, medida: `4 × ${tornMax(2 * g - 4)}` } });
     if (t.tirador === 'si') J.push({ id: 'tiradores', uso: 'Tiradores, si no traen tornillos (2 por tirador)', clase: 'fijo', fijo: { d: 0, l: tornHasta(g + 10), n: 2 * n, medida: `M4 × ${tornHasta(g + 10)}` } });
   }
+  else if (tipo === 'armario') {
+    const H = num(t.alto), W = num(t.ancho), D = num(t.fondo), g = num(t.grosor), z = num(t.zocalo), tr = num(t.traseraG);
+    const { n } = baldasDe(t), P = puertasDe(t);
+    J.push({ id: 'cuerpo', uso: 'Techo, suelo y baldas a los laterales', clase: 'testa', n: 2 * (2 + n), pasa: g, recibe: g, ancho: D, tab: t.mat, torn: { d: 4, l: tornHasta(g + 30), porUnion: 3 } });
+    if (z > 0) J.push({ id: 'zocalo', uso: 'Zócalo a los laterales', clase: 'testa', n: 2, pasa: g, recibe: g, ancho: z, tab: t.mat, torn: { d: 4, l: tornHasta(g + 30), porUnion: 2 } });
+    if (t.trasera === 'si') J.push({ id: 'trasera', uso: 'Trasera', clase: 'cara', pasa: tr, recibe: g, sep: 150, torn: { d: 3.5, l: tornHasta(tr + 13), n: Math.ceil(2 * (H + W) / 150) + n * Math.ceil(W / 200) } });
+    if (P.n) J.push({ id: 'bisagras', uso: 'Bisagras: cazoleta y base (4 por bisagra, si no los traen)', clase: 'fijo', fijo: { d: 3.5, l: 16, n: P.n * P.nb * 4, medida: '3,5 × 16' } });
+    if (P.n && t.tirador === 'si') J.push({ id: 'tiradores', uso: 'Tiradores, si no traen tornillos (2 por tirador)', clase: 'fijo', fijo: { d: 0, l: tornHasta(g + 10), n: 2 * P.n, medida: `M4 × ${tornHasta(g + 10)}` } });
+  } else if (tipo === 'garaje') {
+    const W = num(t.ancho), D = num(t.fondo), P = num(t.pata), g = num(t.travG), c = num(t.travC), tg = num(t.tabG);
+    const n = nivelesDe(t).length, luz = W - 2 * P, nI = intermediosDe(luz);
+    J.push({ id: 'trav-poste', uso: 'Travesaños a los postes', clase: 'testa', n: 8 * n, pasa: P, recibe: g, ancho: c, maciza: true, torn: { d: 6, l: tornHasta(P + 50), porUnion: 2 } });
+    if (nI) J.push({ id: 'inter', uso: 'Travesaños intermedios a los largos', clase: 'testa', n: nI * n * 2, pasa: g, recibe: g, ancho: c, maciza: true, torn: { d: 6, l: tornHasta(g + 50), porUnion: 2 } });
+    J.push({ id: 'estantes', uso: 'Estantes a los travesaños', clase: 'cara', pasa: tg, recibe: g, sep: 250, torn: { d: 4, l: tornHasta(tg + 25), n: n * (2 * Math.ceil(luz / 250) + nI * Math.ceil(D / 250)) } });
+  } else if (tipo === 'taburete') {
+    const P = num(t.pata), fg = num(t.faldG), fc = num(t.faldC), ag = num(t.asientoG), nT = t.travBajo === 'si' ? 4 : 0;
+    J.push({ id: 'fald-pata', uso: 'Faldones y travesaños a las patas', clase: 'testa', n: 8 + 2 * nT, pasa: P, recibe: fg, ancho: fc, maciza: true, torn: { d: 5, l: tornHasta(P + 30), porUnion: 2 } });
+    J.push({ id: 'escuadras', uso: 'Escuadras para el asiento (4 escuadras, 4 tornillos cada una)', clase: 'fijo', fijo: { d: 3.5, l: tornMax(ag - 3), n: 16, medida: `3,5 × ${tornMax(ag - 3)}` } });
+  } else if (tipo === 'caja') {
+    const L = num(t.largo), A = num(t.ancho), H = num(t.alto), g = num(t.grosor), fg = num(t.fondoG);
+    J.push({ id: 'esquinas', uso: 'Esquinas: frente y trasera a los costados', clase: 'testa', n: 4, pasa: g, recibe: g, ancho: H, tab: t.mat, torn: { d: 4, l: tornHasta(g + 30), porUnion: Math.max(2, Math.ceil(H / 120)) } });
+    J.push({ id: 'fondo', uso: 'Fondo, entre las paredes (todo el perímetro)', clase: 'testa', n: 1, pasa: g, recibe: fg, ancho: 2 * (L + A), tab: t.fondoMat, torn: { d: 4, l: tornHasta(g + 25), porUnion: Math.ceil(2 * (L + A) / 150) } });
+    if (t.tapa === 'si') J.push({ id: 'bisagras', uso: 'Bisagras de la tapa (si no traen tornillos)', clase: 'fijo', fijo: { d: 3, l: tornMax(g - 3), n: 12, medida: `3 × ${tornMax(g - 3)}` } });
+    if (t.asas === 'si') J.push({ id: 'asas', uso: 'Asas, si no traen tornillos (2 por asa)', clase: 'fijo', fijo: { d: 0, l: tornHasta(g + 10), n: 4, medida: `M4 × ${tornHasta(g + 10)}` } });
+  }
   return J;
 }
 
@@ -1322,9 +1673,16 @@ function montajeDe(tipo, t, uni) {
   const T = TEMPLATES[tipo]; if (!T || T.build(t).errors.length) return null;
   const u = uni || unionesDeProyecto(state);
   const pasos = [], notas = [];
-  const uniones = unionesDe(tipo, t), ferr = ferreteriaDe(uniones, u);
+  // Las plantillas con montaje propio dan sus pasos; si aún no tienen uniones en unionesDe, sus tornillos salen como herrajes fijos.
+  const sueltos = [];
+  const add = (uso, medida, n) => { if (n > 0) { const m = String(medida).match(/^(\d+(?:,\d+)?)\s*×\s*(\d+)/); sueltos.push({ id: 'h' + sueltos.length, uso, clase: 'fijo', fijo: { d: m ? num(m[1]) : 0, l: m ? num(m[2]) : 0, n, medida } }); } };
+  let uniones = unionesDe(tipo, t);
+  if (T.montaje) T.montaje(t, add, pasos, notas);
+  if (!uniones.length) uniones = sueltos;
+  const ferr = ferreteriaDe(uniones, u);
   const usa = (m) => ferr.filas.some(f => f.m === m && f.j.clase !== 'fijo');
-  if (tipo === 'banco') {
+  if (T.montaje) { /* pasos ya puestos */ }
+  else if (tipo === 'banco') {
     const L = num(t.largo), A = num(t.ancho), v = num(t.vuelo), r = num(t.rueda), P = num(t.pata), g = num(t.travG);
     const FL = L - 2 * v, nI = Math.max(0, Math.floor(num(t.nInter))), ab = alturaBajoDe(t);
     pasos.push('Corta y lija todas las piezas y escribe a lápiz el nombre de cada una.',
@@ -1451,7 +1809,11 @@ function renderProj() {
   renderProjOptions();
   $('#proj-name').value = state.nombre || '';
   $('#proj-del').disabled = false;
+  const notas = Array.isArray(state.notas) ? state.notas : [];
+  $('#proj-notas').hidden = !notas.length;
+  $('#proj-notas').innerHTML = notas.length ? `Notas de Claude al preparar el proyecto (<button type="button" class="enlace" id="notas-x">quitar</button>):<ul>${notas.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
 }
+$('#proj-notas').addEventListener('click', (e) => { if (e.target.id === 'notas-x') { delete state.notas; save(); renderProj(); } });
 function openProject(id) {
   const p = store.list.find(x => x.id === id); if (!p) return;
   state = p; store.cur = p.id; save(); renderAll();
@@ -1517,7 +1879,9 @@ function limpiarProyecto(d) {
   const u = d.uniones && typeof d.uniones === 'object' ? d.uniones : {}, por = {};
   if (u.por && typeof u.por === 'object') Object.keys(u.por).slice(0, 50).forEach(k => { if (esMetodo(u.por[k]) && /^[a-z-]{1,40}$/.test(k)) por[k] = u.por[k]; });
   const uniones = { def: esMetodo(u.def) ? u.def : METODO_DEF, por };
-  return { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces, uniones };
+  const r = { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces, uniones };
+  if (Array.isArray(d.notas)) { const notas = d.notas.slice(0, 12).map(x => txt(x, '', 400).trim()).filter(Boolean); if (notas.length) r.notas = notas; }
+  return r;
 }
 
 function descargar(nombre, datos) {
@@ -1569,6 +1933,84 @@ async function abrirEnlace() {
   if (!p) { showAlert('El enlace del proyecto está incompleto o dañado.'); return; }
   store.list.push(p); openProject(p.id); showAlert(`Proyecto «${p.nombre}» añadido desde el enlace. Tus proyectos de antes siguen ahí.`);
 }
+
+/* ---------- Crear un proyecto con Claude a partir de una descripción o una foto ---------- */
+// Instrucciones para pegar en Claude: le explican las plantillas de la app (sacadas de TEMPLATES, así siempre están al día) y el formato de respuesta.
+function instruccionesIA(desc) {
+  const tipoCampo = (kind) => Array.isArray(kind) ? 'uno de ' + kind.map(o => JSON.stringify(o[0])).join(', ') : kind === 'txt' ? 'texto' : 'número';
+  const plantillas = Object.entries(TEMPLATES).map(([k, T]) =>
+    `• "${k}" — ${T.nombre}. ${T.hint}\n` + T.fields.filter(f => f[0] !== 't').map(([c, label, kind]) => `    ${c}: ${label} (${tipoCampo(kind)}; por defecto ${JSON.stringify(T.defaults[c])})`).join('\n')).join('\n');
+  return `Eres carpintero y preparas el despiece de un mueble para mi app «Despiece de taller», que calcula los cortes, el plan de corte, la lista de la compra y el montaje.
+
+Lo que quiero construir: ${desc.trim() || '(mira la foto o el dibujo que adjunto)'}
+Si adjunto una foto o un dibujo, úsalo para entender la forma; si no se ven las medidas, estímalas a partir de medidas habituales (mesa 75 cm de alto, asiento 45 cm, encimera 90 cm, balda de libros 30 cm de fondo…).
+
+Responde SOLO con un bloque de código JSON, sin nada antes ni después, de una de estas dos formas:
+
+A) Si el mueble encaja en una de las plantillas de la app (aunque sea con otras medidas), usa la plantilla. La app calcula sola las piezas, los planos y el montaje:
+{"nombre": "Armario del garaje", "tipo": "armario", "tpl": { …solo los campos que cambien… }, "notas": ["Supongo 45 cm de fondo porque no lo dices."]}
+
+Plantillas y sus campos (medidas en mm):
+${plantillas}
+
+B) Si no encaja en ninguna, haz el despiece pieza a pieza:
+{"nombre": "Zapatero", "tipo": "libre", "kerf": 3,
+ "mats": [
+  {"id": "m1", "nombre": "Pino 45×70", "tipo": "barra", "largo": 2400},
+  {"id": "m2", "nombre": "Contrachapado 18 mm", "tipo": "tablero", "largo": 2440, "ancho": 1220},
+  {"id": "m3", "nombre": "Bisagra de cazoleta 35 mm", "tipo": "unidad"}
+ ],
+ "pieces": [
+  {"nombre": "Pata", "mat": "m1", "largo": 720, "cant": 4},
+  {"nombre": "Balda", "mat": "m2", "largo": 800, "ancho": 300, "cant": 3, "cantoL": 1, "cantoA": 0, "veta": true},
+  {"nombre": "Bisagra", "mat": "m3", "cant": 4}
+ ],
+ "notas": ["Uniones con tornillos de 4×40 y cola."]}
+
+Reglas:
+- Todas las medidas en milímetros y de corte final (lo que mide cada pieza al salir de la sierra), ya descontados grosores y holguras.
+- "largo" es el lado que va a lo largo de la veta o de la barra; en las barras solo cuenta el largo.
+- Tipos de material: "barra" (listón o madera maciza, largo 2400 salvo que se diga otro), "tablero" (2440 × 1220) o "unidad" (herrajes, ruedas, bisagras…).
+- Nombra los materiales con su sección o grosor, así: «Pino 70×70», «Pino 45×70», «Contrachapado 18 mm», «Melamina blanca 16 mm», «DM 19 mm», «DM 3 mm», «OSB 18 mm», «Guías telescópicas 450 mm (par)», «Tirador». La app busca los precios por ese nombre.
+- "cantoL" y "cantoA" (0, 1 o 2): cuántos cantos largos y anchos de un tablero van canteados. "veta": true si la pieza no se puede girar en el tablero.
+- En "notas" pon, en frases cortas, lo que hayas supuesto o lo que deba comprobar.`;
+}
+
+// Saca el JSON de la respuesta de Claude, aunque venga dentro de un bloque de código o con texto alrededor.
+function leerRespuestaIA(txt) {
+  const t = String(txt || '').replace(/```(?:json)?/gi, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b <= a) throw new Error('vacía');
+  const d = JSON.parse(t.slice(a, b + 1));
+  return d && d.proyecto ? d.proyecto : d;
+}
+function proyectoDesdeIA(d) {
+  if (!d || typeof d !== 'object') return { error: 'La respuesta no tiene un proyecto.' };
+  const T = TEMPLATES[d.tipo];
+  const p = limpiarProyecto({ ...d, mats: Array.isArray(d.mats) ? d.mats : [], pieces: Array.isArray(d.pieces) ? d.pieces : [] });
+  if (!p) return { error: 'La respuesta no tiene un proyecto.' };
+  if (d.kerf == null) p.kerf = 3;
+  if (T) {
+    if (!generate(p)) return { p, aviso: 'Claude ha elegido la plantilla, pero alguna medida no cuadra: revísala en la plantilla y pulsa «Generar piezas».' };
+  } else if (!p.pieces.length) return { error: 'La respuesta no trae piezas ni una plantilla de la app.' };
+  return { p };
+}
+
+$('#ia-copy').addEventListener('click', async () => {
+  const txt = instruccionesIA($('#ia-desc').value);
+  const msg = (t) => { $('#ia-msg').textContent = t; setTimeout(() => { if ($('#ia-msg').textContent === t) $('#ia-msg').textContent = ''; }, 5000); };
+  try { await navigator.clipboard.writeText(txt); msg('Copiadas. Pégalas en Claude.'); }
+  catch (e) { $('#ia-resp').value = txt; $('#ia-resp').select(); msg('No se pudo copiar solo: están en la casilla de abajo, cópialas a mano y luego borra la casilla.'); }
+});
+$('#ia-create').addEventListener('click', () => {
+  const err = (t) => { $('#ia-err').textContent = t; };
+  let d; try { d = leerRespuestaIA($('#ia-resp').value); } catch (e) { err('No encuentro el proyecto en la respuesta. Pega la respuesta entera de Claude, con las llaves { }.'); return; }
+  const r = proyectoDesdeIA(d);
+  if (r.error) { err(r.error); return; }
+  err(''); $('#ia-resp').value = ''; $('#ia-desc').value = ''; $('#ia').open = false;
+  store.list.push(r.p); toggleNew(false); openProject(r.p.id);
+  if (r.aviso) showAlert(r.aviso);
+});
 
 /* ---------- Arranque ---------- */
 loadStore();

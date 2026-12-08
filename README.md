@@ -9,6 +9,8 @@ Cada lunes llega un recordatorio por Telegram con las fichas de Obramat, Leroy M
 - `scripts/recordatorio_precios.py`: manda por Telegram la lista de fichas con su precio y su enlace.
 - `.github/workflows/precios.yml`: lo ejecuta cada lunes. También puedes lanzarlo a mano.
 
+Plantillas: banco de trabajo, estantería, mesa, cajonera, armario con puertas, estantería de garaje, taburete y caja de almacenaje. También puedes describir el mueble (o hacerle una foto) y pedírselo a Claude: en «+ Nuevo», «Copiar instrucciones» prepara el mensaje para pegarlo en claude.ai y la respuesta se pega de vuelta para crear el proyecto. No hace falta clave de API.
+
 Tus piezas y materiales se guardan solo en tu navegador; el repositorio no los guarda. Puedes descargar un proyecto (o una copia de todos) en un archivo `.json` y abrirlo en otro sitio, o compartirlo con un enlace que lleva el proyecto dentro.
 
 ## Puesta en marcha (una vez)
