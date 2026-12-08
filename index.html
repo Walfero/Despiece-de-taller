@@ -118,6 +118,30 @@ table.prev td, table.prev th { text-align: left; padding: 4px 6px; border-bottom
 table.prev th { font-size: 12px; color: var(--muted); font-weight: 500; }
 table.prev td.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 [hidden] { display: none !important; }
+.etq-ops { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; }
+.etq-ops > div { min-width: 140px; }
+.etq-ops select { min-width: 15em; }
+#etiquetas { display: none; }
+@page etq { size: A4 portrait; margin: 0; }
+@media print {
+  body.etiquetas-print > *:not(#etiquetas) { display: none !important; }
+  body.etiquetas-print { background: #fff; margin: 0; }
+  body.etiquetas-print #etiquetas { display: block; }
+  .etq-hoja { page: etq; width: 210mm; height: 296mm; box-sizing: border-box; display: grid; align-content: start; justify-content: center; break-after: page; overflow: hidden; }
+  .etq-hoja:last-child { break-after: auto; }
+  .etq { box-sizing: border-box; overflow: hidden; padding: 2.5mm 3.5mm; display: flex; flex-direction: column; gap: .6mm; color: #1c2422; font-family: var(--font-body); }
+  .etq .arr { display: flex; justify-content: space-between; font-size: 7pt; color: #5d6965; gap: 2mm; white-space: nowrap; }
+  .etq .arr span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  .etq .nom { font: 700 10.5pt/1.1 var(--font-display); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .etq .med { font: 700 12pt/1.1 var(--font-mono); }
+  .etq .emat, .etq .marcas { font-size: 7pt; color: #3b4542; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .etq-f-70x37 .etq-hoja { grid-template-columns: repeat(3, 70mm); grid-auto-rows: 37mm; padding-top: .5mm; }
+  .etq-f-105x57 .etq-hoja { grid-template-columns: repeat(2, 105mm); grid-auto-rows: 57mm; padding-top: 6mm; }
+  .etq-f-105x57 .etq { padding: 5mm 6mm; gap: 1.2mm; }
+  .etq-f-105x57 .etq .nom { font-size: 14pt; } .etq-f-105x57 .etq .med { font-size: 17pt; } .etq-f-105x57 .etq .emat, .etq-f-105x57 .etq .marcas, .etq-f-105x57 .etq .arr { font-size: 9pt; }
+  .etq-f-libre .etq-hoja { grid-template-columns: repeat(3, 63mm); grid-auto-rows: 34mm; padding-top: 10mm; }
+  .etq-f-libre .etq { border: .2mm dashed #9aa7a2; }
+}
 .taller { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; font-size: 19px; padding: 0 0 40px; }
 .taller-top { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; }
 .taller-top .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -199,7 +223,7 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
 .pzctrl .chk { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; font-size: 13px; }
 .pzctrl .chk input { width: auto; }
 .pzctrl select { margin-top: 2px; padding: 4px 6px; }
-@media print { .pzctrl { display: none; } }
+@media print { .pzctrl, .etq-ops { display: none !important; } }
 .plano .cota { stroke: var(--muted); stroke-width: .8; fill: none; }
 .plano text { fill: var(--ink); font: 500 11px var(--font-mono); font-variant-numeric: tabular-nums; }
 .plano text.t { fill: var(--muted); font: 600 11px var(--font-body); letter-spacing: .04em; }
@@ -372,6 +396,11 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
 
   <section class="card t-pizarra planos-card" id="planos-card">
     <div class="head"><h2>Planos de piezas</h2><button id="print-planos" type="button">Imprimir planos</button></div>
+    <div class="etq-ops" id="etq-ops">
+      <div><label class="small" for="etq-fmt">Etiquetas para pegar en cada pieza</label><select id="etq-fmt"><option value="70x37">Adhesivas 70×37 mm (24 por hoja A4)</option><option value="105x57">Adhesivas 105×57 mm (10 por hoja A4)</option><option value="libre">Papel normal, para recortar</option></select></div>
+      <div><label class="small" for="etq-saltar">Saltar las primeras (ya usadas)</label><input id="etq-saltar" type="number" min="0" max="23" value="0" inputmode="numeric"></div>
+      <button class="primary" id="etq-btn" type="button">Imprimir etiquetas</button>
+    </div>
     <div id="plano-mueble"></div>
     <div id="plano-piezas"></div>
   </section>
@@ -383,6 +412,7 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
   </section>
 </main>
 
+<div id="etiquetas" aria-hidden="true"></div>
 <div class="taller" id="taller" hidden role="dialog" aria-modal="true" aria-labelledby="taller-tit">
   <div class="taller-top">
     <div class="fila"><h2 id="taller-tit">Modo taller</h2><button id="taller-x" type="button">✕ Salir</button></div>
@@ -2156,6 +2186,32 @@ $('#ia-create').addEventListener('click', () => {
   store.list.push(r.p); toggleNew(false); openProject(r.p.id);
   if (r.aviso) showAlert(r.aviso);
 });
+
+/* ---------- Etiquetas ---------- */
+// Una etiqueta por pieza (cada unidad), para pegarla al cortar: nombre, medida, material, veta y cantos.
+const ETQ_FORMATOS = { '70x37': [3, 8], '105x57': [2, 5], libre: [3, 8] };
+function renderEtiquetas(formato, saltar) {
+  const [col, fil] = ETQ_FORMATOS[formato] || ETQ_FORMATOS['70x37'], porHoja = col * fil;
+  const etq = [];
+  state.pieces.forEach(x => {
+    const m = matById(x.mat); if (!m || m.tipo === 'unidad') return;
+    const n = Math.max(0, Math.floor(num(x.cant)));
+    const sec = seccionDe(m.nombre), g = grosorDe(m.nombre);
+    const med = m.tipo === 'tablero' ? `${fmt(num(x.largo))} × ${fmt(num(x.ancho))}${g ? ` · ${fmt(g)}` : ''}` : `${fmt(num(x.largo))}${sec ? ` · ${fmt(sec[0])}×${fmt(sec[1])}` : ''}`;
+    const marcas = m.tipo === 'tablero' ? [x.veta ? '↔ veta a lo largo' : '', num(x.cantoL) ? `canto ${fmt(num(x.cantoL))}× largo` : '', num(x.cantoA) ? `canto ${fmt(num(x.cantoA))}× ancho` : ''].filter(Boolean).join(' · ') : '';
+    for (let i = 1; i <= n; i++) etq.push(`<div class="etq"><div class="arr"><span>${esc(state.nombre || '')}</span><span>${i}/${n}</span></div><div class="nom">${esc(x.nombre || 'Pieza')}</div><div class="med">${esc(med)} mm</div><div class="emat">${esc(m.nombre)}</div>${marcas ? `<div class="marcas">${esc(marcas)}</div>` : ''}</div>`);
+  });
+  const todas = [...Array(Math.max(0, Math.min(porHoja - 1, Math.floor(num(saltar))))).fill('<div></div>'), ...etq], hojas = [];
+  for (let i = 0; i < todas.length; i += porHoja) hojas.push(`<div class="etq-hoja">${todas.slice(i, i + porHoja).join('')}</div>`);
+  const box = $('#etiquetas'); box.className = 'etq-f-' + formato; box.innerHTML = hojas.join('');
+  return etq.length;
+}
+$('#etq-btn').addEventListener('click', () => {
+  const n = renderEtiquetas($('#etq-fmt').value, $('#etq-saltar').value);
+  if (!n) { showAlert('No hay piezas de barra o tablero para etiquetar.'); return; }
+  imprimir('etiquetas-print');
+});
+$('#etq-fmt').addEventListener('change', e => { $('#etq-saltar').max = ETQ_FORMATOS[e.target.value][0] * ETQ_FORMATOS[e.target.value][1] - 1; });
 
 /* ---------- Modo taller ---------- */
 // Pantalla grande para el taller: marcar cada pieza al cortarla y cada paso o pieza al montarla. Se guarda en el proyecto.
