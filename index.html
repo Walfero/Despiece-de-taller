@@ -100,6 +100,7 @@ label.chk input { width: auto; }
 #buy, #montaje .montaje > div { overflow-x: auto; min-width: 0; }
 table.prev td a { overflow-wrap: anywhere; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+#tiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 .tile .v { font: 700 24px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; }
 .tile .k { font-size: 12px; color: var(--muted); }
@@ -133,6 +134,25 @@ table.prev td.n { text-align: right; font-family: var(--font-mono); font-variant
 #comparar td.mejor { color: var(--t-salvia); }
 #comparar th.n, #comparar td.n { text-align: right; }
 #instalar-ios { flex-basis: 100%; }
+/* Ahorrar, peso que aguanta, lo que ya tengo y tiempo */
+.lista-sug { display: flex; flex-direction: column; gap: 8px; }
+.sug { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: color-mix(in srgb, var(--tint) 3%, var(--surface)); }
+.sug .q { font-size: 14px; }
+.sug .q b { font-weight: 600; }
+.sug .ah { font: 700 15px var(--font-mono); color: var(--t-salvia); white-space: nowrap; text-align: right; }
+.sug .hint, .sug .btns { grid-column: 1 / -1; }
+.carga-ok { color: var(--t-salvia); font-weight: 600; } .carga-no { color: var(--bad); font-weight: 600; }
+label.tengo { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 2px; }
+label.tengo input { width: auto; margin: 0; }
+tr.tengo-si td:not(:first-child) { opacity: .5; }
+#ses-dias-lbl { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+.dias { display: flex; gap: 4px; flex-wrap: wrap; }
+.dias label { position: relative; display: inline-grid; place-items: center; min-width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; cursor: pointer; }
+.dias input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.dias label:has(input:checked) { background: color-mix(in srgb, var(--tint) 22%, var(--surface)); border-color: var(--tint); font-weight: 700; }
+.dias label:has(input:focus-visible) { outline: 2px solid var(--tint); outline-offset: 1px; }
+ol.sesiones li b { font-weight: 600; }
+details.prevw .settings { margin-bottom: 8px; }
 @media print { .app-btns, #instalar-ios { display: none !important; } }
 .etq-ops { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; }
 .etq-ops > div { min-width: 140px; }
@@ -259,6 +279,7 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
   body.hoja-taller .pzcard, body.hoja-taller .vistas > div, body.hoja-taller .montaje > div { break-inside: avoid; }
   body.hoja-taller #planos-card { break-before: page; }
   body.hoja-taller main > .col:last-of-type > section:first-child { display: none; }
+  body.hoja-taller #ahorro-card, body.hoja-taller label.tengo { display: none !important; }
   body.solo-planos { background: #fff; }
   body.solo-planos header, body.solo-planos main > :not(.planos-card), body.solo-planos #print-planos { display: none !important; }
   body.solo-planos main { display: block; padding: 0; }
@@ -396,6 +417,22 @@ details.prevw[open] > summary { margin-bottom: 8px; }
       <div class="rows" id="mats"></div>
     </section>
 
+    <section class="card t-roble" id="carga-card" data-tab="diseno">
+      <h2>Peso que aguanta</h2>
+      <p class="hint">Peso que aguanta cada balda o tapa sin combarse a la vista (unos 4 mm en 80 cm), según el material, el grosor y la distancia entre apoyos. «En el centro» es para algo pesado y pequeño, como una máquina. Como referencia: un metro de libros pesa unos 25 kg; una ingletadora, 15-25 kg; una sierra de mesa de obra, 25-40 kg. Son cifras orientativas para el taller, no un cálculo de estructuras.</p>
+      <div class="settings"><div><label class="small" for="carga-obj">Peso que pondrás en cada balda (kg)</label><input id="carga-obj" type="number" min="0" inputmode="numeric" placeholder="p. ej. 30"></div></div>
+      <div id="carga"></div>
+      <details class="prevw" id="calc-balda"><summary>Calcular otra balda (p. ej. una de pared)</summary>
+        <div class="settings">
+          <div><label class="small" for="cb-mat">Material</label><select id="cb-mat"><option value="contrachapado">Contrachapado</option><option value="osb">OSB</option><option value="melamina">Melamina o aglomerado</option><option value="dm">DM (MDF)</option><option value="pino">Pino macizo</option></select></div>
+          <div><label class="small" for="cb-g">Grosor (mm)</label><input id="cb-g" type="number" min="1" inputmode="numeric" value="18"></div>
+          <div><label class="small" for="cb-luz">Distancia entre apoyos o escuadras (mm)</label><input id="cb-luz" type="number" min="1" inputmode="numeric" value="800"></div>
+          <div><label class="small" for="cb-fondo">Fondo (mm)</label><input id="cb-fondo" type="number" min="1" inputmode="numeric" value="300"></div>
+        </div>
+        <div id="cb-res"></div>
+      </details>
+    </section>
+
     <section class="card t-salvia" id="retales-card" data-tab="diseno" data-plegada>
       <div class="head"><h2>Retales del taller</h2><button id="add-retal" type="button">+ Añadir retal</button></div>
       <p class="hint">Trozos de barra o tablero que ya tienes en el taller. Si son del mismo material que una pieza, el plan de corte los usa antes de comprar. Valen para todos tus proyectos.</p>
@@ -421,7 +458,18 @@ details.prevw[open] > summary { margin-bottom: 8px; }
 
     <section class="card t-salvia" id="buy-card" data-tab="comprar">
       <h2>Dónde comprar</h2>
+      <p class="hint">Marca «Ya lo tengo» en los herrajes, la tornillería, la cola o el acabado que ya hay en tu taller: no se compran ni se suman al coste. Vale para todos tus proyectos. Los listones y tableros que ya tienes van en «Retales del taller», en Diseño.</p>
       <div id="buy"></div>
+    </section>
+
+    <section class="card t-pino" id="ahorro-card" data-tab="comprar">
+      <h2>Ahorrar</h2>
+      <p class="hint">Materiales parecidos que salen más baratos en este proyecto, con lo que ahorras y en qué pierdes. Si el material sale de la plantilla, al cambiarlo se vuelven a generar las piezas con el grosor o la sección nuevos. Abajo, lo que cuesta hacerlo frente a comprarlo ya hecho.</p>
+      <h3>Materiales más baratos</h3>
+      <div id="ahorro" class="lista-sug"></div>
+      <h3>¿Hacerlo o comprarlo?</h3>
+      <div class="settings"><div><label class="small" for="hc-precio">Precio del mueble ya hecho, en tienda (€)</label><input id="hc-precio" type="number" min="0" step="0.01" inputmode="decimal" placeholder="p. ej. 89"></div></div>
+      <div id="hc"></div>
     </section>
 
     <section class="card t-salvia" id="comparar-card" data-tab="comprar" data-plegada>
@@ -476,6 +524,16 @@ details.prevw[open] > summary { margin-bottom: 8px; }
       <div><label class="small" for="ac-lijar">Lija</label><select id="ac-lijar"><option value="si">Sí (120 y 180)</option><option value="no">No, ya tengo</option></select></div>
     </div>
     <div id="acabado"></div>
+  </section>
+  <section class="card t-pino planos-card" id="tiempo-card" data-tab="montar">
+    <h2>Tiempo y sesiones</h2>
+    <p class="hint">Cálculo aproximado para un aficionado con ingletadora o serrucho para los listones, sierra circular con guía para el tablero y taladro. No cuenta ir a la tienda. Cada mano de acabado va en otra sesión, para que seque.</p>
+    <div class="settings">
+      <div><label class="small" for="ses-horas">Horas por sesión</label><input id="ses-horas" type="number" min="0.5" max="12" step="0.5" inputmode="decimal"></div>
+      <div><span class="small" id="ses-dias-lbl">Días de taller</span><div class="dias" id="ses-dias" role="group" aria-labelledby="ses-dias-lbl"></div></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="corte-tienda"> Los tableros me los cortan en la tienda</label>
+    <div id="tiempo"></div>
   </section>
 
 </main>
@@ -939,7 +997,7 @@ let shopText = '';
 function compute() {
   const kerf = num(state.kerf);
   const alerts = []; let shop = []; let plans = ''; const compras = [];
-  const corte = { usados: [], sobrantes: [] };
+  const corte = { usados: [], sobrantes: [] }, unidades = [];
   let nPieces = 0, nBars = 0, nSheets = 0, cost = 0, priced = true, anyCost = false;
 
   state.mats.forEach(m => {
@@ -951,7 +1009,9 @@ function compute() {
     const tiendaTxt = of ? `  → ${of.tienda}: ${of.producto} (${eurTxt(of.precio)}/ud)` : '';
     const comp = of ? { m, of, n: 0 } : null; if (comp) compras.push(comp);
     if (m.tipo === 'unidad') {
-      nPieces += 0;
+      const k = claveUnidad(m), ya = tengo(k);
+      unidades.push({ m, n: items.length, of, price, clave: k, tengo: ya });
+      if (ya) { shop.push(`${m.nombre}: ${items.length} ud. — ya lo tienes`); return; }
       if (comp) comp.n = items.length;
       shop.push(`${m.nombre}: ${items.length} ud.` + tiendaTxt);
       if (price != null) { cost += price * items.length; anyCost = true; } else priced = false;
@@ -1019,25 +1079,32 @@ function compute() {
   const ferr = mont ? mont.lista : [];
   if (ferr.length) {
     shop.push('', 'Ferretería y cola (aprox., con un 10 % de más; según la plantilla y las uniones elegidas):',
-      ...ferr.map(x => `  ${ferrTxt(x)} (${[...new Set(x.usos)].join('; ')})` + (x.pack ? `\n    → ${packTxt(x)}` : '')));
-    ferr.forEach(x => { if (x.pack) { cost += x.pack.coste; anyCost = true; } });
+      ...ferr.map(x => `  ${ferrTxt(x)} (${[...new Set(x.usos)].join('; ')})` + (x.tengo ? ' — ya lo tienes' : x.pack ? `\n    → ${packTxt(x)}` : '')));
+    ferr.forEach(x => { if (x.pack && !x.tengo) { cost += x.pack.coste; anyCost = true; } });
   }
   const acab = acabadoDe(state);
   if (acab && acab.lineas.length) {
     shop.push('', `Acabado: ${ACABADOS[acab.ac.tipo].toLowerCase()}, ${acab.manos} ${acab.manos === 1 ? 'mano' : 'manos'} sobre ${acab.area.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m² (aprox.):`,
-      ...acab.lineas.map(x => `  ${x.nombre}` + (x.pack ? `\n    → ${x.pack.p} × ${x.pack.o.producto} (${x.pack.o.tienda}, ${eurTxt(x.pack.o.precio)})` : '')));
+      ...acab.lineas.map(x => `  ${x.nombre}` + (x.tengo ? ' — ya lo tienes' : x.pack ? `\n    → ${x.pack.p} × ${x.pack.o.producto} (${x.pack.o.tienda}, ${eurTxt(x.pack.o.precio)})` : '')));
     if (acab.coste) { cost += acab.coste; anyCost = true; }
   }
   shop.unshift(`Corte de sierra: ${fmt(kerf)} mm. Medidas en mm.`, '');
   shopText = shop.join('\n');
   $('#shop').textContent = shopText;
-  const shown = compras.filter(c => c.n > 0), ferrBuy = ferr.filter(x => x.pack);
-  const ferrFilas = ferrBuy.map(x => `<tr><td>${esc(x.tipo === 'cola' ? 'Cola' : NOMBRE_FERR[x.tipo] + ' ' + x.medida)}</td><td><a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}</td><td class="n">${x.pack.p} × ${eurTxt(x.pack.o.precio)}</td><td class="n">${eurTxt(x.pack.coste)}</td></tr>`).join('');
-  const acFilas = (acab ? acab.lineas.filter(x => x.pack) : []).map(x => `<tr><td>${esc(x.nombre.split(':')[0])}</td><td><a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}</td><td class="n">${x.pack.p} × ${eurTxt(x.pack.o.precio)}</td><td class="n">${eurTxt(x.pack.coste)}</td></tr>`).join('');
-  $('#buy').innerHTML = shown.length || ferrBuy.length || acFilas ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
-    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td><a href="${esc(c.of.url)}" target="_blank" rel="noopener">${esc(c.of.tienda)} · ${esc(c.of.producto)}</a>${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + ferrFilas + acFilas +
+  const shown = compras.filter(c => c.n > 0 && c.m.tipo !== 'unidad');
+  const enlace = (o, p) => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${p ? p + ' × ' : ''}${esc(o.tienda)} · ${esc(o.producto)}</a>${o.nota ? `<div class="hint">${esc(o.nota)}</div>` : ''}`;
+  const yaTengo = (k, on) => `<label class="tengo"><input type="checkbox" data-tengo="${esc(k)}" ${on ? 'checked' : ''}> Ya lo tengo</label>`;
+  const fila = (nombre, k, on, prod, ud, total) => `<tr${on ? ' class="tengo-si"' : ''}><td>${esc(nombre)}${yaTengo(k, on)}</td><td>${on ? '<span class="hint">Ya lo tienes en el taller</span>' : prod}</td><td class="n">${on ? '' : ud}</td><td class="n">${on ? '—' : total}</td></tr>`;
+  const sinPrecio = '<span class="hint">Sin precio en el catálogo</span>';
+  const uniFilas = unidades.map(x => fila(x.m.nombre, x.clave, x.tengo, x.of ? enlace(x.of) : sinPrecio, x.price != null ? `${x.n} × ${eurTxt(x.price)}` : `${x.n} ud.`, x.price != null ? eurTxt(x.n * x.price) : '—')).join('');
+  const ferrFilas = ferr.map(x => fila(x.tipo === 'cola' ? 'Cola' : NOMBRE_FERR[x.tipo] + ' ' + x.medida, x.clave, x.tengo, x.pack ? enlace(x.pack.o) : sinPrecio, x.pack ? `${x.pack.p} × ${eurTxt(x.pack.o.precio)}` : '', x.pack ? eurTxt(x.pack.coste) : '—')).join('');
+  const acFilas = (acab ? acab.lineas : []).map(x => fila(x.nombre.split(':')[0], x.clave, x.tengo, x.pack ? enlace(x.pack.o) : sinPrecio, x.pack ? `${x.pack.p} × ${eurTxt(x.pack.o.precio)}` : '', x.pack ? eurTxt(x.pack.coste) : '—')).join('');
+  $('#buy').innerHTML = shown.length || uniFilas || ferrFilas || acFilas ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
+    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td><a href="${esc(c.of.url)}" target="_blank" rel="noopener">${esc(c.of.tienda)} · ${esc(c.of.producto)}</a>${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + uniFilas + ferrFilas + acFilas +
     `</tbody></table><p class="hint">Precios revisados a mano en las webs de las tiendas (última vez: ${PRECIOS_FECHA}), con IVA. Pueden variar según la tienda; confírmalos antes de comprar.</p>` : '<p class="hint">Ningún material tiene tienda asignada.</p>';
   $('#plans').innerHTML = plans || '<p class="hint">Añade piezas para ver los planos de corte.</p>';
+  costeProyecto = { cost, priced, anyCost };
+  const tiempo = tiempoDe(mont, acab);
   if (tempAlert) alerts.unshift(tempAlert);
   $('#alerts').innerHTML = alerts.map(a => `<div class="alert">${esc(a)}</div>`).join('');
   $('#tiles').innerHTML = [
@@ -1045,8 +1112,9 @@ function compute() {
     [fmt(nBars), nBars === 1 ? 'barra' : 'barras'],
     [fmt(nSheets), nSheets === 1 ? 'tablero' : 'tableros'],
     [anyCost ? eur(cost) + (priced ? '' : '*') : '—', anyCost && !priced ? 'coste (*faltan precios)' : 'coste estimado'],
+    ...(tiempo.min > 0 ? [[`≈ ${horasTxt(tiempo.min)}`, `de trabajo · ${tiempo.sesiones.length} ${tiempo.sesiones.length === 1 ? 'sesión' : 'sesiones'}`]] : []),
   ].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
-  ultimoCorte = corte; renderRetalesResumen(); renderAcabado(); renderComparar();
+  ultimoCorte = corte; renderRetalesResumen(); renderAcabado(); renderComparar(); renderAhorro(tiempo); renderTiempo(tiempo); renderCarga();
   renderPlanos();
 }
 
@@ -1556,7 +1624,7 @@ function renderTplPreview() {
     `<details class="prevw"${prevAbierta ? ' open' : ''}><summary>Piezas que salen (${list.reduce((a, p) => a + (+p.cant || 0), 0)})</summary><table class="prev"><thead><tr><th>Pieza</th><th>Material</th><th style="text-align:right">Medida</th><th style="text-align:right">Cant.</th></tr></thead><tbody>` +
     list.map(p => `<tr><td>${esc(p.nombre)}</td><td>${esc(m[p.mk])}</td><td class="n">${tipos[p.mk] === 'unidad' ? '—' : fmt(p.largo) + (p.ancho ? ' × ' + fmt(p.ancho) : '')}</td><td class="n">${p.cant}</td></tr>`).join('') +
     `</tbody></table>` + (info.length ? `<ul class="tplinfo">${info.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '') + `</details>`;
-  renderPlanoMueble(); renderMontaje(); refrescar3D();
+  renderPlanoMueble(); renderMontaje(); refrescar3D(); renderCarga();
 }
 
 // Genera piezas y materiales de la plantilla en el proyecto p. Reutiliza materiales con el mismo nombre (y su precio).
@@ -1977,6 +2045,7 @@ function ferreteriaDe(uniones, u) {
   });
   const lista = [...lineas.values()].map(x => ({ ...x, pack: paqueteDe(x) }));
   if (cola > 0) { const g = Math.ceil(cola * 1.2 / 10) * 10; const x = { tipo: 'cola', medida: 'blanca (vinílica) para madera', n: g, usos: ['Uniones encoladas'] }; x.pack = paqueteDe(x); lista.push(x); }
+  lista.forEach(x => { x.clave = claveFerr(x); x.tengo = tengo(x.clave); });
   return { filas, lista, avisos: [...new Set(avisos)] };
 }
 // Paquete del catálogo que cubre la cantidad por menos dinero.
@@ -2077,8 +2146,8 @@ function renderMontaje() {
   }).join('');
   let total = 0;
   const lista = r.lista.map(x => {
-    if (x.pack) total += x.pack.coste;
-    return `<tr><td>${esc(x.tipo === 'cola' ? 'Cola ' + x.medida : NOMBRE_FERR[x.tipo] + ' ' + x.medida)}<div class="hint">${esc([...new Set(x.usos)].join(' · '))}</div></td><td class="n">${x.tipo === 'cola' ? fmt(x.n) + ' g' : fmt(x.n)}</td><td>${x.pack ? `<a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${x.pack.p} × ${esc(x.pack.o.producto)}</a><div class="hint">${esc(x.pack.o.tienda)}${x.pack.o.nota ? ' · ' + esc(x.pack.o.nota) : ''}</div>` : '<span class="hint">No está en el catálogo: busca esta medida en la tienda.</span>'}</td><td class="n">${x.pack ? eurTxt(x.pack.coste) : '—'}</td></tr>`;
+    if (x.pack && !x.tengo) total += x.pack.coste;
+    return `<tr><td>${esc(x.tipo === 'cola' ? 'Cola ' + x.medida : NOMBRE_FERR[x.tipo] + ' ' + x.medida)}<div class="hint">${esc([...new Set(x.usos)].join(' · '))}</div></td><td class="n">${x.tipo === 'cola' ? fmt(x.n) + ' g' : fmt(x.n)}</td><td>${x.tengo ? '<span class="hint">Ya lo tienes en el taller</span>' : x.pack ? `<a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${x.pack.p} × ${esc(x.pack.o.producto)}</a><div class="hint">${esc(x.pack.o.tienda)}${x.pack.o.nota ? ' · ' + esc(x.pack.o.nota) : ''}</div>` : '<span class="hint">No está en el catálogo: busca esta medida en la tienda.</span>'}</td><td class="n">${x.pack && !x.tengo ? eurTxt(x.pack.coste) : '—'}</td></tr>`;
   }).join('');
   $('#montaje').innerHTML = `<div class="uniones-def"><label class="small" for="union-def">Cómo se unen las piezas en este proyecto</label>
       <select id="union-def">${opts(Object.keys(METODOS), u.def)}</select>
@@ -2208,6 +2277,9 @@ function limpiarProyecto(d) {
   const uniones = { def: esMetodo(u.def) ? u.def : METODO_DEF, por };
   const r = { id: nid(), nombre: txt(d.nombre, 'Proyecto'), tipo: T ? d.tipo : LIBRE, kerf: num(d.kerf), tpl, mats, pieces, uniones };
   if (d.usarRetales === false) r.usarRetales = false;
+  if (num(d.precioComprado) > 0) r.precioComprado = Math.min(1e6, num(d.precioComprado));
+  if (num(d.cargaObj) > 0) r.cargaObj = Math.min(1e4, num(d.cargaObj));
+  if (d.corteTienda === true) r.corteTienda = true;
   if (typeof d.tiendaPref === 'string' && d.tiendaPref) r.tiendaPref = d.tiendaPref.slice(0, 40);
   if (d.taller && typeof d.taller === 'object') {
     const marcas = (o, val) => { const r2 = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 500).forEach(k => { const id = pids.get(k); if (id && num(o[k]) > 0) r2[id] = val(o[k]); }); return r2; };
@@ -2231,7 +2303,7 @@ const nombreArchivo = (n) => (String(n || 'proyecto').normalize('NFD').replace(/
 const avisoArchivo = (t) => { $('#io-msg').textContent = t; setTimeout(() => { if ($('#io-msg').textContent === t) $('#io-msg').textContent = ''; }, 5000); };
 
 $('#exp-uno').addEventListener('click', () => descargar(`despiece-${nombreArchivo(state.nombre)}.json`, { app: 'despiece-taller', version: 2, proyecto: state }));
-$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list, retales: retalesTaller() }));
+$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list, retales: retalesTaller(), tengo: tengoTaller(), sesion: sesionTaller() }));
 $('#imp-btn').addEventListener('click', () => $('#imp-file').click());
 $('#imp-file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2241,6 +2313,7 @@ $('#imp-file').addEventListener('change', async (e) => {
   if (!nuevos.length) { avisoArchivo('Ese archivo no tiene ningún proyecto.'); return; }
   const ret = Array.isArray(d.retales) ? d.retales.slice(0, 300).map(limpiarRetal).filter(r => r && r.cant > 0) : [];
   if (ret.length) retalesTaller().push(...ret);
+  if (d.tengo && typeof d.tengo === 'object') Object.keys(d.tengo).slice(0, 300).forEach(k => { if (/^[fua]\|/.test(k) && k.length <= 160 && d.tengo[k]) tengoTaller()[k] = 1; });
   store.list.push(...nuevos); openProject(nuevos[0].id);
   avisoArchivo(nuevos.length === 1 ? `Añadido «${nuevos[0].nombre}».` : `Añadidos ${nuevos.length} proyectos; tus proyectos de antes siguen ahí.`);
 });
@@ -2492,17 +2565,17 @@ function acabadoDe(p, tienda) {
     const litros = area * manos / o.rend * 1.1, n = Math.ceil(litros / o.l), c = n * o.precio;
     if (!best || c < best.coste) best = { o, p: n, coste: c, litros };
   });
-  if (best) r.lineas.push({ nombre: `${ACABADOS[ac.tipo]}: unos ${(best.litros).toLocaleString('es-ES', { maximumFractionDigits: 2 })} l`, pack: best }); else r.falta = true;
+  if (best) r.lineas.push({ nombre: `${ACABADOS[ac.tipo]}: unos ${(best.litros).toLocaleString('es-ES', { maximumFractionDigits: 2 })} l`, pack: best, clave: 'a|' + ac.tipo }); else if (!tengo('a|' + ac.tipo)) r.falta = true;
   if (ac.lijar !== 'no') {
     const hojas = { 120: Math.ceil(area / M2_POR_HOJA), 180: Math.ceil(area / M2_POR_HOJA) + (ac.tipo === 'aceite' ? 0 : (manos - 1) * Math.ceil(area / M2_POR_HOJA_ENTRE_MANOS)) };
     Object.entries(hojas).forEach(([g, n]) => {
       let b = null;
       (CATALOGO.lija || []).filter(o => deTienda(o) && o.grano === Number(g) && o.ud > 0).forEach(o => { const k = Math.ceil(n / o.ud), c = k * o.precio; if (!b || c < b.coste) b = { o, p: k, coste: c }; });
-      r.lineas.push({ nombre: `Lija grano ${g}: ${n} ${n === 1 ? 'pliego' : 'pliegos'}`, pack: b });
-      if (!b) r.falta = true;
+      r.lineas.push({ nombre: `Lija grano ${g}: ${n} ${n === 1 ? 'pliego' : 'pliegos'}`, pack: b, clave: 'a|lija' + g });
+      if (!b && !tengo('a|lija' + g)) r.falta = true;
     });
   }
-  r.lineas.forEach(x => { if (x.pack) r.coste += x.pack.coste; });
+  r.lineas.forEach(x => { x.tengo = tengo(x.clave); if (x.pack && !x.tengo) r.coste += x.pack.coste; });
   if (sup.melamina) r.avisos.push('Las piezas de melamina no se cuentan: vienen acabadas y ni el barniz ni la pintura agarran sin una imprimación especial.');
   if (ac.tipo === 'pintura' && sup.dm) r.avisos.push('En DM, da antes una mano de imprimación (o el esmalte se chupa y queda con poro), sobre todo en los cantos.');
   return r;
@@ -2520,7 +2593,7 @@ function renderAcabado() {
   if (!r) { box.innerHTML = '<p class="hint">Elige barniz, aceite o pintura para calcular cuánto hace falta.</p>'; return; }
   if (r.area <= 0) { box.innerHTML = '<p class="hint">No hay piezas de madera que acabar.</p>'; return; }
   box.innerHTML = `<div class="tiles"><div class="tile"><div class="v">${r.area.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m²</div><div class="k">superficie por mano</div></div><div class="tile"><div class="v">${r.manos}</div><div class="k">${r.manos === 1 ? 'mano' : 'manos'}</div></div><div class="tile"><div class="v">${r.coste ? eur(r.coste) : '—'}</div><div class="k">acabado${r.falta ? ' (faltan precios)' : ''}</div></div></div>
-    <table class="prev"><thead><tr><th>Qué</th><th>Tienda y producto</th><th style="text-align:right">Total</th></tr></thead><tbody>${r.lineas.map(x => `<tr><td>${esc(x.nombre)}</td><td>${x.pack ? `<a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${x.pack.p} × ${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}` : '<span class="hint">Sin precio en el catálogo</span>'}</td><td class="n">${x.pack ? eurTxt(x.pack.coste) : '—'}</td></tr>`).join('')}</tbody></table>
+    <table class="prev"><thead><tr><th>Qué</th><th>Tienda y producto</th><th style="text-align:right">Total</th></tr></thead><tbody>${r.lineas.map(x => `<tr><td>${esc(x.nombre)}</td><td>${x.tengo ? '<span class="hint">Ya lo tienes en el taller</span>' : x.pack ? `<a href="${esc(x.pack.o.url)}" target="_blank" rel="noopener">${x.pack.p} × ${esc(x.pack.o.tienda)} · ${esc(x.pack.o.producto)}</a>${x.pack.o.nota ? `<div class="hint">${esc(x.pack.o.nota)}</div>` : ''}` : '<span class="hint">Sin precio en el catálogo</span>'}</td><td class="n">${x.pack && !x.tengo ? eurTxt(x.pack.coste) : '—'}</td></tr>`).join('')}</tbody></table>
     ${r.avisos.map(a => `<p class="hint warn">${esc(a)}</p>`).join('')}
     <p class="hint">${esc(PASOS_ACABADO[r.ac.tipo])}</p>
     <p class="hint">Cantidades aproximadas, con un 10 % de más; ya sumadas al coste estimado. Comprueba el rendimiento que pone el bote.</p>`;
@@ -2742,7 +2815,7 @@ $('#v3d-desp').addEventListener('click', (e) => { V3.separar = !V3.separar; e.cu
 // Cuántas barras, tableros o unidades hay que comprar de m si se compra la oferta o (con su medida); null si alguna pieza no cabe.
 function compraCon(m, o, kerf) {
   const items = expand(state.pieces.filter(p => p.mat === m.id)); if (!items.length) return 0;
-  if (m.tipo === 'unidad') return items.length;
+  if (m.tipo === 'unidad') return tengo(claveUnidad(m)) ? 0 : items.length;
   if (m.tipo === 'barra') {
     const L = num(o && o.largo) || num(m.largo); if (!L) return null;
     const r = packBars(items, L, kerf, retalesDe(m)); return r.bad.length ? null : r.nuevas;
@@ -2772,9 +2845,10 @@ function comparacion() {
       return best;
     }) });
   });
-  if (ferr.length) filas.push({ nombre: 'Ferretería y cola', celdas: lista.map(t => {
-    let c = 0, falta = 0; ferr.forEach(x => { const p = paqueteDe(x, t); if (p) c += p.coste; else falta++; });
-    return falta === ferr.length ? null : { coste: c, txt: falta ? `falta${falta === 1 ? '' : 'n'} ${falta}` : '', falta };
+  const ferrC = ferr.filter(x => !x.tengo);
+  if (ferrC.length) filas.push({ nombre: 'Ferretería y cola', celdas: lista.map(t => {
+    let c = 0, falta = 0; ferrC.forEach(x => { const p = paqueteDe(x, t); if (p) c += p.coste; else falta++; });
+    return falta === ferrC.length ? null : { coste: c, txt: falta ? `falta${falta === 1 ? '' : 'n'} ${falta}` : '', falta };
   }) });
   if (ac && ac.lineas.length) filas.push({ nombre: 'Acabado y lija', celdas: lista.map(t => {
     const r = acabadoDe(state, t); return r && r.coste ? { coste: r.coste, txt: r.falta ? 'falta algo' : '', falta: r.falta ? 1 : 0 } : null;
@@ -2916,6 +2990,296 @@ $('#instalar').addEventListener('click', async () => {
 });
 const estadoRed = () => { $('#sin-red').hidden = navigator.onLine; };
 window.addEventListener('online', estadoRed); window.addEventListener('offline', estadoRed); estadoRed();
+
+/* ---------- Lo que ya tengo en el taller ---------- */
+// Herrajes, ferretería, cola y acabados que ya hay en el taller: valen para todos los proyectos (store.tengo) y no se compran.
+const tengoTaller = () => (store.tengo = store.tengo && typeof store.tengo === 'object' && !Array.isArray(store.tengo) ? store.tengo : {});
+const tengo = (k) => !!(store && k && tengoTaller()[k]);
+const claveFerr = (x) => `f|${x.tipo}|${x.medida}`;
+const claveUnidad = (m) => 'u|' + normNombre(m.nombre);
+$('#buy').addEventListener('change', (e) => {
+  const k = e.target.dataset.tengo; if (!k) return;
+  if (e.target.checked) tengoTaller()[k] = 1; else delete tengoTaller()[k];
+  save(); renderMontaje(); compute();
+});
+
+/* ---------- Ahorrar: materiales más baratos y ¿hacerlo o comprarlo? ---------- */
+let costeProyecto = { cost: 0, priced: true, anyCost: false };
+// Campos de la plantilla que dan el material (y su grosor) o la sección de cada listón.
+const CAMPOS_MAT = {
+  banco: { pata: ['pata'], trav: ['travG', 'travC'], tapa: ['tapaMat', 'tapaG'], balda: ['baldaMat', 'baldaG'] },
+  estanteria: { tablero: ['mat', 'grosor'], trasera: ['traseraMat', 'traseraG'] },
+  mesa: { pata: ['pata'], fald: ['faldG', 'faldC'], tapa: ['tapaMat', 'tapaG'] },
+  cajonera: { cuerpo: ['mat', 'grosor'], fondo: ['fondoMat', 'fondoG'] },
+  armario: { cuerpo: ['mat', 'grosor'], trasera: ['traseraMat', 'traseraG'] },
+  garaje: { pata: ['pata'], trav: ['travG', 'travC'], tab: ['tabMat', 'tabG'] },
+  taburete: { pata: ['pata'], fald: ['faldG', 'faldC'], asiento: ['asientoMat', 'asientoG'] },
+  caja: { pared: ['mat', 'grosor'], fondo: ['fondoMat', 'fondoG'] },
+};
+const familiaDe = (n) => { const s = String(n || '').toLowerCase(); return /contrachap|fen[oó]lico/.test(s) ? 'contrachapado' : /\bosb\b/.test(s) ? 'osb' : /melamin|aglomerad/.test(s) ? 'melamina' : /\b(dm|mdf|hdf)\b/.test(s) ? 'dm' : /pino|abeto|list[oó]n|maciz|rastrel/.test(s) ? 'pino' : ''; };
+const NOTA_FAMILIA = {
+  osb: 'El OSB es más basto y suelta astillas: bien para el taller, el garaje o lo que no se ve.',
+  melamina: 'La melamina ya viene acabada, pero el tornillo agarra poco en el canto y se comba con peso.',
+  dm: 'El DM es liso y bueno para pintar; pesa mucho y no aguanta la humedad.',
+  contrachapado: 'El contrachapado es el más resistente y el que mejor sujeta los tornillos.',
+};
+// Lo que cuesta ahora el material m en este proyecto (null si no tiene precio).
+function costeActual(m, kerf) {
+  const of = ofertaActiva(m), pr = of ? of.precio : (m.precio === '' || m.precio == null ? null : num(m.precio));
+  const n = compraCon(m, of, kerf); return pr == null || n == null ? null : { n, coste: n * pr };
+}
+// Materiales parecidos del catálogo que salen más baratos: tableros de ±3 mm, listones de hasta un 25 % menos de sección.
+function alternativasDe(m, kerf) {
+  if (m.tipo === 'unidad' || !state.pieces.some(p => p.mat === m.id && num(p.cant) > 0)) return [];
+  const barra = m.tipo === 'barra', actual = costeActual(m, kerf), fam = familiaDe(m.nombre);
+  let dims;
+  if (barra) { dims = medidaDe(m.nombre, true).split('×').map(num); if (dims.length < 2 || !dims[0]) return []; }
+  else { const g = grosorDe(m.nombre); if (!g || g <= 5 || m.rol === 'trasera') return []; dims = [g]; }
+  const out = [];
+  presetsMateriales().forEach(([, items]) => items.forEach(p => {
+    if (p.tipo !== m.tipo || normNombre(p.nombre) === normNombre(m.nombre)) return;
+    const notas = [];
+    if (barra) {
+      if (p.rol !== 'pata' && p.rol !== 'trav') return;
+      const d = medidaDe(p.nombre, true).split('×').map(num);
+      if (d.length < 2 || (dims[0] === dims[1]) !== (d[0] === d[1])) return;
+      if (d[0] > dims[0] || d[1] > dims[1] || d[0] < .75 * dims[0] || d[1] < .75 * dims[1]) return;
+      notas.push('Sección un poco menor: algo menos rígido.');
+    } else {
+      if (!['tapa', 'balda', 'melamina', 'dm'].includes(p.rol)) return;
+      const g = grosorDe(p.nombre); if (!g || Math.abs(g - dims[0]) > 3) return;
+      const f2 = familiaDe(p.nombre); if (f2 !== fam && NOTA_FAMILIA[f2]) notas.push(NOTA_FAMILIA[f2]);
+      if (g < dims[0]) notas.push(`Más fino (${fmt(g)} mm en vez de ${fmt(dims[0])}): aguanta menos peso.`);
+    }
+    const tm = { ...m, nombre: p.nombre, rol: p.rol, oferta: 'auto' };
+    let best = null;
+    ofertasDe(tm).forEach(o => { const n = compraCon(tm, o, kerf); if (n == null) return; const c = n * o.precio; if (!best || c < best.coste) best = { o, n, coste: c }; });
+    if (!best || (actual && best.coste > actual.coste - 1)) return;
+    if (best.o.nota && /cepillar|basta/i.test(best.o.nota)) notas.push(best.o.nota);
+    out.push({ m, p, best, actual, ahorro: actual ? actual.coste - best.coste : null, notas, peor: !barra && grosorDe(p.nombre) < dims[0] });
+  }));
+  // Primero lo que no pierde grosor; luego lo que más ahorra. Solo la mejor opción por material, para no llenar la pantalla.
+  return out.sort((a, b) => a.peor - b.peor || (b.ahorro ?? -1) - (a.ahorro ?? -1) || a.best.coste - b.best.coste).slice(0, 1);
+}
+let sugerencias = [];
+function renderAhorro(tiempo) {
+  const kerf = num(state.kerf);
+  sugerencias = state.mats.flatMap(m => alternativasDe(m, kerf));
+  $('#ahorro').innerHTML = sugerencias.length ? sugerencias.map((x, i) => `<div class="sug">
+      <div class="q"><b>${esc(x.m.nombre)}</b> → <b>${esc(x.p.nombre)}</b><div class="hint">${x.best.n} × ${esc(x.best.o.tienda)} · ${esc(x.best.o.producto)}, ${eurTxt(x.best.o.precio)}${x.actual ? ` · ahora ${eurTxt(x.actual.coste)}` : ' · ahora no tiene precio'}</div></div>
+      <div class="ah">${x.ahorro != null ? '−' + eurTxt(x.ahorro) : eurTxt(x.best.coste)}</div>
+      ${x.notas.length ? `<p class="hint">${esc(x.notas.join(' '))}</p>` : ''}
+      <div class="btns"><button type="button" data-sug="${i}">Cambiar a ${esc(x.p.nombre)}</button></div></div>`).join('')
+    : '<p class="hint">No encuentro en el catálogo nada parecido más barato para los materiales de este proyecto.</p>';
+  renderHacerComprar(tiempo);
+}
+$('#ahorro').addEventListener('click', (e) => { const b = e.target.closest('[data-sug]'); const x = b && sugerencias[Number(b.dataset.sug)]; if (x) cambiarMaterial(x.m, x.p); });
+// Cambia un material por otro de la lista. Si sale de la plantilla, cambia el campo de la plantilla y vuelve a generar las piezas.
+function cambiarMaterial(m, p) {
+  const T = TEMPLATES[state.tipo], campos = CAMPOS_MAT[state.tipo] || {};
+  if (T && state.tpl) {
+    const b = T.build(state.tpl), mk = Object.keys(b.m).find(k => normNombre(b.m[k]) === normNombre(m.nombre)), f = mk && campos[mk];
+    if (f) {
+      const antes = { ...state.tpl };
+      if (m.tipo === 'barra') { const d = medidaDe(p.nombre, true).split('×').map(num); state.tpl[f[0]] = d[0]; if (f[1]) state.tpl[f[1]] = d[1]; }
+      else { state.tpl[f[0]] = p.nombre.replace(/\s*\d+(?:[.,]\d+)?\s*mm\s*$/i, '').trim(); state.tpl[f[1]] = grosorDe(p.nombre); }
+      if (!generate(state)) { state.tpl = antes; showAlert('Con ese material la plantilla no cuadra: cámbialo a mano en Diseño.'); return; }
+      if (!state.pieces.some(x => x.mat === m.id)) state.mats = state.mats.filter(x => x !== m);
+      save(); renderTpl(); renderMats(); renderPieces(); renderRetales(); compute();
+      showAlert(`Cambiado a ${p.nombre}; las piezas se han vuelto a generar con su medida.`); return;
+    }
+  }
+  const g0 = grosorDe(m.nombre);
+  aplicarPreset(m, p); save(); renderMats(); renderPieces(); renderRetales(); compute();
+  if (m.tipo === 'tablero' && g0 && grosorDe(p.nombre) !== g0) showAlert(`Ahora el tablero es de ${fmt(grosorDe(p.nombre))} mm: revisa las medidas de las piezas.`);
+}
+const hTxt = (min) => (Math.round(min / 30) / 2).toLocaleString('es-ES') + ' h';
+function renderHacerComprar(tiempo) {
+  const pr = num(state.precioComprado), box = $('#hc'), c = costeProyecto;
+  if (document.activeElement !== $('#hc-precio')) $('#hc-precio').value = pr > 0 ? pr : '';
+  if (!(pr > 0)) { box.innerHTML = '<p class="hint">Escribe lo que cuesta uno parecido ya hecho para comparar.</p>'; return; }
+  if (!c.anyCost) { box.innerHTML = '<p class="hint">Faltan los precios de los materiales para comparar.</p>'; return; }
+  const dif = c.cost - pr, horas = tiempo && tiempo.min > 0 ? tiempo.min / 60 : 0;
+  const ahorroSug = state.mats.reduce((a, m) => { const x = sugerencias.find(s => s.m === m && s.ahorro != null); return a + (x ? x.ahorro : 0); }, 0);
+  let txt;
+  if (dif > 0) {
+    txt = `Comprado sale <b>${eurTxt(dif)} más barato</b>${horas ? ` y te ahorras unas ${hTxt(tiempo.min)} de trabajo` : ''}.`;
+    if (ahorroSug > 0) txt += c.cost - ahorroSug < pr ? ` Con los materiales más baratos de arriba bajaría a unos ${eurTxt(c.cost - ahorroSug)}: ${eurTxt(pr - c.cost + ahorroSug)} menos que comprarlo.` : ` Aun con los materiales más baratos de arriba (unos ${eurTxt(c.cost - ahorroSug)}) sigue saliendo más caro.`;
+    txt += ' Hacerlo compensa si lo quieres a medida, con mejor material o por el gusto de hacerlo.';
+  } else {
+    txt = `Hacerlo te ahorra <b>${eurTxt(-dif)}</b>${horas >= 0.5 ? `: unos ${eurTxt(-dif / horas)} por cada hora de taller` : ''}.`;
+  }
+  if (!c.priced) txt += ' Ojo: a algún material le falta el precio, así que hacerlo costará algo más.';
+  box.innerHTML = `<div class="tiles"><div class="tile"><div class="v">${eur(c.cost)}${c.priced ? '' : '*'}</div><div class="k">hacerlo (materiales)</div></div><div class="tile"><div class="v">${eur(pr)}</div><div class="k">comprarlo hecho</div></div></div><p class="hc-txt">${txt}</p>`;
+}
+$('#hc-precio').addEventListener('input', (e) => { const v = num(e.target.value); if (v > 0) state.precioComprado = v; else delete state.precioComprado; save(); compute(); });
+
+/* ---------- Peso que aguanta cada balda ---------- */
+// Módulo de elasticidad E y tensión admisible f (N/mm²), con margen. La melamina y el DM fluyen: con peso fijo se van combando.
+const PROPS_MADERA = {
+  contrachapado: { nombre: 'Contrachapado', E: 6500, f: 10 },
+  osb: { nombre: 'OSB', E: 4500, f: 7 },
+  melamina: { nombre: 'Melamina o aglomerado', E: 2500, f: 5, fluye: true },
+  dm: { nombre: 'DM', E: 2700, f: 7, fluye: true },
+  pino: { nombre: 'Pino macizo', E: 10000, f: 10 },
+};
+// Tabla apoyada en dos lados: luz L entre apoyos, ancho b, grueso h (mm). Kilos que aguanta sin combarse más de L/200 ni pasar de f.
+function cargaTabla(fam, L, b, h) {
+  const P = PROPS_MADERA[fam] || PROPS_MADERA.melamina, I = b * h ** 3 / 12, W = b * h * h / 6, g = 9.81;
+  if (!(L > 0 && b > 0 && h > 0)) return { rep: 0, centro: 0 };
+  return { rep: Math.min(384 * P.E * I / (1000 * L * L), 8 * P.f * W / L) / g, centro: Math.min(48 * P.E * I / (200 * L * L), 4 * P.f * W / L) / g };
+}
+const kgTxt = (k) => k > 300 ? 'más de 300 kg' : (k < 20 ? Math.round(k) : Math.round(k / 5) * 5).toLocaleString('es-ES') + ' kg';
+// Baldas y tapas del proyecto: distancia entre apoyos según cómo se monta cada plantilla.
+function baldasCarga() {
+  const T = TEMPLATES[state.tipo], out = [];
+  const tabla = (nombre, mat, luz, b, h, extra = {}) => { if (luz > 0 && b > 0 && h > 0) out.push({ nombre, mat, fam: familiaDe(mat) || 'melamina', luz, b, h, veces: 1, ...extra }); };
+  if (T && state.tpl) {
+    const t = state.tpl, r = T.build(t); if (r.errors.length) return out;
+    if (state.tipo === 'banco') {
+      const v = num(t.vuelo), P = num(t.pata), g = num(t.travG), FL = num(t.largo) - 2 * v, FW = num(t.ancho) - 2 * v, nI = Math.max(0, Math.floor(num(t.nInter)));
+      const celda = (FL - 2 * P - nI * g) / (nI + 1), fondo = FW - 2 * g;
+      tabla('Tapa', r.m.tapa, Math.min(celda, fondo), Math.max(celda, fondo), num(t.tapaG), { veces: nI + 1, nota: `${nI + 1} ${nI ? 'huecos' : 'hueco'} entre travesaños` });
+      if (t.balda === 'si') tabla('Balda', r.m.balda, fondo, FL - 2 * P, num(t.baldaG));
+    } else if (state.tipo === 'mesa') {
+      const v = num(t.vuelo), P = num(t.pata), fl = num(t.largo) - 2 * v - 2 * P, fc = num(t.ancho) - 2 * v - 2 * P;
+      tabla('Tapa', r.m.tapa, Math.min(fl, fc), Math.max(fl, fc), num(t.tapaG));
+    } else if (state.tipo === 'garaje') {
+      const P = num(t.pata), g = num(t.travG), c = num(t.travC), luz = num(t.ancho) - 2 * P, nI = intermediosDe(luz), fondo = num(t.fondo) - 2 * g, celda = (luz - nI * g) / (nI + 1);
+      const trav = cargaTabla('pino', luz, g, c);
+      tabla('Estante', r.m.tab, Math.min(celda, fondo), Math.max(celda, fondo), num(t.tabG), { veces: nI + 1, nota: `${nI + 1} ${nI ? 'huecos' : 'hueco'} entre travesaños`, limite: { rep: 2 * trav.rep, centro: 2 * trav.centro, txt: `los dos travesaños de ${r.m.trav}` } });
+    } else if (state.tipo === 'estanteria' || state.tipo === 'armario') {
+      r.list.filter(x => x.nombre === 'Balda').forEach(x => tabla(`Balda${x.cant > 1 ? ` (× ${x.cant})` : ''}`, r.m[x.mk], num(x.largo), num(x.ancho), grosorDe(r.m[x.mk])));
+    }
+  } else {
+    state.pieces.forEach(p => {
+      const m = matById(p.mat); if (!m || m.tipo !== 'tablero' || !/balda|estante|repisa|tapa|encimera|tablero/i.test(p.nombre)) return;
+      tabla(p.nombre, m.nombre, num(p.largo), num(p.ancho), grosorDe(m.nombre) || 18, { nota: 'apoyada solo por los dos extremos' });
+    });
+  }
+  return out;
+}
+const GROSORES = [12, 15, 16, 18, 19, 21, 22, 25, 30, 40];
+function resultadoCarga(x, obj) {
+  const c = cargaTabla(x.fam, x.luz, x.b, x.h), veces = x.veces || 1;
+  let rep = c.rep * veces, centro = c.centro, manda = '';
+  if (x.limite && x.limite.rep < rep) { rep = x.limite.rep; manda = x.limite.txt; }
+  if (x.limite && x.limite.centro < centro) centro = x.limite.centro;
+  const r = { rep, centro, manda, ok: !(obj > 0) || rep >= obj, consejo: '' };
+  if (!r.ok) {
+    if (manda) r.consejo = `Lo que no aguanta son ${manda}: pon un poste en medio o usa listón más grueso.`;
+    else {
+      const g = GROSORES.find(h => h > x.h && cargaTabla(x.fam, x.luz, x.b, h).rep * veces >= obj);
+      let L = x.luz; while (L > 100 && cargaTabla(x.fam, L, x.b, x.h).rep * veces < obj) L -= 10;
+      r.consejo = `Para ${kgTxt(obj)}: ${g ? `sube a ${g} mm de grosor o ` : ''}pon un apoyo más para que queden como mucho ${fmt(L)} mm entre apoyos.`;
+    }
+  }
+  return r;
+}
+function renderCarga() {
+  const obj = num(state.cargaObj), lista = baldasCarga();
+  if (document.activeElement !== $('#carga-obj')) $('#carga-obj').value = obj > 0 ? obj : '';
+  const fluye = lista.some(x => PROPS_MADERA[x.fam].fluye);
+  $('#carga').innerHTML = lista.length ? `<table class="prev"><thead><tr><th>Pieza</th><th style="text-align:right">Repartido</th><th style="text-align:right">En el centro</th></tr></thead><tbody>` +
+    lista.map(x => { const r = resultadoCarga(x, obj); return `<tr><td>${esc(x.nombre)} · ${esc(x.mat)}<div class="hint">${fmt(x.luz)} mm entre apoyos${x.nota ? ', ' + esc(x.nota) : ''}${r.manda ? `. Limitan ${esc(r.manda)}` : ''}</div>${obj > 0 ? `<div class="${r.ok ? 'carga-ok' : 'carga-no'}">${r.ok ? `✓ Aguanta ${kgTxt(obj)}` : `✗ No aguanta ${kgTxt(obj)}`}</div>` : ''}${r.consejo ? `<div class="hint warn">${esc(r.consejo)}</div>` : ''}</td><td class="n">${kgTxt(r.rep)}</td><td class="n">${kgTxt(r.centro)}</td></tr>`; }).join('') +
+    `</tbody></table>${fluye ? '<p class="hint warn">La melamina y el DM se van combando con los meses si el peso es fijo (libros, máquinas): cuenta con la mitad.</p>' : ''}`
+    : `<p class="hint">${TEMPLATES[state.tipo] ? 'Esta plantilla no tiene baldas ni tapas que carguen peso.' : 'No hay piezas de tablero que se llamen balda, estante, repisa o tapa.'} Usa la calculadora de abajo.</p>`;
+  renderCalcBalda();
+}
+function renderCalcBalda() {
+  const fam = $('#cb-mat').value, h = num($('#cb-g').value), L = num($('#cb-luz').value), b = num($('#cb-fondo').value);
+  const c = cargaTabla(fam, L, b, h);
+  $('#cb-res').innerHTML = c.rep > 0 ? `<p>Aguanta unos <b>${kgTxt(c.rep)}</b> repartidos o <b>${kgTxt(c.centro)}</b> en el centro.${PROPS_MADERA[fam].fluye ? ' Con peso fijo durante meses, cuenta con la mitad.' : ''}</p><p class="hint">En una balda de pared lo que suele fallar es la fijación: mira cuántos kilos aguanta cada escuadra y usa tacos para tu tipo de pared. Si la balda vuela más de un tercio del fondo por delante de la escuadra, aguanta menos.</p>` : '<p class="hint">Pon grosor, distancia y fondo.</p>';
+}
+$('#carga-obj').addEventListener('input', (e) => { const v = num(e.target.value); if (v > 0) state.cargaObj = v; else delete state.cargaObj; save(); renderCarga(); });
+$('#calc-balda').addEventListener('input', renderCalcBalda);
+
+/* ---------- Tiempo y sesiones ---------- */
+const DIAS_TALLER = [[1, 'L', 'lunes'], [2, 'M', 'martes'], [3, 'X', 'miércoles'], [4, 'J', 'jueves'], [5, 'V', 'viernes'], [6, 'S', 'sábado'], [0, 'D', 'domingo']];
+const sesionTaller = () => {
+  const s = store.sesion && typeof store.sesion === 'object' ? store.sesion : {};
+  const dias = Array.isArray(s.dias) ? s.dias.filter(d => Number.isInteger(d) && d >= 0 && d <= 6) : [];
+  return (store.sesion = { horas: num(s.horas) > 0 ? Math.min(12, Math.max(0.5, num(s.horas))) : 2.5, dias: dias.length ? [...new Set(dias)] : [2, 4] });
+};
+const durTxt = (min) => { min = Math.max(5, Math.round(min / 5) * 5); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`; };
+const horasTxt = (min) => { const h = Math.max(0.5, Math.round(min / 30) / 2); return h.toLocaleString('es-ES') + ' h'; };
+// Minutos por tarea (aficionado con herramienta eléctrica de casa).
+const MIN_UNION = { tornillo: 1.5, clavo: 0.5, espiga: 4, galleta: 3 };
+const minHerraje = (m) => { const n = String(m.nombre).toLowerCase(); return /gu[ií]a/.test(n) ? 20 : /bisagra/.test(n) ? 10 : /rueda/.test(n) ? 5 : /tirador|asa|pomo/.test(n) ? 5 : 8; };
+function tiempoDe(mont, acab) {
+  const tareas = [], notas = [];
+  let nb = 0, nt = 0, canto = 0, herr = 0;
+  state.pieces.forEach(p => {
+    const m = matById(p.mat); if (!m) return; const n = Math.max(0, Math.floor(num(p.cant)));
+    if (m.tipo === 'barra') nb += n;
+    else if (m.tipo === 'tablero') { nt += n; canto += (num(p.cantoL) * num(p.largo) + num(p.cantoA) * num(p.ancho)) * n; }
+    else herr += n * minHerraje(m);
+  });
+  const pz = (n, t) => `${n} ${n === 1 ? 'pieza' : 'piezas'} de ${t}`;
+  if (nb) tareas.push({ nombre: `Cortar ${pz(nb, 'listón')}`, min: 5 + nb * 4 });
+  if (nt) tareas.push(state.corteTienda ? { nombre: `Repasar y marcar ${pz(nt, 'tablero')} (cortadas en la tienda)`, min: 5 + nt * 2 } : { nombre: `Cortar ${pz(nt, 'tablero')}`, min: 15 + nt * 8 });
+  if (canto > 0) tareas.push({ nombre: `Pegar ${(canto / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} m de canto`, min: 10 + canto / 1000 * 4 });
+  const ac = acab && acab.area > 0 ? acab : null, area = ac ? ac.area : 0;
+  if (ac && ac.ac.lijar !== 'no') tareas.push({ nombre: 'Lijar las piezas (grano 120)', min: 10 + area * 8 });
+  else if (nb + nt) tareas.push({ nombre: 'Repasar las aristas con lija', min: 5 + (nb + nt) });
+  let mm = 0, cola = false;
+  if (mont) {
+    mont.lista.forEach(x => { if (MIN_UNION[x.tipo]) mm += Math.round(x.n / 1.1) * MIN_UNION[x.tipo]; if (x.tipo === 'cola') cola = true; });
+    mm += mont.pasos.length * 10;
+  } else if (nb + nt) mm += (nb + nt) * 6;
+  if (mm || herr) tareas.push({ nombre: herr ? 'Montar y poner los herrajes' : 'Montar', min: mm + herr });
+  if (cola) notas.push('La cola necesita 30 minutos con los sargentos puestos y un día antes de cargar el mueble.');
+  if (ac) {
+    const tipo = ac.ac.tipo;
+    for (let i = 0; i < ac.manos; i++) {
+      if (i && tipo !== 'aceite') tareas.push({ nombre: 'Lijar entre manos (grano 180)', min: 5 + area * 3, nueva: true });
+      tareas.push({ nombre: `${ACABADOS[tipo]}: ${i + 1}.ª mano`, min: 10 + area * (tipo === 'aceite' ? 4 : 6), nueva: i > 0 && tipo === 'aceite' });
+    }
+    notas.push(tipo === 'aceite' ? 'El aceite de linaza tarda en secar: deja al menos un día entre manos.' : 'Entre manos deja secar lo que diga el bote (al agua, 2-4 horas).');
+  }
+  tareas.forEach(t => { t.min = Math.max(5, Math.round(t.min / 5) * 5); });
+  const ses = sesionTaller(), cap = Math.round(ses.horas * 60), sesiones = [];
+  let cur = null;
+  tareas.forEach(tk => {
+    if (tk.nueva && cur && cur.usado > 0) cur = null;
+    let rest = tk.min, parte = 0;
+    while (rest > 0) {
+      if (!cur || cur.usado >= cap - 10) { cur = { usado: 0, tareas: [] }; sesiones.push(cur); }
+      const toma = Math.min(rest, cap - cur.usado);
+      cur.tareas.push({ nombre: tk.nombre, min: toma, sigue: parte > 0, falta: rest - toma > 0 }); cur.usado += toma; rest -= toma; parte++;
+    }
+  });
+  return { tareas, sesiones, min: tareas.reduce((a, t) => a + t.min, 0), notas, ses };
+}
+function fechasTaller(n, dias) {
+  const out = [], d = new Date(); d.setHours(12, 0, 0, 0);
+  for (let i = 0; out.length < n && i < 800; i++) { if (dias.includes(d.getDay())) out.push(new Date(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+const fechaCorta = (d) => d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+function renderTiempo(t) {
+  const ses = t.ses;
+  if (document.activeElement !== $('#ses-horas')) $('#ses-horas').value = ses.horas;
+  $('#ses-dias').innerHTML = DIAS_TALLER.map(([d, l, nombre]) => `<label title="${nombre}"><input type="checkbox" data-dia="${d}" ${ses.dias.includes(d) ? 'checked' : ''} aria-label="${nombre}">${l}</label>`).join('');
+  $('#corte-tienda').checked = state.corteTienda === true;
+  const box = $('#tiempo');
+  if (!t.min) { box.innerHTML = '<p class="hint">Añade piezas para calcular el tiempo.</p>'; return; }
+  const fechas = fechasTaller(t.sesiones.length, ses.dias), fin = fechas[fechas.length - 1];
+  box.innerHTML = `<div class="tiles"><div class="tile"><div class="v">≈ ${horasTxt(t.min)}</div><div class="k">de trabajo</div></div><div class="tile"><div class="v">${t.sesiones.length}</div><div class="k">${t.sesiones.length === 1 ? 'sesión' : 'sesiones'} de ${ses.horas.toLocaleString('es-ES')} h</div></div>${fin ? `<div class="tile"><div class="v">${esc(fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }))}</div><div class="k">acabas, si empiezas el ${esc(fechaCorta(fechas[0]))}</div></div>` : ''}</div>
+    <ol class="pasos sesiones">${t.sesiones.map((s, i) => `<li><b>${fechas[i] ? esc(fechaCorta(fechas[i])) : 'Sesión ' + (i + 1)}</b> (${durTxt(s.usado)}): ${s.tareas.map(x => esc(x.nombre) + (x.sigue ? ' (sigue)' : x.falta ? ' (empieza)' : '') + ` · ${durTxt(x.min)}`).join('; ')}</li>`).join('')}</ol>
+    ${t.notas.map(n => `<p class="hint">${esc(n)}</p>`).join('')}`;
+}
+$('#tiempo-card').addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.id === 'ses-horas') { const v = num(el.value); if (!(v > 0)) return; store.sesion = { ...sesionTaller(), horas: v }; }
+  else if (el.dataset.dia != null) {
+    const d = Number(el.dataset.dia), s = sesionTaller(), dias = el.checked ? [...s.dias, d] : s.dias.filter(x => x !== d);
+    if (!dias.length) { el.checked = true; return; }
+    store.sesion = { ...s, dias };
+  } else if (el.id === 'corte-tienda') { if (el.checked) state.corteTienda = true; else delete state.corteTienda; }
+  else return;
+  save(); compute();
+});
 
 /* ---------- Arranque ---------- */
 loadStore();
