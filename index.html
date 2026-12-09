@@ -263,13 +263,49 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
   body.solo-planos .pzcard, body.solo-planos .vistas > div { break-inside: avoid; }
 }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s, border-color .15s; } }
+/* ---------- Menos ruido: pasos, apartados plegables y ayuda bajo «?» ---------- */
+main { max-width: 900px; grid-template-columns: minmax(0, 1fr); }
+.projtop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.projbar .btns button { flex: 1 1 auto; }
+#proj-mas { gap: 10px; }
+.pasos-nav { grid-column: 1 / -1; position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 0; margin: -8px 0; background: var(--bg); }
+.pasos-nav button { --tint: var(--t-gris); padding: 10px 4px; font: 700 14px/1.1 var(--font-display); border-radius: 8px; border: 1px solid color-mix(in srgb, var(--tint) 30%, var(--line)); background: color-mix(in srgb, var(--tint) 6%, var(--surface)); color: color-mix(in srgb, var(--tint) 55%, var(--ink)); }
+.pasos-nav button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-right: 3px; border-radius: 99px; font-size: 12px; background: color-mix(in srgb, var(--tint) 18%, var(--surface)); }
+.pasos-nav button.t-pino { --tint: var(--t-pino); } .pasos-nav button.t-salvia { --tint: var(--t-salvia); } .pasos-nav button.t-roble { --tint: var(--t-roble); } .pasos-nav button.t-pizarra { --tint: var(--t-pizarra); }
+.pasos-nav button[aria-selected="true"] { background: var(--tint); border-color: var(--tint); color: #fff; }
+.pasos-nav button[aria-selected="true"] b { background: rgba(255,255,255,.25); }
+.pasos-nav button { white-space: nowrap; }
+@media (max-width: 460px) { .pasos-nav button b { display: none; } }
+@media screen { .fuera { display: none !important; } }
+.tit { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.tit h2 { cursor: pointer; user-select: none; }
+button.plegar { padding: 4px 6px; border: 0; background: none; color: color-mix(in srgb, var(--tint, var(--muted)) 60%, var(--ink)); font-size: 14px; line-height: 1; order: -1; }
+button.plegar::before { content: "▾"; display: inline-block; transition: transform .15s; }
+.card.plegada button.plegar::before { transform: rotate(-90deg); }
+button.ayuda { width: 26px; height: 26px; padding: 0; border-radius: 99px; font: 700 13px/1 var(--font-body); color: var(--muted); flex: none; }
+button.ayuda[aria-expanded="true"] { background: var(--muted); color: var(--surface); border-color: var(--muted); }
+p.hint.intro { border-left: 3px solid color-mix(in srgb, var(--tint, var(--muted)) 50%, var(--line)); padding: 4px 0 4px 10px; }
+@media screen { section.card.plegada > :not(.head) { display: none !important; } section.card.plegada { gap: 0; } }
+details.prevw > summary { cursor: pointer; font-size: 14px; color: var(--muted); font-weight: 600; padding: 2px 0; }
+details.prevw[open] > summary { margin-bottom: 8px; }
+@media (max-width: 600px) {
+  #buy table, #buy tbody, #buy tr, #buy td { display: block; } #buy thead { display: none; }
+  #buy tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  #buy td { border: 0; padding: 0; }
+  #buy td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  #buy td:nth-child(2) { grid-column: 1 / -1; font-size: 13px; }
+  #buy td.n { text-align: left; color: var(--muted); }
+  #buy td.n:last-child { text-align: right; color: var(--ink); font-weight: 600; }
+}
+@media print { .pasos-nav, button.plegar, button.ayuda { display: none !important; } p.hint.intro[hidden] { display: block !important; } }
+
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>Despiece de taller</h1>
-    <p class="sub">Piezas y materiales → lista de cortes para la tienda, planos de corte, planos de piezas y coste. Medidas en milímetros.</p>
+    <p class="sub">Del mueble a la lista de la tienda. Medidas en mm.</p>
   </div>
   <div class="btns app-btns"><span class="chip" id="sin-red" hidden>Sin conexión</span><button id="instalar" type="button" hidden>Instalar en el móvil</button></div>
   <p class="hint" id="instalar-ios" hidden>Para instalarla en el iPhone o iPad: abre la app en Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio».</p>
@@ -278,18 +314,14 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
 <main>
   <section class="card hoja" id="hoja" hidden></section>
   <section class="card t-gris projbar" aria-label="Proyectos">
-    <div class="head"><h2>Proyecto</h2>
-      <div class="btns">
-        <button class="primary" id="proj-new-btn" type="button" aria-expanded="false" aria-controls="proj-new">+ Nuevo</button>
-        <button id="taller-btn" type="button">Modo taller</button>
-        <button id="hoja-btn" type="button" title="Abre la impresión: elige «Guardar como PDF»">Hoja de taller (PDF)</button>
-        <button id="proj-dup" type="button">Duplicar</button>
-        <button id="proj-del" type="button">Borrar</button>
-      </div>
+    <div class="projtop">
+      <div class="projsel"><label class="small" for="proj-sel">Proyecto</label><select id="proj-sel"></select></div>
+      <button class="primary" id="proj-new-btn" type="button" aria-expanded="false" aria-controls="proj-new">+ Nuevo</button>
     </div>
-    <div class="projrow">
-      <div><label class="small" for="proj-sel">Abrir proyecto</label><select id="proj-sel"></select></div>
-      <div><label class="small" for="proj-name">Nombre</label><input id="proj-name" autocomplete="off"></div>
+    <div class="btns">
+      <button id="taller-btn" type="button">Modo taller</button>
+      <button id="hoja-btn" type="button" title="Abre la impresión: elige «Guardar como PDF»">Hoja de taller (PDF)</button>
+      <button id="proj-mas-btn" type="button" aria-expanded="false" aria-controls="proj-mas">Más ▾</button>
     </div>
     <div class="newproj" id="proj-new" hidden>
       <div><label class="small" for="np-tipo">Plantilla</label><select id="np-tipo"></select></div>
@@ -315,8 +347,12 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
         <div class="btns"><button class="primary" id="ia-create" type="button">Crear proyecto</button><span class="hint warn" id="ia-err" aria-live="polite"></span></div>
       </details>
     </div>
-    <div id="proj-notas" hidden></div>
-    <div class="io">
+    <div class="io" id="proj-mas" hidden>
+      <div><label class="small" for="proj-name">Nombre del proyecto</label><input id="proj-name" autocomplete="off"></div>
+      <div class="btns">
+        <button id="proj-dup" type="button">Duplicar</button>
+        <button id="proj-del" type="button">Borrar</button>
+      </div>
       <div class="btns">
         <button id="exp-uno" type="button">Descargar proyecto</button>
         <button id="exp-todo" type="button">Copia de todos</button>
@@ -326,31 +362,39 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
         <span class="copied" id="io-msg" aria-live="polite"></span>
       </div>
       <input id="share-url" readonly hidden aria-label="Enlace del proyecto">
+      <p class="hint">Cada proyecto se guarda en este navegador. Descárgalo para tener una copia o pasarlo a otro móvil u ordenador; el enlace lleva el proyecto dentro y abre una copia.</p>
     </div>
-    <p class="hint">Cada proyecto guarda sus medidas, piezas, materiales y precios en este navegador. Descárgalo para tener una copia o pasarlo a otro móvil u ordenador; el enlace lleva el proyecto dentro y abre una copia.</p>
+    <div id="proj-notas" hidden></div>
   </section>
 
+  <nav class="pasos-nav" id="pasos-nav" role="tablist" aria-label="Pasos">
+    <button type="button" role="tab" data-tab="diseno" class="t-pino"><b>1</b> Diseño</button>
+    <button type="button" role="tab" data-tab="comprar" class="t-salvia"><b>2</b> Comprar</button>
+    <button type="button" role="tab" data-tab="cortar" class="t-roble"><b>3</b> Cortar</button>
+    <button type="button" role="tab" data-tab="montar" class="t-pizarra"><b>4</b> Montar</button>
+  </nav>
+
   <div class="col">
-    <section class="card t-pino" id="tpl-card">
+    <section class="card t-pino" id="tpl-card" data-tab="diseno">
       <div class="head"><h2 id="tpl-title">Plantilla</h2><button class="primary" id="tpl-apply" type="button">Generar piezas</button></div>
       <p class="hint"><span id="tpl-hint"></span> «Generar piezas» sustituye la lista de piezas de abajo y conserva los precios de los materiales.</p>
       <div class="settings" id="tpl-fields"></div>
       <div id="tpl-preview"></div>
     </section>
 
-    <section class="card t-roble">
+    <section class="card t-roble" id="piezas-card" data-tab="diseno" data-plegada>
       <div class="head"><h2>Piezas</h2><button class="primary" id="add-piece" type="button">+ Añadir pieza</button></div>
       <p class="hint">Largo = lado que va a lo largo de la barra o del tablero. En barras solo cuenta el largo.</p>
       <div class="rows" id="pieces"></div>
     </section>
 
-    <section class="card t-pizarra">
+    <section class="card t-pizarra" id="mats-card" data-tab="diseno">
       <div class="head"><h2>Materiales</h2><button id="add-mat" type="button">+ Añadir material</button></div>
       <p class="hint">Barra: listón o madera maciza (largo de la barra). Tablero: largo × ancho del tablero entero. Unidad: herrajes, ruedas, tornillería. Precio por barra, tablero o unidad.</p>
       <div class="rows" id="mats"></div>
     </section>
 
-    <section class="card t-salvia" id="retales-card">
+    <section class="card t-salvia" id="retales-card" data-tab="diseno" data-plegada>
       <div class="head"><h2>Retales del taller</h2><button id="add-retal" type="button">+ Añadir retal</button></div>
       <p class="hint">Trozos de barra o tablero que ya tienes en el taller. Si son del mismo material que una pieza, el plan de corte los usa antes de comprar. Valen para todos tus proyectos.</p>
       <label class="chk"><input type="checkbox" id="usar-retales"> Usar los retales en este proyecto</label>
@@ -358,7 +402,7 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
       <p class="hint" id="ret-resumen" aria-live="polite"></p>
       <div class="btns"><button id="ret-cortado" type="button">Ya lo he cortado: actualizar el taller</button><button id="ret-deshacer" type="button" hidden>Deshacer</button><span class="copied" id="ret-msg" aria-live="polite"></span></div>
     </section>
-    <section class="card t-gris">
+    <section class="card t-gris" id="ajustes-card" data-tab="diseno" data-plegada>
       <h2>Ajustes</h2>
       <div class="settings">
         <div><label class="small" for="kerf">Grosor del corte de sierra (mm)</label><input id="kerf" type="number" min="0" step="0.5" inputmode="decimal"></div>
@@ -367,36 +411,60 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
   </div>
 
   <div class="col">
-    <section class="card t-pino">
+    <section class="card t-pino" id="resumen-card" data-tab="comprar">
       <h2>Resumen</h2>
       <div class="tiles" id="tiles"></div>
       <div id="alerts" class="rows"></div>
     </section>
 
-    <section class="card t-salvia">
+    <section class="card t-salvia" id="buy-card" data-tab="comprar">
       <h2>Dónde comprar</h2>
       <div id="buy"></div>
     </section>
 
-    <section class="card t-salvia" id="comparar-card">
+    <section class="card t-salvia" id="comparar-card" data-tab="comprar" data-plegada>
       <h2>Comparar tiendas</h2>
       <p class="hint">Lo que cuesta el proyecto comprándolo todo en una sola tienda, con su producto más barato de cada cosa. Si el tablero o el listón de una tienda tiene otra medida, se recalcula cuántos hacen falta.</p>
       <div id="comparar"></div>
     </section>
 
-    <section class="card t-pizarra">
+    <section class="card t-pizarra" id="shop-card" data-tab="comprar">
       <div class="head"><h2>Lista para la tienda</h2>
         <div class="btns"><span class="copied" id="copied" aria-live="polite"></span><button class="primary" id="copy" type="button">Copiar lista</button></div>
       </div>
       <pre class="shop" id="shop"></pre>
     </section>
 
-    <section class="card t-roble">
+    <section class="card t-roble" id="plans-card" data-tab="cortar">
       <h2>Planos de corte</h2>
       <div id="plans"></div>
     </section>
   </div>
-  <section class="card t-roble planos-card" id="acabado-card">
+  <section class="card t-pizarra planos-card" id="v3d-card" data-tab="montar">
+    <div class="head"><h2>Vista 3D</h2>
+      <div class="btns"><button class="primary" id="v3d-btn" type="button">Ver en 3D</button><button id="v3d-desp" type="button" hidden aria-pressed="false">Separar piezas</button><button id="v3d-centrar" type="button" hidden>Centrar</button></div>
+    </div>
+    <p class="hint" id="v3d-hint">El mueble montado, según las medidas de la plantilla. Gíralo con un dedo (o el ratón), acerca con dos dedos (o la rueda) y toca una pieza para ver su nombre y medidas.</p>
+    <div class="v3d-wrap" id="v3d-wrap" hidden><div id="v3d" role="img" aria-label="Mueble en 3D"></div><div id="v3d-info" hidden></div></div>
+  </section>
+
+  <section class="card t-pizarra planos-card" id="planos-card" data-tab="cortar">
+    <div class="head"><h2>Planos de piezas</h2><button id="print-planos" type="button">Imprimir planos</button></div>
+    <div class="etq-ops" id="etq-ops">
+      <div><label class="small" for="etq-fmt">Etiquetas para pegar en cada pieza</label><select id="etq-fmt"><option value="70x37">Adhesivas 70×37 mm (24 por hoja A4)</option><option value="105x57">Adhesivas 105×57 mm (10 por hoja A4)</option><option value="libre">Papel normal, para recortar</option></select></div>
+      <div><label class="small" for="etq-saltar">Saltar las primeras (ya usadas)</label><input id="etq-saltar" type="number" min="0" max="23" value="0" inputmode="numeric"></div>
+      <button class="primary" id="etq-btn" type="button">Imprimir etiquetas</button>
+    </div>
+    <div id="plano-mueble"></div>
+    <div id="plano-piezas"></div>
+  </section>
+
+  <section class="card t-salvia planos-card" id="montaje-card" data-tab="montar">
+    <h2>Montaje, uniones y ferretería</h2>
+    <p class="hint">Según las medidas de la plantilla. Elige cómo unir las piezas: tornillo, clavo, espiga con cola o galleta con cola, para todo el proyecto o unión por unión. Si has cambiado piezas a mano, revísalo.</p>
+    <div id="montaje"></div>
+  </section>
+  <section class="card t-roble planos-card" id="acabado-card" data-tab="montar">
     <h2>Acabados</h2>
     <p class="hint">Lija y barniz, aceite o pintura según la superficie de las piezas, con su precio. La melamina ya viene acabada y no se cuenta.</p>
     <div class="settings" id="acabado-campos">
@@ -408,30 +476,6 @@ ol.pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
     <div id="acabado"></div>
   </section>
 
-  <section class="card t-pizarra planos-card" id="v3d-card">
-    <div class="head"><h2>Vista 3D</h2>
-      <div class="btns"><button class="primary" id="v3d-btn" type="button">Ver en 3D</button><button id="v3d-desp" type="button" hidden aria-pressed="false">Separar piezas</button><button id="v3d-centrar" type="button" hidden>Centrar</button></div>
-    </div>
-    <p class="hint" id="v3d-hint">El mueble montado, según las medidas de la plantilla. Gíralo con un dedo (o el ratón), acerca con dos dedos (o la rueda) y toca una pieza para ver su nombre y medidas.</p>
-    <div class="v3d-wrap" id="v3d-wrap" hidden><div id="v3d" role="img" aria-label="Mueble en 3D"></div><div id="v3d-info" hidden></div></div>
-  </section>
-
-  <section class="card t-pizarra planos-card" id="planos-card">
-    <div class="head"><h2>Planos de piezas</h2><button id="print-planos" type="button">Imprimir planos</button></div>
-    <div class="etq-ops" id="etq-ops">
-      <div><label class="small" for="etq-fmt">Etiquetas para pegar en cada pieza</label><select id="etq-fmt"><option value="70x37">Adhesivas 70×37 mm (24 por hoja A4)</option><option value="105x57">Adhesivas 105×57 mm (10 por hoja A4)</option><option value="libre">Papel normal, para recortar</option></select></div>
-      <div><label class="small" for="etq-saltar">Saltar las primeras (ya usadas)</label><input id="etq-saltar" type="number" min="0" max="23" value="0" inputmode="numeric"></div>
-      <button class="primary" id="etq-btn" type="button">Imprimir etiquetas</button>
-    </div>
-    <div id="plano-mueble"></div>
-    <div id="plano-piezas"></div>
-  </section>
-
-  <section class="card t-salvia planos-card" id="montaje-card">
-    <h2>Montaje, uniones y ferretería</h2>
-    <p class="hint">Según las medidas de la plantilla. Elige cómo unir las piezas: tornillo, clavo, espiga con cola o galleta con cola, para todo el proyecto o unión por unión. Si has cambiado piezas a mano, revísalo.</p>
-    <div id="montaje"></div>
-  </section>
 </main>
 
 <div id="etiquetas" aria-hidden="true"></div>
@@ -659,7 +703,7 @@ function tiendaSelect(m) {
     .concat(of.map((o, i) => `<option value="${i}" ${String(m.oferta) === String(i) ? 'selected' : ''}>${esc(o.tienda)} · ${eurTxt(o.precio)} · ${esc(o.producto)}</option>`))
     .concat([`<option value="manual" ${m.oferta === 'manual' ? 'selected' : ''}>Precio manual</option>`]);
   const o = ofertaActiva(m);
-  return `<div class="f-store"><label class="small" for="ms-${m.id}">Tienda (precios del ${PRECIOS_FECHA})</label><select id="ms-${m.id}" data-f="oferta">${opts.join('')}</select>
+  return `<div class="f-store"><label class="small" for="ms-${m.id}">Tienda</label><select id="ms-${m.id}" data-f="oferta">${opts.join('')}</select>
     ${o && o.aviso ? `<p class="hint warn">${esc(o.aviso)}</p>` : ''}</div>`;
 }
 
@@ -1410,14 +1454,15 @@ function renderTpl() {
   renderTplPreview();
 }
 
+let prevAbierta = false;
 function renderTplPreview() {
   const T = TEMPLATES[state.tipo]; if (!T) return;
   const { list, m, tipos, errors, avisos, info } = T.build(state.tpl);
   $('#tpl-preview').innerHTML = errors.map(e => `<div class="alert">${esc(e)}</div>`).join('') +
     avisos.map(e => `<p class="hint warn">${esc(e)}</p>`).join('') +
-    `<table class="prev"><thead><tr><th>Pieza</th><th>Material</th><th style="text-align:right">Medida</th><th style="text-align:right">Cant.</th></tr></thead><tbody>` +
+    `<details class="prevw"${prevAbierta ? ' open' : ''}><summary>Piezas que salen (${list.reduce((a, p) => a + (+p.cant || 0), 0)})</summary><table class="prev"><thead><tr><th>Pieza</th><th>Material</th><th style="text-align:right">Medida</th><th style="text-align:right">Cant.</th></tr></thead><tbody>` +
     list.map(p => `<tr><td>${esc(p.nombre)}</td><td>${esc(m[p.mk])}</td><td class="n">${tipos[p.mk] === 'unidad' ? '—' : fmt(p.largo) + (p.ancho ? ' × ' + fmt(p.ancho) : '')}</td><td class="n">${p.cant}</td></tr>`).join('') +
-    `</tbody></table>` + (info.length ? `<ul class="tplinfo">${info.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '');
+    `</tbody></table>` + (info.length ? `<ul class="tplinfo">${info.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '') + `</details>`;
   renderPlanoMueble(); renderMontaje(); refrescar3D();
 }
 
@@ -2805,6 +2850,49 @@ $('#copy').addEventListener('click', async () => {
   setTimeout(() => $('#copied').textContent = '', 2500);
 });
 renderAll();
+/* ---------- Pasos (pestañas), apartados plegables y ayuda ---------- */
+const UI_KEY = 'despiece-ui-v1';
+const ui = (() => { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch (e) { return {}; } })();
+ui.plegadas = ui.plegadas || {};
+const guardarUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} };
+$('#tpl-preview').addEventListener('toggle', e => { if (e.target.matches('details.prevw')) prevAbierta = e.target.open; }, true);
+document.querySelectorAll('main > section.card[data-tab], main > .col > section.card[data-tab]').forEach(card => {
+  let head = card.querySelector(':scope > .head');
+  const h2 = card.querySelector(':scope > .head > h2, :scope > h2');
+  if (!head) { head = document.createElement('div'); head.className = 'head'; card.insertBefore(head, h2); head.appendChild(h2); }
+  const tit = document.createElement('div'); tit.className = 'tit'; head.insertBefore(tit, h2); tit.appendChild(h2);
+  const pl = document.createElement('button'); pl.type = 'button'; pl.className = 'plegar'; pl.setAttribute('aria-label', 'Plegar o desplegar ' + h2.textContent);
+  tit.appendChild(pl);
+  const fijar = (plegada, guardar) => { card.classList.toggle('plegada', plegada); pl.setAttribute('aria-expanded', String(!plegada)); if (guardar) { ui.plegadas[card.id] = plegada; guardarUI(); } };
+  fijar(card.id in ui.plegadas ? ui.plegadas[card.id] : card.hasAttribute('data-plegada'), false);
+  const alternar = () => { fijar(!card.classList.contains('plegada'), true); if (!card.classList.contains('plegada')) alMostrar(); };
+  pl.addEventListener('click', alternar); h2.addEventListener('click', alternar);
+  // Un botón de la cabecera (p. ej. «+ Añadir pieza») abre el apartado.
+  head.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('.tit') && card.classList.contains('plegada')) fijar(false, true); });
+  // El texto que explica el apartado queda tras un «?».
+  const intro = [...card.querySelectorAll(':scope > p.hint')].filter(p => p.id !== 'ret-resumen');
+  if (intro.length) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ayuda'; b.textContent = '?';
+    b.setAttribute('aria-label', 'Qué es esto'); b.setAttribute('aria-expanded', 'false'); tit.appendChild(b);
+    intro.forEach(p => { p.classList.add('intro'); p.hidden = true; });
+    b.addEventListener('click', e => { e.stopPropagation(); const ver = intro[0].hidden; intro.forEach(p => p.hidden = !ver); b.setAttribute('aria-expanded', String(ver)); });
+  }
+});
+function alMostrar() {
+  const w = $('#plano-mueble').clientWidth; if (w && Math.abs(w - anchoPlanos) > 40) { anchoPlanos = w; renderPlanoMueble(); }
+}
+function mostrarPaso(t, arriba) {
+  if (!['diseno', 'comprar', 'cortar', 'montar'].includes(t)) t = 'diseno';
+  ui.paso = t; guardarUI();
+  document.querySelectorAll('#pasos-nav [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  document.querySelectorAll('main section.card[data-tab]').forEach(c => c.classList.toggle('fuera', c.dataset.tab !== t));
+  document.querySelectorAll('main > .col').forEach(col => col.classList.toggle('fuera', !col.querySelector(':scope > section.card:not(.fuera)')));
+  alMostrar();
+  if (arriba) { const nav = $('#pasos-nav'); if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView(); }
+}
+$('#pasos-nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) mostrarPaso(b.dataset.tab, true); });
+mostrarPaso(ui.paso || 'diseno');
+$('#proj-mas-btn').addEventListener('click', () => { const ver = $('#proj-mas').hidden; $('#proj-mas').hidden = !ver; $('#proj-mas-btn').setAttribute('aria-expanded', String(ver)); $('#proj-mas-btn').textContent = ver ? 'Más ▴' : 'Más ▾'; });
 abrirEnlace();
 window.addEventListener("hashchange", abrirEnlace);
 // Precios revisados a mano (prices.json en el mismo repositorio).
