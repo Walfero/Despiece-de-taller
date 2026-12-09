@@ -85,11 +85,12 @@ section.card[class*="t-"] input, section.card[class*="t-"] select, section.card[
   .prow .f-del { grid-column: 4; grid-row: 1; }
   .prow .f-name { grid-column: 1 / 4; }
   .prow .f-mat { grid-column: 1 / 5; }
-  .mrow { grid-template-columns: 1fr 1fr 1fr auto; }
+  .mrow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mrow > div { min-width: 0; }
+  .mrow input, .mrow select { padding: 6px 5px; }
   .mrow .f-name { grid-column: 1 / 4; }
-  .mrow .f-del { grid-column: 4; grid-row: 1; }
-  .mrow .f-type { grid-column: 1 / 3; }
-  .mrow .f-price { grid-column: 3 / 5; }
+  .mrow .f-del { grid-column: 4; grid-row: 1; justify-self: end; }
+  .mrow .f-store { grid-column: 1 / -1; }
 }
 .hint { color: var(--muted); font-size: 13px; margin: 0; }
 .rrow { grid-template-columns: minmax(0, 2fr) 84px 84px 60px auto; }
@@ -115,7 +116,8 @@ pre.shop { margin: 0; white-space: pre-wrap; font: 13px/1.55 var(--font-mono); b
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .copied { font-size: 13px; color: var(--accent); align-self: center; }
-.f-store { grid-column: 1 / -1; }
+.f-store { grid-column: 1 / -1; min-width: 0; }
+.f-name select + input { margin-top: 4px; }
 .hint.warn { color: var(--accent); margin-top: 4px; }
 table.prev a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 2px; }
 .fieldset-title { grid-column: 1 / -1; font: 600 13px/1.2 var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
@@ -390,7 +392,7 @@ details.prevw[open] > summary { margin-bottom: 8px; }
 
     <section class="card t-pizarra" id="mats-card" data-tab="diseno">
       <div class="head"><h2>Materiales</h2><button id="add-mat" type="button">+ Añadir material</button></div>
-      <p class="hint">Barra: listón o madera maciza (largo de la barra). Tablero: largo × ancho del tablero entero. Unidad: herrajes, ruedas, tornillería. Precio por barra, tablero o unidad.</p>
+      <p class="hint">Elige el material en la lista: trae tipo, medidas y precio de la tienda. Si no está, elige «Otro» y escribe el nombre; si dice la medida (p. ej. «Contrachapado 18 mm» o «Pino 45×70»), se busca el precio de esa medida. Barra: listón o madera maciza (largo de la barra). Tablero: largo × ancho del tablero entero. Unidad: herrajes, ruedas, tornillería. Precio por barra, tablero o unidad.</p>
       <div class="rows" id="mats"></div>
     </section>
 
@@ -509,6 +511,11 @@ let CATALOGO = {
   tapa: [
     { tienda: 'Obramat', producto: 'Contrachapado pino fenólico 244×122, 15 mm', seccion: '15 mm', precio: 54.00, largo: 2440, ancho: 1220, url: 'https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-244x122x1-5cm-25150651.html', aviso: 'Es de 15 mm: pon 15 en el grosor de la tapa o del tablero, en la plantilla.' },
     { tienda: 'Leroy Merlin', producto: 'Contrachapado pino fenólico 122×244, 15 mm', seccion: '15 mm', precio: 55.99, largo: 2440, ancho: 1220, url: 'https://www.leroymerlin.es/productos/tablero-contrachapado-de-pino-fenolico-uso-interior-exterior-de-122x244x1-5cm-87617140.html', aviso: 'Es de 15 mm: pon 15 en el grosor de la tapa o del tablero, en la plantilla.' },
+    { tienda: 'Obramat', producto: 'Contrachapado pino fenólico 250×122, 15 mm', seccion: '15 mm', precio: 44.00, largo: 2500, ancho: 1220, url: 'https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-250x122x1-5cm-10954713.html' },
+    { tienda: 'Obramat', producto: 'Contrachapado acacia y eucalipto 250×125, 12 mm', seccion: '12 mm', precio: 52.00, largo: 2500, ancho: 1250, url: 'https://www.obramat.es/productos/tablero-contrachapado-de-acacia-y-eucalipto-250x125x1-2cm-25093732.html' },
+    { tienda: 'Leroy Merlin', producto: 'Contrachapado pino WBP exterior 244×122, 18 mm', seccion: '18 mm', precio: 72.56, largo: 2440, ancho: 1220, url: 'https://www.leroymerlin.es/productos/tablero-contrachapado-pino-wbp-exterior-b-c-18x2440x1220-mm-71293089.html', nota: 'Solo se vende en la web, con envío.' },
+    { tienda: 'Obramat', producto: 'Contrachapado pino fenólico 250×122, 21 mm', seccion: '21 mm', precio: 64.00, largo: 2500, ancho: 1220, url: 'https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-250x122x2-1cm-25037812.html' },
+    { tienda: 'Leroy Merlin', producto: 'Contrachapado pino fenólico 122×244, 21 mm', seccion: '21 mm', precio: 71.99, largo: 2440, ancho: 1220, url: 'https://www.leroymerlin.es/productos/tablero-contrachapado-de-pino-fenolico-uso-interior-exterior-de-21x122x244cm-87617141.html' },
   ],
   balda: [
     { tienda: 'Obramat', producto: 'Tablero OSB3 250×125, 15 mm', seccion: '15 mm', precio: 23.89, largo: 2500, ancho: 1250, url: 'https://www.obramat.es/productos/tablero-osb3-250x125x1-5cm-25064668.html', nota: 'Precio por cantidad.', aviso: 'Es de 15 mm: pon 15 en «Balda: grosor».' },
@@ -603,18 +610,33 @@ let CATALOGO = {
     { tienda: 'Leroy Merlin', producto: 'Papel de lija Dexter, grano 180 (23×28 cm)', grano: 180, ud: 1, precio: 0.52, url: 'https://www.leroymerlin.es/productos/papel-de-lija-dexter-con-grano-de-180-81897186.html', nota: 'Precio de una copia de octubre: confírmalo en la ficha.' },
   ],
 };
-// Papel de un material en el catálogo de precios, deducido de su nombre (p. ej. «Melamina blanca 16 mm», «DM 3 mm»).
+// Papel de un material en el catálogo de precios, deducido de su nombre (p. ej. «Melamina blanca 16 mm», «DM 3 mm», «Pino 45×70»).
 function rolPorNombre(nombre) {
   const n = String(nombre || '').toLowerCase();
   const mm = n.match(/(\d+(?:[.,]\d+)?)\s*mm/); const g = mm ? num(mm[1]) : 0;
   if (/gu[ií]as?\b|corredera/.test(n)) return 'guias';
   if (/tirador|pomo/.test(n)) return 'tirador';
+  if (/\brueda/.test(n)) return 'rueda';
   const fino = g > 0 && g <= 5;
   if (/melamin/.test(n)) return fino ? 'trasera' : 'melamina';
   if (/\b(dm|mdf|hdf)\b/.test(n)) return fino ? 'trasera' : 'dm';
   if (/contrachap/.test(n)) return fino ? null : 'tapa';
   if (/\bosb\b/.test(n)) return 'balda';
+  const sec = medidaDe(n, true);
+  if (sec && /pino|abeto|list[oó]n|rastrel|maciz/.test(n)) { const [a, b] = sec.split('×'); return a === b ? 'pata' : 'trav'; }
   return null;
+}
+// Medida de un nombre o de la sección de un producto: «40×70» en barras (de menor a mayor), «18» (mm) en lo demás; '' si no la dice.
+function medidaDe(txt, barra) {
+  const s = String(txt || '').toLowerCase();
+  if (barra) { const r = s.match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)/); return r ? [num(r[1]), num(r[2])].sort((a, b) => a - b).join('×') : ''; }
+  const r = s.match(/(\d+(?:[.,]\d+)?)\s*mm/); return r ? String(num(r[1])) : '';
+}
+// ¿El producto es de la medida que dice el nombre del material? Si alguno de los dos no la dice, vale.
+function coincide(m, o) {
+  const barra = m.tipo === 'barra' || m.rol === 'pata' || m.rol === 'trav';
+  const a = medidaDe(m.nombre, barra), b = medidaDe(o.seccion, barra);
+  return !a || !b || a === b;
 }
 // Papeles de los materiales de una plantilla: el que dice el nombre y, si no dice nada, el de por defecto.
 function rolesDe(m, porDefecto) {
@@ -622,12 +644,50 @@ function rolesDe(m, porDefecto) {
   Object.keys(m).forEach(k => { const x = rolPorNombre(m[k]) || (porDefecto || {})[k]; if (x) r[k] = x; });
   return r;
 }
-const ofertasDe = (m) => (m && m.rol && CATALOGO[m.rol]) || [];
+// Todos los productos de su papel (m.oferta guarda la posición en esta lista) y solo los de su medida.
+const todasOfertas = (m) => (m && m.rol && CATALOGO[m.rol]) || [];
+const ofertasDe = (m) => todasOfertas(m).filter(o => coincide(m, o));
 function ofertaActiva(m) {
-  const of = ofertasDe(m);
-  if (!of.length || m.oferta === 'manual') return null;
-  if (m.oferta === 'auto' || m.oferta == null) return of.reduce((a, b) => (b.precio < a.precio ? b : a));
-  return of[m.oferta] || null;
+  const all = todasOfertas(m);
+  if (!all.length || m.oferta === 'manual') return null;
+  if (m.oferta === 'auto' || m.oferta == null) { const of = ofertasDe(m); return of.length ? of.reduce((a, b) => (b.precio < a.precio ? b : a)) : null; }
+  return all[m.oferta] || null;
+}
+// Texto de la medida del nombre, para avisos («12 mm», «45×70 mm»).
+const medidaNombre = (m) => { const x = medidaDe(m.nombre, m.tipo === 'barra' || m.rol === 'pata' || m.rol === 'trav'); return x ? x + ' mm' : ''; };
+
+/* Lista de materiales para elegir: sale del catálogo de precios, así cada opción trae tienda y precio. */
+const PRESET_GRUPOS = [
+  ['Listones de pino', [['pata', 'barra', s => 'Pino ' + s], ['trav', 'barra', s => 'Pino ' + s]]],
+  ['Tableros', [['tapa', 'tablero', s => 'Contrachapado ' + s], ['melamina', 'tablero', s => 'Melamina blanca ' + s], ['dm', 'tablero', s => 'DM ' + s], ['balda', 'tablero', s => 'OSB ' + s], ['trasera', 'tablero', s => 'Trasera DM ' + s]]],
+  ['Herrajes', [['rueda', 'unidad', () => 'Rueda giratoria con freno'], ['guias', 'unidad', s => 'Guías de cajón ' + s], ['tirador', 'unidad', () => 'Tirador']]],
+];
+// Orden en la lista: listones por sección; tableros por material y grosor; herrajes como están.
+const ordenDe = (s, tipo, di) => { const [a, b] = medidaDe(s, tipo === 'barra').split('×').map(num); return (tipo === 'barra' ? 0 : di * 1e6) + (tipo === 'unidad' ? 0 : (a || 0) * 1000 + (b || 0)); };
+function presetsMateriales() {
+  return PRESET_GRUPOS.map(([grupo, defs]) => {
+    const items = [], vistos = new Set();
+    defs.forEach(([rol, tipo, nombre], di) => {
+      const secs = [...new Set((CATALOGO[rol] || []).map(o => o.seccion || ''))];
+      const usa = nombre.length ? secs.filter(Boolean) : [''];
+      (usa.length ? usa : ['']).forEach(s => {
+        const n = nombre(s).trim(); if (vistos.has(n.toLowerCase())) return; vistos.add(n.toLowerCase());
+        const of = (CATALOGO[rol] || []).filter(o => !s || o.seccion === s || !o.seccion);
+        const min = of.length ? Math.min(...of.map(o => o.precio)) : null;
+        items.push({ nombre: n, rol, tipo, desde: min, orden: ordenDe(s, tipo, di) });
+      });
+    });
+    items.sort((a, b) => a.orden - b.orden);
+    return [grupo, items];
+  });
+}
+const presetDe = (nombre) => { const n = String(nombre || '').trim().toLowerCase(); for (const [, items] of presetsMateriales()) { const p = items.find(x => x.nombre.toLowerCase() === n); if (p) return p; } return null; };
+function aplicarPreset(m, p) {
+  m.nombre = p.nombre; m.tipo = p.tipo; m.rol = p.rol; m.oferta = 'auto'; m.precio = '';
+  if (p.tipo === 'unidad') { m.largo = 0; m.ancho = 0; }
+  else if (p.tipo === 'barra') { m.largo = num(m.largo) || 2400; m.ancho = 0; }
+  else { m.largo = num(m.largo) > 0 && num(m.ancho) > 0 ? m.largo : 2440; m.ancho = num(m.ancho) || 1220; }
+  syncDims(m);
 }
 function syncDims(m) {
   const o = ofertaActiva(m); if (!o) return;
@@ -697,21 +757,39 @@ function renderPieces() {
 }
 
 function tiendaSelect(m) {
-  const of = ofertasDe(m); if (!of.length) return '';
-  const cheapest = of.reduce((a, b) => (b.precio < a.precio ? b : a));
-  const opts = [`<option value="auto" ${m.oferta === 'auto' || m.oferta == null ? 'selected' : ''}>Más barato: ${esc(cheapest.tienda)} · ${eurTxt(cheapest.precio)}</option>`]
-    .concat(of.map((o, i) => `<option value="${i}" ${String(m.oferta) === String(i) ? 'selected' : ''}>${esc(o.tienda)} · ${eurTxt(o.precio)} · ${esc(o.producto)}</option>`))
-    .concat([`<option value="manual" ${m.oferta === 'manual' ? 'selected' : ''}>Precio manual</option>`]);
+  const all = todasOfertas(m); if (!all.length) return '';
+  const of = ofertasDe(m), med = medidaNombre(m);
+  const op = (o, i) => `<option value="${i}" ${String(m.oferta) === String(i) ? 'selected' : ''}>${esc(o.tienda)} · ${eurTxt(o.precio)} · ${esc(o.producto)}</option>`;
+  const mias = [], otras = [];
+  all.forEach((o, i) => (coincide(m, o) ? mias : otras).push(op(o, i)));
+  const cheapest = of.length ? of.reduce((a, b) => (b.precio < a.precio ? b : a)) : null;
+  const sel = m.oferta === 'auto' || m.oferta == null ? 'selected' : '';
+  const opts = [cheapest ? `<option value="auto" ${sel}>Más barato: ${esc(cheapest.tienda)} · ${eurTxt(cheapest.precio)}</option>` : `<option value="auto" ${sel}>No hay de ${esc(med)} en el catálogo: precio a mano</option>`]
+    .concat(mias)
+    .concat(otras.length ? [`<optgroup label="${of.length ? 'Otras medidas' : 'Otras medidas (cambia la medida en la plantilla)'}">${otras.join('')}</optgroup>`] : [])
+    .concat(cheapest ? [`<option value="manual" ${m.oferta === 'manual' ? 'selected' : ''}>Precio manual</option>`] : []);
   const o = ofertaActiva(m);
+  const aviso = o ? (o.aviso && !coincide(m, o) ? o.aviso : (!coincide(m, o) ? `Ese producto no es de ${med}: cambia la medida en la plantilla o elige otro.` : ''))
+    : (!of.length && m.oferta !== 'manual' ? `No tengo precio de ${med} en ninguna tienda: escribe el precio a mano o elige otra medida.` : '');
   return `<div class="f-store"><label class="small" for="ms-${m.id}">Tienda</label><select id="ms-${m.id}" data-f="oferta">${opts.join('')}</select>
-    ${o && o.aviso ? `<p class="hint warn">${esc(o.aviso)}</p>` : ''}</div>`;
+    ${aviso ? `<p class="hint warn">${esc(aviso)}</p>` : ''}</div>`;
+}
+
+// Material: desplegable con la lista del catálogo; «Otro» deja escribir el nombre.
+const nombrePropio = new Set(); // filas en las que se está escribiendo un nombre propio (no se guarda)
+function materialSelect(m) {
+  const p = presetDe(m.nombre), propio = !p || nombrePropio.has(m.id);
+  const grupos = presetsMateriales().map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(x => `<option value="${esc(x.nombre)}" ${!propio && p && p.nombre === x.nombre ? 'selected' : ''}>${esc(x.nombre)}${x.desde != null ? ` · desde ${eurTxt(x.desde)}` : ''}</option>`).join('')}</optgroup>`).join('');
+  return `<div class="f-name"><label class="small" for="mc-${m.id}">Material</label>
+    <select id="mc-${m.id}" data-f="preset"><option value="" ${propio ? 'selected' : ''}>✎ Otro: escribe el nombre</option>${grupos}</select>
+    ${propio ? `<input id="mn-${m.id}" data-f="nombre" value="${esc(m.nombre)}" aria-label="Nombre del material" placeholder="Nombre del material, p. ej. Pino 45×70">` : ''}</div>`;
 }
 
 function renderMats() {
   const box = $('#mats');
   state.mats.forEach(syncDims);
   box.innerHTML = state.mats.map(m => { const o = ofertaActiva(m); const lockDims = !!o; return `<div class="row mrow" data-id="${esc(m.id)}">
-      <div class="f-name"><label class="small" for="mn-${m.id}">Material</label><input id="mn-${m.id}" data-f="nombre" value="${esc(m.nombre)}"></div>
+      ${materialSelect(m)}
       <div class="f-type"><label class="small" for="mt-${m.id}">Tipo</label><select id="mt-${m.id}" data-f="tipo">
         <option value="barra" ${m.tipo === 'barra' ? 'selected' : ''}>Barra</option>
         <option value="tablero" ${m.tipo === 'tablero' ? 'selected' : ''}>Tablero</option>
@@ -731,12 +809,27 @@ function bindEditor(boxSel, list, rerender) {
     const item = state[list].find(x => x.id === row.dataset.id); if (!item) return;
     const v = e.target.value;
     if (f === 'oferta') { item.oferta = (v === 'auto' || v === 'manual') ? v : Number(v); syncDims(item); save(); renderMats(); compute(); return; }
+    if (f === 'preset') {
+      const p = v && presetDe(v);
+      if (p) { nombrePropio.delete(item.id); aplicarPreset(item, p); save(); renderMats(); renderPieces(); renderRetales(); compute(); return; }
+      nombrePropio.add(item.id); renderMats();
+      const inp = document.getElementById('mn-' + item.id); if (inp) { inp.focus(); inp.select(); }
+      return;
+    }
     item[f] = (f === 'nombre' || f === 'mat' || f === 'tipo') ? v : (f === 'precio' ? v : num(v));
     save(); compute();
     if (f === 'nombre' && list === 'mats') renderPieces();
   });
   box.addEventListener('change', (e) => {
     const f = e.target.dataset.f;
+    if (f === 'nombre' && list === 'mats') {
+      // Al terminar de escribir el nombre: busca su papel en el catálogo y, si la tienda elegida ya no es de esa medida, vuelve a «más barato».
+      const item = state.mats.find(x => x.id === e.target.closest('.row').dataset.id); if (!item) return;
+      const r = rolPorNombre(item.nombre); if (r && r !== item.rol) { item.rol = r; item.oferta = 'auto'; }
+      if (item.rol && item.oferta == null) item.oferta = 'auto';
+      if (Number.isInteger(item.oferta)) { const o = todasOfertas(item)[item.oferta]; if (!o || !coincide(item, o)) item.oferta = 'auto'; }
+      syncDims(item); save(); renderMats(); compute();
+    }
     if (f === 'mat' || f === 'tipo') { renderPieces(); renderMats(); compute(); }
   });
   box.addEventListener('click', (e) => {
@@ -2675,7 +2768,7 @@ function comparacion() {
     }
     filas.push({ nombre: m.nombre, m, celdas: lista.map(t => {
       let best = null;
-      of.forEach((o, i) => { if (o.tienda !== t) return; const n = compraCon(m, o, kerf); if (n == null) return; const c = n * o.precio; if (!best || c < best.coste) best = { o, i, n, coste: c, txt: `${n} × ${eurTxt(o.precio)}` }; });
+      todasOfertas(m).forEach((o, i) => { if (o.tienda !== t || !coincide(m, o)) return; const n = compraCon(m, o, kerf); if (n == null) return; const c = n * o.precio; if (!best || c < best.coste) best = { o, i, n, coste: c, txt: `${n} × ${eurTxt(o.precio)}` }; });
       return best;
     }) });
   });
@@ -2839,6 +2932,7 @@ $('#add-piece').addEventListener('click', () => {
 $('#add-mat').addEventListener('click', () => {
   state.mats.push({ id: nid(), nombre: 'Nuevo material', tipo: 'barra', largo: 2400, ancho: 0, precio: '' });
   save(); renderMats(); renderPieces(); compute();
+  const sel = document.querySelector('#mats .row:last-child select[data-f="preset"]'); if (sel) sel.focus();
 });
 $('#copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(shopText); $('#copied').textContent = 'Copiada'; }

@@ -100,6 +100,72 @@
         "precio_anterior": null,
         "comprobado": "2026-11-17",
         "estado": "manual"
+      },
+      {
+        "id": "tapa-obramat-2",
+        "tienda": "Obramat",
+        "producto": "Contrachapado pino fenólico 250×122, 15 mm",
+        "seccion": "15 mm",
+        "precio": 44.0,
+        "largo": 2500,
+        "ancho": 1220,
+        "url": "https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-250x122x1-5cm-10954713.html",
+        "precio_anterior": null,
+        "comprobado": "2026-12-09",
+        "estado": "manual"
+      },
+      {
+        "id": "tapa-obramat-3",
+        "tienda": "Obramat",
+        "producto": "Contrachapado acacia y eucalipto 250×125, 12 mm",
+        "seccion": "12 mm",
+        "precio": 52.0,
+        "largo": 2500,
+        "ancho": 1250,
+        "url": "https://www.obramat.es/productos/tablero-contrachapado-de-acacia-y-eucalipto-250x125x1-2cm-25093732.html",
+        "precio_anterior": null,
+        "comprobado": "2026-12-09",
+        "estado": "manual"
+      },
+      {
+        "id": "tapa-leroymerlin-4",
+        "tienda": "Leroy Merlin",
+        "producto": "Contrachapado pino WBP exterior 244×122, 18 mm",
+        "seccion": "18 mm",
+        "precio": 72.56,
+        "largo": 2440,
+        "ancho": 1220,
+        "url": "https://www.leroymerlin.es/productos/tablero-contrachapado-pino-wbp-exterior-b-c-18x2440x1220-mm-71293089.html",
+        "nota": "Solo se vende en la web, con envío.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-09",
+        "estado": "manual"
+      },
+      {
+        "id": "tapa-obramat-5",
+        "tienda": "Obramat",
+        "producto": "Contrachapado pino fenólico 250×122, 21 mm",
+        "seccion": "21 mm",
+        "precio": 64.0,
+        "largo": 2500,
+        "ancho": 1220,
+        "url": "https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-250x122x2-1cm-25037812.html",
+        "precio_anterior": null,
+        "comprobado": "2026-12-09",
+        "estado": "manual"
+      },
+      {
+        "id": "tapa-leroymerlin-6",
+        "tienda": "Leroy Merlin",
+        "producto": "Contrachapado pino fenólico 122×244, 21 mm",
+        "seccion": "21 mm",
+        "precio": 71.99,
+        "largo": 2440,
+        "ancho": 1220,
+        "url": "https://www.leroymerlin.es/productos/tablero-contrachapado-de-pino-fenolico-uso-interior-exterior-de-21x122x244cm-87617141.html",
+        "precio_anterior": null,
+        "comprobado": "2026-12-09",
+        "estado": "manual"
       }
     ],
     "balda": [
