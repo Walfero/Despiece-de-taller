@@ -21,7 +21,7 @@ Además:
 - **Comparar tiendas**: el proyecto entero en Obramat, Leroy Merlin o Brico Depôt, y elegir una con un botón.
 - **Madera de palet**: «Tabla de palet» en la lista de materiales, gratis. Las piezas anchas (una tapa, una balda) salen de varias tablas encoladas y la app cuenta cuántas tablas y palets hacen falta, con consejos (sello HT, clavos, secado).
 - **Comprobar antes de comprar**: avisa si una pieza no cabe en el tablero o la barra, si una balda se va a combar, si el mueble puede volcar o si falta algún precio.
-- **Herramientas**: la lista de herramientas de cada proyecto; marca las que tienes y las que faltan van a la lista para la tienda.
+- **Herramientas**: en «Mis herramientas» (Diseño) marcas las que tienes de un catálogo de unas 60; cada proyecto saca su lista, añade las que faltan a la lista para la tienda y propone cómo ajustarlo a lo que tienes (otra unión, cortar el tablero en la tienda, alternativas), con el tiempo de corte según tus herramientas.
 - **Plantillas a tamaño real**: bisagras de cazoleta, tiradores, esquinas redondeadas e ingletes para imprimir 1:1, con una barra de control de 10 cm.
 - **Inventario del taller**: tableros, barras y retales que tienes (se usan antes de comprar), la tornillería y los acabados marcados con «Ya lo tengo» y tus herramientas.
 - **Diario del proyecto**: notas, fotos, gasto real y horas, comparados con lo previsto.
