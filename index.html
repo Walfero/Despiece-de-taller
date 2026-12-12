@@ -372,6 +372,9 @@ label.boton { font: 600 14px/1 var(--font-body); border-radius: 6px; padding: 9p
 .voz-bar .btns button { flex: 1 1 auto; }
 .tpz.actual > button.main { border-color: var(--t-salvia); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-salvia) 30%, transparent); }
 
+.mis-herr { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+fieldset.mh-grupo { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 8px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 4px; }
 </style>
 </head>
 <body>
@@ -503,6 +506,13 @@ label.boton { font: 600 14px/1 var(--font-body); border-radius: 6px; padding: 9p
       <div id="inv-tengo"></div>
       <h3>Herramientas</h3>
       <div id="inv-herr"></div>
+      <div class="btns"><button type="button" data-ir-mis-herr>Marcar mis herramientas</button></div>
+    </section>
+    <section class="card t-gris" id="mis-herr-card" data-tab="diseno" data-plegada>
+      <h2>Mis herramientas</h2>
+      <p class="hint">Marca todas las herramientas que tienes en el taller. Valen para todos tus proyectos: la lista de cada proyecto (en Comprar) ya sale marcada, y la app te dice cómo ajustar el proyecto a lo que tienes (por ejemplo, otra unión o que te corten el tablero en la tienda).</p>
+      <div class="btns"><span class="hint" id="mis-herr-n"></span><button type="button" data-mh-todo="basico">Marcar lo básico</button><button type="button" data-mh-todo="nada">Desmarcar todo</button></div>
+      <div id="mis-herr" class="mis-herr"></div>
     </section>
     <section class="card t-gris" id="ajustes-card" data-tab="diseno" data-plegada>
       <h2>Ajustes</h2>
@@ -550,7 +560,7 @@ label.boton { font: 600 14px/1 var(--font-body); border-radius: 6px; padding: 9p
 
     <section class="card t-pizarra" id="herr-card" data-tab="comprar">
       <h2>Herramientas</h2>
-      <p class="hint">Lo que hace falta para este proyecto según sus materiales, las uniones, los herrajes y el acabado. Marca las que ya tienes: se guardan para todos tus proyectos y las que faltan se añaden a la lista para la tienda.</p>
+      <p class="hint">Lo que hace falta para este proyecto según sus materiales, las uniones, los herrajes y el acabado. Las que tienes salen marcadas (las apuntas en «Mis herramientas», en Diseño) y las que faltan se añaden a la lista para la tienda. Abajo, cómo hacer el proyecto con lo que tienes.</p>
       <div id="herr"></div>
     </section>
 
@@ -1237,7 +1247,7 @@ function compute() {
       ...acab.lineas.map(x => `  ${x.nombre}` + (x.tengo ? ' — ya lo tienes' : x.pack ? `\n    → ${x.pack.p} × ${x.pack.o.producto} (${x.pack.o.tienda}, ${eurTxt(x.pack.o.precio)})` : '')));
     if (acab.coste) { cost += acab.coste; anyCost = true; }
   }
-  const faltanH = herramientasDe(mont, acab).filter(h => !tengoHerr(h.id));
+  const faltanH = herramientasDe(mont, acab).filter(h => !tengoHerr(h));
   if (faltanH.length) shop.push('', 'Herramientas que te faltan (cómpralas o pídelas prestadas):', ...faltanH.map(h => `  ${h.nombre}`));
   shop.unshift(`Corte de sierra: ${fmt(kerf)} mm. Medidas en mm.`, '');
   shopText = shop.join('\n');
@@ -3385,8 +3395,11 @@ function tiempoDe(mont, acab) {
     else herr += n * minHerraje(m);
   });
   const pz = (n, t) => `${n} ${n === 1 ? 'pieza' : 'piezas'} de ${t}`;
-  if (nb) tareas.push({ nombre: `Cortar ${pz(nb, 'listón')}`, min: 5 + nb * 4 });
-  if (nt) tareas.push(state.corteTienda ? { nombre: `Repasar y marcar ${pz(nt, 'tablero')} (cortadas en la tienda)`, min: 5 + nt * 2 } : { nombre: `Cortar ${pz(nt, 'tablero')}`, min: 15 + nt * 8 });
+  // Con tus herramientas: a mano o con la de calar se tarda más.
+  const aMano = conInventarioH() && !['ingletadora', 'mesa', 'circular', 'cinta'].some(tieneH), soloCalar = conInventarioH() && !['incision', 'mesa', 'circular'].some(tieneH);
+  if (nb) tareas.push({ nombre: `Cortar ${pz(nb, 'listón')}${aMano ? ' a mano' : ''}`, min: 5 + nb * (aMano ? 7 : 4) });
+  if (nt) tareas.push(state.corteTienda ? { nombre: `Repasar y marcar ${pz(nt, 'tablero')} (cortadas en la tienda)`, min: 5 + nt * 2 } : { nombre: `Cortar ${pz(nt, 'tablero')}${soloCalar ? ' con la sierra de calar' : ''}`, min: 15 + nt * (soloCalar ? 13 : 8) });
+  if ((nb && aMano) || (nt && soloCalar && !state.corteTienda)) notas.push('El tiempo de corte cuenta con las herramientas que tienes marcadas.');
   if (canto > 0) tareas.push({ nombre: `Pegar ${(canto / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} m de canto`, min: 10 + canto / 1000 * 4 });
   const ac = acab && acab.area > 0 ? acab : null, area = ac ? ac.area : 0;
   if (ac && ac.ac.lijar !== 'no') tareas.push({ nombre: 'Lijar las piezas (grano 120)', min: 10 + area * 8 });
@@ -3578,11 +3591,30 @@ function renderRevision(ctx) {
 }
 
 /* ---------- Herramientas ---------- */
-// Las que ya tienes valen para todos los proyectos: store.herramientas = { id: nombre }.
-const herrTaller = () => (store.herramientas = store.herramientas && typeof store.herramientas === 'object' && !Array.isArray(store.herramientas) ? store.herramientas : {});
-const tengoHerr = (id) => !!(store && herrTaller()[id]);
+// Catálogo de herramientas para «Mis herramientas». Las que tienes valen para todos los proyectos: store.herramientas = { id: nombre }.
+const HERR_CAT = [
+  ['Medir y marcar', [['metro', 'Metro'], ['escuadra', 'Escuadra'], ['falsa', 'Falsa escuadra'], ['gramil', 'Gramil'], ['nivel', 'Nivel'], ['lapiz', 'Lápiz de carpintero'], ['punzon', 'Punzón'], ['regla', 'Regla metálica larga']]],
+  ['Cortar', [['serrucho', 'Serrucho'], ['caja-ingletes', 'Caja de ingletes'], ['ingletadora', 'Ingletadora'], ['calar', 'Sierra de calar'], ['circular', 'Sierra circular'], ['guia-circular', 'Guía o carril para la circular'], ['incision', 'Sierra de incisión con carril'], ['mesa', 'Sierra de mesa'], ['cinta', 'Sierra de cinta'], ['oscilante', 'Multiherramienta oscilante'], ['cutter', 'Cúter']]],
+  ['Taladrar y atornillar', [['taladro', 'Taladro atornillador'], ['percutor', 'Taladro de percutor (pared)'], ['destornilladores', 'Destornilladores'], ['brocas', 'Juego de brocas para madera'], ['avellanador', 'Avellanador'], ['forstner', 'Broca Forstner de 35 mm (bisagras)'], ['tope', 'Tope de profundidad para broca'], ['plantilla-espigas', 'Plantilla para espigas'], ['pocket', 'Plantilla de tornillo oculto (pocket hole)']]],
+  ['Unir y sujetar', [['martillo', 'Martillo'], ['botador', 'Botador'], ['mazo', 'Mazo de goma'], ['clavadora', 'Clavadora o grapadora eléctrica'], ['galletera', 'Engalletadora'], ['sargentos', 'Sargentos (al menos 4)'], ['sargentos-largos', 'Sargentos largos (más de 80 cm)'], ['cinta-carrocero', 'Cinta de carrocero'], ['banco', 'Banco de trabajo'], ['caballetes', 'Caballetes']]],
+  ['Cepillar, lijar y acabar', [['cepillo-manual', 'Cepillo de mano'], ['cepillo', 'Cepillo eléctrico'], ['formones', 'Formones'], ['escofina', 'Escofina'], ['fresadora', 'Fresadora (router)'], ['lijadora', 'Lijadora orbital'], ['banda', 'Lijadora de banda'], ['taco', 'Taco de lijar'], ['plancha', 'Plancha para cantos (o una de ropa vieja)'], ['cutter-cantos', 'Cúter de cantos'], ['brocha', 'Brochas'], ['rodillo', 'Rodillo pequeño'], ['trapos', 'Trapos de algodón']]],
+  ['Desmontar y llaves', [['pata', 'Pata de cabra'], ['tenazas', 'Tenazas'], ['detector', 'Detector de metales'], ['llave', 'Llaves fijas o de vaso'], ['allen', 'Llaves Allen']]],
+  ['Seguridad y limpieza', [['gafas', 'Gafas de protección'], ['orejeras', 'Protección para los oídos'], ['mascarilla', 'Mascarilla FFP2'], ['guantes', 'Guantes de trabajo'], ['aspirador', 'Aspirador de taller']]],
+];
+const HERR_NOMBRE = Object.fromEntries(HERR_CAT.flatMap(([, l]) => l));
+// Ids de la versión anterior (una por necesidad) → herramienta del catálogo.
+const HERR_ANTES = { medir: 'metro', canto: 'plancha', broca5: 'brocas', epi: 'gafas' };
+const herrTaller = () => {
+  const h = store.herramientas && typeof store.herramientas === 'object' && !Array.isArray(store.herramientas) ? store.herramientas : {};
+  Object.keys(h).forEach(k => { const n = HERR_ANTES[k] || (/^broca\d/.test(k) ? 'brocas' : /^espiga\d/.test(k) ? 'plantilla-espigas' : k); if (n !== k) { if (HERR_NOMBRE[n]) h[n] = HERR_NOMBRE[n]; delete h[k]; } });
+  return (store.herramientas = h);
+};
+const tieneH = (id) => !!(store && herrTaller()[id]);
+// ¿Has marcado alguna herramienta? Si no, no se ajusta nada (no sabemos qué tienes).
+const conInventarioH = () => Object.keys(herrTaller()).length > 0;
+// Lo que necesita el proyecto. Cada necesidad se cubre con cualquiera de sus «opts».
 function herramientasDe(mont, acab) {
-  const H = [], add = (id, nombre, por) => { const x = H.find(h => h.id === id); if (x) { if (!x.por.includes(por)) x.por.push(por); } else H.push({ id, nombre, por: [por] }); };
+  const H = [], add = (id, nombre, por, opts) => { const x = H.find(h => h.id === id); if (x) { if (!x.por.includes(por)) x.por.push(por); } else H.push({ id, nombre, por: [por], opts: opts || [id] }); };
   const usados = state.pieces.filter(p => num(p.cant) > 0); if (!usados.length) return H;
   let nb = 0, nt = 0, canto = false, polvo = false, palet = false;
   usados.forEach(p => {
@@ -3592,41 +3624,130 @@ function herramientasDe(mont, acab) {
     else if (m.tipo === 'tablero') { nt++; if (num(p.cantoL) + num(p.cantoA) > 0) canto = true; if (/\b(dm|mdf|hdf)\b|melamin|aglomerad/i.test(m.nombre)) polvo = true; }
   });
   const hay = (re) => state.mats.some(m => m.tipo === 'unidad' && re.test(m.nombre) && usados.some(p => p.mat === m.id));
-  add('medir', 'Metro, escuadra y lápiz', 'medir y marcar');
-  if (nb) add('ingletadora', 'Ingletadora o serrucho con caja de ingletes', palet ? 'cortar las tablas y los listones' : 'cortar los listones');
-  if (nt) { if (state.corteTienda) add('calar', 'Sierra de calar', 'algún ajuste: los tableros te los cortan en la tienda'); else add('circular', 'Sierra circular con guía o carril', 'cortar el tablero recto'); }
+  add('metro', 'Metro', 'medir'); add('escuadra', 'Escuadra', 'marcar los cortes a 90°', ['escuadra', 'falsa']); add('lapiz', 'Lápiz de carpintero', 'marcar');
+  if (nb) add('corte-barra', 'Ingletadora o serrucho', palet ? 'cortar las tablas y los listones' : 'cortar los listones', ['ingletadora', 'serrucho', 'mesa', 'circular', 'calar', 'cinta']);
+  if (nt && !state.corteTienda) add('corte-tablero', 'Sierra circular con guía (o de incisión)', 'cortar el tablero recto', ['incision', 'mesa', 'circular', 'calar']);
+  else if (nt) add('calar', 'Sierra de calar', 'algún ajuste: los tableros te los cortan en la tienda', ['calar', 'serrucho', 'oscilante']);
   const lista = mont ? mont.lista : [];
   const torn = lista.filter(x => x.tipo === 'tornillo');
-  if (torn.length || !mont || hay(/bisagra|gu[ií]a|tirador|rueda/i)) add('taladro', 'Taladro atornillador con puntas de atornillar', 'atornillar');
-  torn.forEach(x => { const d = Math.max(2, Math.round(num(x.d) * 1.3) / 2); add('broca' + d, `Broca para madera de ${dTxt(d)} mm y avellanador`, `agujero guía de los tornillos ${x.medida}`); });
-  lista.filter(x => x.tipo === 'espiga').forEach(x => add('espiga' + x.d, `Broca de ${dTxt(x.d)} mm con tope y plantilla para espigas`, `espigas ${x.medida}`));
-  if (lista.some(x => x.tipo === 'galleta')) add('galletera', 'Engalletadora', 'ranuras para las galletas');
-  if (lista.some(x => x.tipo === 'clavo')) add('martillo', 'Martillo y botador', 'clavar las puntas');
-  if (lista.some(x => x.tipo === 'cola') || palet) add('sargentos', 'Sargentos (al menos 4)', palet ? 'apretar las tablas encoladas' : 'apretar mientras seca la cola');
-  if (canto) add('canto', 'Plancha y cúter de cantos', 'pegar y recortar el canto');
+  if (torn.length || !mont || hay(/bisagra|gu[ií]a|tirador|rueda/i)) add('taladro', 'Taladro atornillador', 'atornillar y taladrar');
+  if (torn.length || lista.some(x => x.tipo === 'espiga') || hay(/tirador|pomo|asa/i) || (state.tpl && state.tpl.tirador === 'si')) add('brocas', 'Juego de brocas para madera', torn.length ? `agujero guía de los tornillos (${[...new Set(torn.map(x => dTxt(Math.max(2, Math.round(num(x.d) * 1.3) / 2)) + ' mm'))].join(', ')})` : 'taladrar');
+  if (torn.length) add('avellanador', 'Avellanador', 'que la cabeza del tornillo quede a ras');
+  if (lista.some(x => x.tipo === 'espiga')) add('plantilla-espigas', 'Plantilla para espigas', 'taladrar las espigas rectas y enfrentadas');
+  if (lista.some(x => x.tipo === 'galleta')) add('galletera', 'Engalletadora', 'hacer las ranuras de las galletas');
+  if (lista.some(x => x.tipo === 'clavo')) add('martillo', 'Martillo', 'clavar las puntas', ['martillo', 'clavadora']);
+  if (lista.some(x => x.tipo === 'cola') || palet) add('sargentos', 'Sargentos (al menos 4)', palet ? 'apretar las tablas encoladas' : 'apretar mientras seca la cola', ['sargentos', 'sargentos-largos']);
+  if (canto) { add('plancha', 'Plancha para cantos (o una de ropa vieja)', 'pegar el canto'); add('cutter-cantos', 'Cúter de cantos', 'recortar el canto', ['cutter-cantos', 'cutter']); }
   if (hay(/bisagra/i) || (state.tipo === 'armario' && state.tpl && state.tpl.puertas !== '0')) add('forstner', 'Broca Forstner de 35 mm', 'cazoletas de las bisagras (plantilla en Cortar)');
-  if (hay(/tirador|pomo|asa/i) || (state.tpl && state.tpl.tirador === 'si')) add('broca5', 'Broca para madera de 5 mm', 'agujeros de los tiradores (plantilla en Cortar)');
-  if (hay(/gu[ií]a/i)) add('nivel', 'Nivel y escuadra', 'poner las guías rectas y a la misma altura');
-  if (hay(/rueda/i)) add('llave', 'Llave de vaso o fija', 'apretar los tirafondos de las ruedas');
-  if (palet) { add('pata', 'Pata de cabra y martillo', 'desclavar las tablas del palet'); add('cepillo', 'Cepillo eléctrico o lijadora de banda', 'igualar el grueso de las tablas de palet'); add('guantes', 'Guantes de trabajo', 'manipular la madera de palet (astillas y clavos)'); }
+  if (hay(/gu[ií]a/i)) add('nivel', 'Nivel', 'poner las guías rectas y a la misma altura', ['nivel', 'escuadra']);
+  if (hay(/rueda/i)) add('llave', 'Llaves fijas o de vaso', 'apretar los tirafondos de las ruedas', ['llave', 'taladro']);
+  if (palet) { add('pata', 'Pata de cabra', 'desclavar las tablas del palet'); add('cepillo', 'Cepillo eléctrico (o de mano)', 'igualar el grueso de las tablas de palet', ['cepillo', 'cepillo-manual', 'banda']); add('guantes', 'Guantes de trabajo', 'manipular la madera de palet (astillas y clavos)'); }
   const ac = acab && acab.area > 0 ? acab.ac : null;
-  if (ac && ac.lijar !== 'no') add('lijadora', 'Lijadora orbital (o taco de lijar)', 'lijar antes del acabado');
-  if (ac && ac.tipo === 'aceite') add('trapos', 'Trapos de algodón que no suelten pelo', 'dar el aceite');
-  if (ac && (ac.tipo === 'barniz' || ac.tipo === 'pintura')) add('brocha', 'Brocha y rodillo pequeño', ac.tipo === 'barniz' ? 'barnizar' : 'pintar');
-  if (polvo || (ac && ac.lijar !== 'no') || palet) add('mascarilla', 'Mascarilla FFP2', 'el polvo del lijado y del DM');
-  if (nb || nt) add('epi', 'Gafas de protección y protección para los oídos', 'cortar con máquina');
+  if (ac && ac.lijar !== 'no') add('lijadora', 'Lijadora orbital (o taco de lijar)', 'lijar antes del acabado', ['lijadora', 'banda', 'taco']);
+  if (ac && ac.tipo === 'aceite') add('trapos', 'Trapos de algodón', 'dar el aceite');
+  if (ac && (ac.tipo === 'barniz' || ac.tipo === 'pintura')) add('brocha', 'Brochas o rodillo pequeño', ac.tipo === 'barniz' ? 'barnizar' : 'pintar', ['brocha', 'rodillo']);
+  if (polvo || (ac && ac.lijar !== 'no') || palet) add('mascarilla', 'Mascarilla FFP2', 'no respirar el polvo del lijado y del DM');
+  if (nb || nt) { add('gafas', 'Gafas de protección', 'cortar con máquina'); add('orejeras', 'Protección para los oídos', 'cortar con máquina'); }
+  H.forEach(h => { h.tiene = h.opts.filter(tieneH); });
   return H;
 }
+const tengoHerr = (h) => typeof h === 'object' ? h.tiene.length > 0 : tieneH(h);
+
+/* ---------- Ajustar el proyecto a tus herramientas ---------- */
+// Qué uniones puedes hacer con lo que tienes.
+const puedeMetodo = (m) => m === 'tornillo' ? tieneH('taladro') || tieneH('destornilladores') : m === 'clavo' ? tieneH('martillo') || tieneH('clavadora') : m === 'espiga' ? tieneH('taladro') && (tieneH('plantilla-espigas') || tieneH('brocas')) : m === 'galleta' ? tieneH('galletera') : true;
+const ORDEN_METODOS = ['tornillo', 'espiga', 'galleta', 'clavo'];
+function ajustesHerr(mont) {
+  const out = []; if (!conInventarioH() || !state.pieces.some(p => num(p.cant) > 0)) return out;
+  const add = (txt, det, accion, boton) => out.push({ txt, det, accion, boton });
+  const tipos = (t) => state.pieces.some(p => num(p.cant) > 0 && (matById(p.mat) || {}).tipo === t);
+  // Corte del tablero.
+  if (tipos('tablero') && !state.corteTienda) {
+    if (!['incision', 'mesa', 'circular', 'calar'].some(tieneH)) add('No tienes sierra para cortar tablero.', 'Pide que te corten los tableros en la tienda: la mayoría de tiendas de bricolaje cortan tablero (pregunta el precio por corte). Lleva la lista de cortes de «Planos de corte».', 'tienda', 'Me los cortan en la tienda');
+    else if (!['incision', 'mesa', 'circular'].some(tieneH)) add('Solo tienes sierra de calar para el tablero: el corte sale poco recto en piezas largas.', 'Pide en la tienda los cortes largos y haz tú los pequeños, o deja 2 mm de más y repasa con lija.', 'tienda', 'Los tableros me los cortan en la tienda');
+    else if (tieneH('circular') && !['guia-circular', 'incision', 'mesa'].some(tieneH)) add('Tienes circular pero no guía.', 'Sujeta con sargentos un listón recto o una regla como guía, o pide los cortes largos en la tienda.');
+  }
+  if (tipos('barra') && !['ingletadora', 'serrucho', 'mesa', 'circular', 'calar', 'cinta'].some(tieneH)) add('No tienes con qué cortar los listones.', 'Un serrucho con caja de ingletes cuesta unos 15-20 €. Si no, pide que te corten los listones en la tienda con las medidas de «Planos de corte».');
+  else if (tipos('barra') && !tieneH('ingletadora') && tieneH('serrucho') && !tieneH('caja-ingletes')) add('Cortarás los listones con serrucho y sin caja de ingletes.', 'Marca el corte con escuadra en dos caras y sujeta el listón con un sargento; cuenta con más tiempo por corte.');
+  // Uniones.
+  if (mont) {
+    const usadas = new Set(mont.filas.map(f => f.m));
+    const posibles = ORDEN_METODOS.filter(puedeMetodo);
+    const malas = [...usadas].filter(m => !puedeMetodo(m));
+    if (malas.length && !posibles.length) add('Con tus herramientas no puedes unir las piezas.', 'Hace falta al menos un taladro atornillador (o un martillo para clavar).');
+    else if (malas.length) {
+      const nuevo = posibles.find(m => mont.filas.every(f => metodosPosibles(f.j).includes(m) || f.j.clase === 'fijo')) || posibles[0];
+      add(`No tienes con qué hacer ${malas.map(m => METODOS[m].toLowerCase()).join(' ni ')}.`, `Cambia las uniones a ${METODOS[nuevo].toLowerCase()}: se recalculan la ferretería, el coste y el tiempo.`, 'metodo:' + nuevo, `Usar ${METODOS[nuevo].toLowerCase()}`);
+    }
+    if ((usadas.has('espiga') || usadas.has('galleta')) && !['sargentos', 'sargentos-largos'].some(tieneH) && puedeMetodo('tornillo')) add('Sin sargentos, la cola de las espigas o galletas aprieta mal.', 'Usa tornillos (sirven de sargento) o aprieta con cinta de carrocero y pesos.', 'metodo:tornillo', 'Usar tornillo');
+  }
+  // Otros.
+  const usa = (re) => state.mats.some(m => re.test(m.nombre) && state.pieces.some(p => p.mat === m.id && num(p.cant) > 0));
+  if (state.pieces.some(p => num(p.cant) > 0 && num(p.cantoL) + num(p.cantoA) > 0) && !tieneH('plancha')) add('Te falta plancha para el canto.', 'Una plancha de ropa vieja vale. Si no, compra canto autoadhesivo o tableros con el canto ya puesto.');
+  if ((usa(/bisagra/i) || (state.tipo === 'armario' && state.tpl && state.tpl.puertas !== '0')) && !tieneH('forstner')) add('Te falta la broca Forstner de 35 mm para las bisagras.', 'Cuesta unos 8-10 €. Con el taladro a pulso, usa el tope de profundidad o una cinta en la broca (12-13 mm).');
+  if (state.mats.some(m => esPalet(m) && state.pieces.some(p => p.mat === m.id && num(p.cant) > 0))) {
+    if (!tieneH('pata')) add('Sin pata de cabra cuesta sacar las tablas enteras del palet.', 'Cortando junto a los tacos salen trozos de unos 380 mm entre taco y taco: piezas cortas, o consigue una pata de cabra (unos 10 €).');
+    if (!['cepillo', 'cepillo-manual', 'banda'].some(tieneH)) add('Sin cepillo, las tablas de palet quedan de grueso desigual.', 'Lija bien las caras que se ven y deja la cara basta por debajo; en una tapa, iguala las juntas con la lijadora.');
+  }
+  return out;
+}
+function aplicarAjuste(a) {
+  if (a === 'tienda') state.corteTienda = true;
+  else if (a.startsWith('metodo:')) {
+    const m = a.slice(7), u = unionesDeProyecto(state), por = {};
+    Object.keys(u.por).forEach(k => { if (puedeMetodo(u.por[k]) && u.por[k] !== m) por[k] = u.por[k]; });
+    state.uniones = { def: m, por };
+  }
+}
+let ajustesUlt = [];
 function renderHerramientas(mont, acab) {
-  const H = herramientasDe(mont, acab), faltan = H.filter(h => !tengoHerr(h.id));
-  $('#herr').innerHTML = H.length ? `<p class="${faltan.length ? 'hint warn' : 'hint'}">${faltan.length ? `Te ${faltan.length === 1 ? 'falta 1 herramienta' : `faltan ${faltan.length} herramientas`} de ${H.length}.` : `Tienes las ${H.length} herramientas que hacen falta.`}</p>
-    <ul class="herr">${H.map(h => `<li class="${tengoHerr(h.id) ? 'tengo-si' : ''}"><input type="checkbox" id="hr-${esc(h.id)}" data-herr="${esc(h.id)}" data-nombre="${esc(h.nombre)}" ${tengoHerr(h.id) ? 'checked' : ''}><label for="hr-${esc(h.id)}"><span class="h-nom">${esc(h.nombre)}</span><span class="h-por">Para ${esc(h.por.join('; '))}${tengoHerr(h.id) ? ' · la tienes' : ''}</span></label></li>`).join('')}</ul>`
-    : '<p class="hint">Añade piezas para ver qué herramientas hacen falta.</p>';
+  const H = herramientasDe(mont, acab), faltan = H.filter(h => !tengoHerr(h));
+  ajustesUlt = ajustesHerr(mont);
+  const conAccion = ajustesUlt.filter(a => a.accion);
+  $('#herr').innerHTML = (H.length ? `<p class="${faltan.length ? 'hint warn' : 'hint'}">${faltan.length ? `Te ${faltan.length === 1 ? 'falta 1 herramienta' : `faltan ${faltan.length} herramientas`} de ${H.length}.` : `Tienes las ${H.length} herramientas que hacen falta.`} <button type="button" class="enlace" data-ir-herr>Marcar todas mis herramientas</button></p>
+    <ul class="herr">${H.map(h => `<li class="${tengoHerr(h) ? 'tengo-si' : ''}"><input type="checkbox" id="hr-${esc(h.id)}" data-herr="${esc(h.id)}" ${tengoHerr(h) ? 'checked' : ''}><label for="hr-${esc(h.id)}"><span class="h-nom">${esc(h.nombre)}</span><span class="h-por">Para ${esc(h.por.join('; '))}${h.tiene.length ? ` · tienes: ${esc(h.tiene.map(id => HERR_NOMBRE[id] || id).join(', '))}` : ''}</span></label></li>`).join('')}</ul>`
+    : '<p class="hint">Añade piezas para ver qué herramientas hacen falta.</p>') +
+    `<h3>Ajustar el proyecto a tus herramientas</h3>` +
+    (!conInventarioH() ? '<p class="hint">Marca las herramientas que tienes (aquí o en «Mis herramientas», en Diseño) y te diré cómo hacer el proyecto con ellas.</p>'
+      : ajustesUlt.length ? `<div class="lista-sug">${ajustesUlt.map((a, i) => `<div class="sug"><div class="q"><b>${esc(a.txt)}</b></div>${a.det ? `<p class="hint">${esc(a.det)}</p>` : ''}${a.accion ? `<div class="btns"><button type="button" data-ajuste="${i}">${esc(a.boton)}</button></div>` : ''}</div>`).join('')}</div>${conAccion.length > 1 ? '<div class="btns"><button class="primary" type="button" data-ajuste="todo">Ajustarlo todo</button></div>' : ''}`
+      : '<p class="hint">Con tus herramientas puedes hacer este proyecto tal como está.</p>');
 }
 $('#herr').addEventListener('change', (e) => {
   const id = e.target.dataset.herr; if (!id) return;
-  if (e.target.checked) herrTaller()[id] = String(e.target.dataset.nombre || id).slice(0, 120); else delete herrTaller()[id];
-  save(); compute();
+  const h = herramientasDe(montajeDe(state.tipo, state.tpl || {}), acabadoDe(state)).find(x => x.id === id); if (!h) return;
+  if (e.target.checked) herrTaller()[h.opts[0]] = HERR_NOMBRE[h.opts[0]] || h.nombre; else h.opts.forEach(o => delete herrTaller()[o]);
+  save(); renderMisHerr(); compute();
+});
+$('#herr').addEventListener('click', (e) => {
+  if (e.target.closest('[data-ir-herr]')) { abrirMisHerr(); return; }
+  const b = e.target.closest('[data-ajuste]'); if (!b) return;
+  const lista = b.dataset.ajuste === 'todo' ? ajustesUlt.filter(a => a.accion) : [ajustesUlt[Number(b.dataset.ajuste)]].filter(Boolean);
+  const vistos = new Set(); lista.forEach(a => { if (!vistos.has(a.accion)) { vistos.add(a.accion); aplicarAjuste(a.accion); } });
+  save(); compute(); showAlert('Proyecto ajustado a tus herramientas.');
+});
+
+/* ---------- Mis herramientas (configuración, para todos los proyectos) ---------- */
+function renderMisHerr() {
+  const total = HERR_CAT.reduce((a, [, l]) => a + l.length, 0), n = HERR_CAT.reduce((a, [, l]) => a + l.filter(([id]) => tieneH(id)).length, 0);
+  $('#mis-herr-n').textContent = `Tienes ${n} de ${total}.`;
+  $('#mis-herr').innerHTML = HERR_CAT.map(([g, l]) => `<fieldset class="mh-grupo"><legend>${esc(g)}</legend>${l.map(([id, nombre]) => `<label class="chk"><input type="checkbox" data-mh="${id}" ${tieneH(id) ? 'checked' : ''}> ${esc(nombre)}</label>`).join('')}</fieldset>`).join('');
+}
+function abrirMisHerr() {
+  mostrarPaso('diseno');
+  const c = $('#mis-herr-card'); if (c.classList.contains('plegada')) c.querySelector('button.plegar').click();
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('#mis-herr').addEventListener('change', (e) => {
+  const id = e.target.dataset.mh; if (!id) return;
+  if (e.target.checked) herrTaller()[id] = HERR_NOMBRE[id]; else delete herrTaller()[id];
+  save(); renderMisHerr(); compute();
+});
+$('#mis-herr-card').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mh-todo]'); if (!b) return;
+  const on = b.dataset.mhTodo === 'basico';
+  if (on) ['metro', 'escuadra', 'lapiz', 'serrucho', 'taladro', 'destornilladores', 'brocas', 'martillo', 'sargentos', 'taco', 'cutter', 'gafas'].forEach(id => { herrTaller()[id] = HERR_NOMBRE[id]; });
+  else store.herramientas = {};
+  save(); renderMisHerr(); compute();
 });
 
 /* ---------- Inventario del taller ---------- */
@@ -3642,14 +3763,15 @@ function renderInventario() {
   const ks = Object.keys(tengoTaller()).sort((x, y) => x.localeCompare(y));
   $('#inv-tengo').innerHTML = ks.length ? `<ul class="inv">${ks.map(k => `<li>${esc(nombreTengo(k))}<button type="button" data-quita-tengo="${esc(k)}" aria-label="Quitar ${esc(nombreTengo(k))} del inventario">Quitar</button></li>`).join('')}</ul>`
     : '<p class="hint">Nada apuntado. Márcalo con «Ya lo tengo» en «Dónde comprar» (Comprar).</p>';
-  const hs = Object.entries(herrTaller()).sort((x, y) => String(x[1]).localeCompare(String(y[1])));
+  const hs = Object.keys(herrTaller()).map(id => [id, HERR_NOMBRE[id] || herrTaller()[id]]).sort((x, y) => String(x[1]).localeCompare(String(y[1])));
   $('#inv-herr').innerHTML = hs.length ? `<ul class="inv">${hs.map(([id, n]) => `<li>${esc(typeof n === 'string' ? n : id)}<button type="button" data-quita-herr="${esc(id)}" aria-label="Quitar ${esc(typeof n === 'string' ? n : id)} del inventario">Quitar</button></li>`).join('')}</ul>`
-    : '<p class="hint">Ninguna apuntada. Márcalas en «Herramientas» (Comprar).</p>';
+    : '<p class="hint">Ninguna apuntada. Márcalas en «Mis herramientas», aquí abajo.</p>';
 }
 $('#retales-card').addEventListener('click', (e) => {
+  if (e.target.closest('[data-ir-mis-herr]')) { abrirMisHerr(); return; }
   const t = e.target.closest('[data-quita-tengo]'), h = e.target.closest('[data-quita-herr]');
   if (t) delete tengoTaller()[t.dataset.quitaTengo]; else if (h) delete herrTaller()[h.dataset.quitaHerr]; else return;
-  save(); renderMontaje(); compute();
+  save(); renderMontaje(); renderMisHerr(); compute();
 });
 
 /* ---------- Plantillas a tamaño real ---------- */
@@ -3922,7 +4044,7 @@ let tiempoUlt = null;
 function renderExtras(ctx) {
   tiempoUlt = ctx.tiempo;
   $('#mats-palet').innerHTML = avisoPaletHTML();
-  renderRevision(ctx); renderHerramientas(ctx.mont, ctx.acab); renderInventario(); renderPrecios(ctx.mont, ctx.acab); renderPlantillas(); renderDiario(ctx.tiempo);
+  renderRevision(ctx); renderHerramientas(ctx.mont, ctx.acab); renderMisHerr(); renderInventario(); renderPrecios(ctx.mont, ctx.acab); renderPlantillas(); renderDiario(ctx.tiempo);
 }
 
 /* ---------- Arranque ---------- */
