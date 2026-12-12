@@ -19,6 +19,15 @@ Además:
 - **Modo taller**: pantalla con letra grande para marcar cada pieza al cortarla y cada paso o pieza al montarla. Mantiene la pantalla encendida.
 - **Etiquetas** para pegar en cada pieza (hojas adhesivas de 70×37 o 105×57 mm, o papel normal).
 - **Comparar tiendas**: el proyecto entero en Obramat, Leroy Merlin o Brico Depôt, y elegir una con un botón.
+- **Madera de palet**: «Tabla de palet» en la lista de materiales, gratis. Las piezas anchas (una tapa, una balda) salen de varias tablas encoladas y la app cuenta cuántas tablas y palets hacen falta, con consejos (sello HT, clavos, secado).
+- **Comprobar antes de comprar**: avisa si una pieza no cabe en el tablero o la barra, si una balda se va a combar, si el mueble puede volcar o si falta algún precio.
+- **Herramientas**: la lista de herramientas de cada proyecto; marca las que tienes y las que faltan van a la lista para la tienda.
+- **Plantillas a tamaño real**: bisagras de cazoleta, tiradores, esquinas redondeadas e ingletes para imprimir 1:1, con una barra de control de 10 cm.
+- **Inventario del taller**: tableros, barras y retales que tienes (se usan antes de comprar), la tornillería y los acabados marcados con «Ya lo tengo» y tus herramientas.
+- **Diario del proyecto**: notas, fotos, gasto real y horas, comparados con lo previsto.
+- **Calendario**: reparte el trabajo en tus días de taller desde la fecha que elijas, marca las sesiones hechas, dice arriba qué toca hoy y lo exporta al calendario del móvil (.ics).
+- **Manos libres** en el modo taller: lee en voz alta el siguiente corte o paso; en Chrome de Android entiende «hecho», «repite», «atrás» y «para».
+- **Historial de precios**: cada cambio de precio en `prices.json` se apunta en su `historial` (lo hace `.github/workflows/historial-precios.yml` con `scripts/historial_precios.py`) y, si ha bajado, llega un aviso por Telegram. El recordatorio de los lunes también enseña lo que ha bajado en el último mes.
 - **Instalable y sin conexión**: desde el móvil, «Instalar en el móvil» (en iPhone, Compartir → Añadir a pantalla de inicio). Funciona en el taller sin cobertura con los últimos precios que descargó.
 
 Plantillas: banco de trabajo, estantería, mesa, cajonera, armario con puertas, estantería de garaje, taburete y caja de almacenaje. También puedes describir el mueble (o hacerle una foto) y pedírselo a Claude: en «+ Nuevo», «Copiar instrucciones» prepara el mensaje para pegarlo en claude.ai y la respuesta se pega de vuelta para crear el proyecto. No hace falta clave de API.

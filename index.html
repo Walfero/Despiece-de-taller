@@ -322,6 +322,56 @@ details.prevw[open] > summary { margin-bottom: 8px; }
 }
 @media print { .pasos-nav, button.plegar, button.ayuda { display: none !important; } p.hint.intro[hidden] { display: block !important; } }
 
+/* ---------- Palet, comprobar, herramientas, plantillas 1:1, diario, calendario y manos libres ---------- */
+.palet-aviso { border-left: 3px solid var(--t-roble); padding: 6px 10px; font-size: 13px; background: color-mix(in srgb, var(--t-roble) 7%, transparent); border-radius: 4px; }
+.palet-aviso ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
+ul.rev { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+ul.rev li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; font-size: 14px; align-items: start; }
+ul.rev li::before { content: "✓"; font-weight: 700; color: var(--t-salvia); text-align: center; }
+ul.rev li.ojo::before { content: "!"; color: var(--accent); }
+ul.rev li.mal::before { content: "✕"; color: var(--bad); }
+ul.rev li.mal { color: var(--bad); }
+ul.rev li .hint { display: block; }
+.rev-res { font-weight: 600; }
+ul.herr { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+ul.herr li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+ul.herr li:last-child { border-bottom: 0; }
+ul.herr input { width: auto; margin-top: 3px; }
+ul.herr li.tengo-si .h-nom { text-decoration: line-through; opacity: .6; }
+ul.herr .h-por { display: block; font-size: 12px; color: var(--muted); }
+ul.inv { margin: 0; padding-left: 18px; font-size: 14px; }
+ul.inv button { margin-left: 6px; padding: 2px 7px; font-size: 12px; }
+.pl-vista { border: 1px dashed var(--line); border-radius: 8px; padding: 12px; background: #fff; overflow: auto; }
+.pl-vista svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.pl-vista svg text, #plantilla-imp svg text { font-family: var(--font-body); fill: #1c2422; }
+#plantilla-imp { display: none; }
+@page plantilla { size: A4 portrait; margin: 10mm; }
+@media print {
+  body.plantilla-print > *:not(#plantilla-imp) { display: none !important; }
+  body.plantilla-print { background: #fff; margin: 0; }
+  body.plantilla-print #plantilla-imp { display: block; page: plantilla; }
+  #plantilla-imp svg { display: block; }
+  #plantilla-imp p { font: 9pt var(--font-body); color: #1c2422; margin: 0 0 3mm; }
+}
+#hoy-toca { border-left: 3px solid var(--t-salvia); padding: 6px 10px; font-size: 14px; background: color-mix(in srgb, var(--t-salvia) 8%, transparent); border-radius: 4px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
+#hoy-toca button { padding: 6px 10px; }
+ol.sesiones li.hecha { opacity: .6; }
+ol.sesiones label.chk { display: inline-flex; font-size: 13px; margin-left: 6px; }
+.diario-form { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; }
+label.boton { font: 600 14px/1 var(--font-body); border-radius: 6px; padding: 9px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.diario { display: flex; flex-direction: column; gap: 10px; }
+.di-ent { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: color-mix(in srgb, var(--tint) 3%, var(--surface)); }
+.di-ent .di-cab { font-size: 13px; color: var(--muted); }
+.di-ent .di-cab b { color: var(--ink); font-weight: 600; }
+.di-ent p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.di-ent img { grid-column: 1 / -1; max-width: 100%; max-height: 320px; border-radius: 6px; justify-self: start; }
+.di-ent button { align-self: start; }
+.voz-btns button[aria-pressed="true"] { background: var(--t-salvia); border-color: var(--t-salvia); color: #fff; }
+.voz-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--t-salvia); background: color-mix(in srgb, var(--t-salvia) 8%, var(--surface)); }
+.voz-bar p#voz-txt { margin: 0; font: 600 20px/1.3 var(--font-body); }
+.voz-bar .btns button { flex: 1 1 auto; }
+.tpz.actual > button.main { border-color: var(--t-salvia); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-salvia) 30%, transparent); }
+
 </style>
 </head>
 <body>
@@ -388,6 +438,7 @@ details.prevw[open] > summary { margin-bottom: 8px; }
       <p class="hint">Cada proyecto se guarda en este navegador. Descárgalo para tener una copia o pasarlo a otro móvil u ordenador; el enlace lleva el proyecto dentro y abre una copia.</p>
     </div>
     <div id="proj-notas" hidden></div>
+    <div id="hoy-toca" hidden></div>
   </section>
 
   <nav class="pasos-nav" id="pasos-nav" role="tablist" aria-label="Pasos">
@@ -415,6 +466,7 @@ details.prevw[open] > summary { margin-bottom: 8px; }
       <div class="head"><h2>Materiales</h2><button id="add-mat" type="button">+ Añadir material</button></div>
       <p class="hint">Elige el material en la lista: trae tipo, medidas y precio de la tienda. Si no está, elige «Otro» y escribe el nombre; si dice la medida (p. ej. «Contrachapado 18 mm» o «Pino 45×70»), se busca el precio de esa medida. Barra: listón o madera maciza (largo de la barra). Tablero: largo × ancho del tablero entero. Unidad: herrajes, ruedas, tornillería. Precio por barra, tablero o unidad.</p>
       <div class="rows" id="mats"></div>
+      <div id="mats-palet"></div>
     </section>
 
     <section class="card t-roble" id="carga-card" data-tab="diseno">
@@ -433,13 +485,24 @@ details.prevw[open] > summary { margin-bottom: 8px; }
       </details>
     </section>
 
+    <section class="card t-pino" id="revisar-card" data-tab="diseno">
+      <h2>Comprobar antes de comprar</h2>
+      <p class="hint">Repaso del diseño: piezas que no caben en el tablero o la barra, baldas que se van a combar, muebles que pueden volcar y cosas que conviene mirar antes de ir a la tienda. Es orientativo: no sustituye a tu criterio.</p>
+      <div id="revisar"></div>
+    </section>
+
     <section class="card t-salvia" id="retales-card" data-tab="diseno" data-plegada>
-      <div class="head"><h2>Retales del taller</h2><button id="add-retal" type="button">+ Añadir retal</button></div>
-      <p class="hint">Trozos de barra o tablero que ya tienes en el taller. Si son del mismo material que una pieza, el plan de corte los usa antes de comprar. Valen para todos tus proyectos.</p>
+      <div class="head"><h2>Inventario del taller</h2><button id="add-retal" type="button">+ Añadir tablero o barra</button></div>
+      <p class="hint">Lo que ya tienes en el taller y vale para todos tus proyectos. Los tableros, barras y retales del mismo material que una pieza se usan en el plan de corte antes de mandarte a comprar (apunta también los enteros: largo y ancho del tablero). La tornillería, los herrajes y los acabados se marcan con «Ya lo tengo» en «Dónde comprar», y las herramientas en «Herramientas».</p>
+      <h3>Tableros, barras y retales</h3>
       <label class="chk"><input type="checkbox" id="usar-retales"> Usar los retales en este proyecto</label>
       <div class="rows" id="retales"></div>
       <p class="hint" id="ret-resumen" aria-live="polite"></p>
       <div class="btns"><button id="ret-cortado" type="button">Ya lo he cortado: actualizar el taller</button><button id="ret-deshacer" type="button" hidden>Deshacer</button><span class="copied" id="ret-msg" aria-live="polite"></span></div>
+      <h3>Tornillería, herrajes y acabados</h3>
+      <div id="inv-tengo"></div>
+      <h3>Herramientas</h3>
+      <div id="inv-herr"></div>
     </section>
     <section class="card t-gris" id="ajustes-card" data-tab="diseno" data-plegada>
       <h2>Ajustes</h2>
@@ -485,6 +548,18 @@ details.prevw[open] > summary { margin-bottom: 8px; }
       <pre class="shop" id="shop"></pre>
     </section>
 
+    <section class="card t-pizarra" id="herr-card" data-tab="comprar">
+      <h2>Herramientas</h2>
+      <p class="hint">Lo que hace falta para este proyecto según sus materiales, las uniones, los herrajes y el acabado. Marca las que ya tienes: se guardan para todos tus proyectos y las que faltan se añaden a la lista para la tienda.</p>
+      <div id="herr"></div>
+    </section>
+
+    <section class="card t-salvia" id="precios-card" data-tab="comprar" data-plegada>
+      <h2>Historial de precios</h2>
+      <p class="hint">Cómo ha cambiado el precio de lo que compras en este proyecto, según las revisiones de prices.json. Cuando cambias un precio en prices.json, se apunta en el historial y, si ha bajado, te llega un aviso por Telegram.</p>
+      <div id="precios"></div>
+    </section>
+
     <section class="card t-roble" id="plans-card" data-tab="cortar">
       <h2>Planos de corte</h2>
       <div id="plans"></div>
@@ -507,6 +582,13 @@ details.prevw[open] > summary { margin-bottom: 8px; }
     </div>
     <div id="plano-mueble"></div>
     <div id="plano-piezas"></div>
+  </section>
+
+  <section class="card t-roble planos-card" id="plantillas-card" data-tab="cortar">
+    <div class="head"><h2>Plantillas a tamaño real</h2><button class="primary" id="pl-imprimir" type="button">Imprimir a tamaño real</button></div>
+    <p class="hint">Plantillas para imprimir a escala 1:1, recortar y pegar con cinta sobre la pieza: marcan dónde taladrar las bisagras y los tiradores, la curva de una esquina o un ángulo. Imprime al 100 % (sin «Ajustar a la página») y comprueba con una regla que la barra de control mide 10 cm.</p>
+    <div class="settings" id="pl-campos"></div>
+    <div id="pl-vista" class="pl-vista"></div>
   </section>
 
   <section class="card t-salvia planos-card" id="montaje-card" data-tab="montar">
@@ -532,18 +614,46 @@ details.prevw[open] > summary { margin-bottom: 8px; }
       <div><label class="small" for="ses-horas">Horas por sesión</label><input id="ses-horas" type="number" min="0.5" max="12" step="0.5" inputmode="decimal"></div>
       <div><span class="small" id="ses-dias-lbl">Días de taller</span><div class="dias" id="ses-dias" role="group" aria-labelledby="ses-dias-lbl"></div></div>
     </div>
+    <div class="settings">
+      <div><label class="small" for="ses-inicio">Empiezo el</label><input id="ses-inicio" type="date"></div>
+      <div><label class="small" for="ses-hora">A la hora</label><input id="ses-hora" type="time" step="900"></div>
+    </div>
     <label class="chk"><input type="checkbox" id="corte-tienda"> Los tableros me los cortan en la tienda</label>
     <div id="tiempo"></div>
+    <div class="btns"><button id="ses-ics" type="button">Añadir al calendario del móvil</button><span class="copied" id="ses-msg" aria-live="polite"></span></div>
+  </section>
+
+  <section class="card t-roble planos-card" id="diario-card" data-tab="montar">
+    <h2>Diario del proyecto</h2>
+    <p class="hint">Apunta lo que vas haciendo: notas, fotos, lo que te has gastado de verdad y las horas. Arriba, lo gastado y trabajado frente a lo previsto. Las fotos se guardan reducidas en este navegador; van en «Descargar proyecto» pero no en el enlace para compartir.</p>
+    <div id="diario-resumen"></div>
+    <div class="diario-form">
+      <div class="settings">
+        <div><label class="small" for="di-fecha">Fecha</label><input id="di-fecha" type="date"></div>
+        <div><label class="small" for="di-gasto">Gasto (€)</label><input id="di-gasto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div><label class="small" for="di-horas">Horas trabajadas</label><input id="di-horas" type="number" min="0" step="0.25" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div><label class="small" for="di-texto">Nota</label><textarea id="di-texto" rows="2" placeholder="Ej.: compradas las tablas en Obramat; cortadas las patas"></textarea></div>
+      <div class="btns"><label class="boton foto-btn"><input id="di-foto" type="file" accept="image/*" capture="environment" hidden>📷 Añadir foto</label><span class="hint" id="di-foto-txt"></span><button class="primary" id="di-add" type="button">Apuntar</button><span class="copied" id="di-msg" aria-live="polite"></span></div>
+    </div>
+    <div id="diario" class="diario"></div>
   </section>
 
 </main>
 
 <div id="etiquetas" aria-hidden="true"></div>
+<div id="plantilla-imp" aria-hidden="true"></div>
 <div class="taller" id="taller" hidden role="dialog" aria-modal="true" aria-labelledby="taller-tit">
   <div class="taller-top">
     <div class="fila"><h2 id="taller-tit">Modo taller</h2><button id="taller-x" type="button">✕ Salir</button></div>
     <div class="taller-tabs" role="tablist"><button type="button" role="tab" data-tab="cortar" aria-selected="true">Cortar</button><button type="button" role="tab" data-tab="montar" aria-selected="false">Montar</button></div>
     <div class="taller-prog"><div class="bar"><span id="taller-barra"></span></div><span id="taller-txt"></span></div>
+    <div class="btns voz-btns"><button id="voz-btn" type="button" aria-pressed="false">🔊 Manos libres</button><button id="voz-oir" type="button" aria-pressed="false" hidden>🎙 Órdenes de voz</button></div>
+    <div class="voz-bar" id="voz-bar" hidden>
+      <p id="voz-txt" aria-live="polite"></p>
+      <div class="btns"><button class="primary" id="voz-hecho" type="button">✓ Hecho</button><button id="voz-rep" type="button">↻ Repetir</button><button id="voz-atras" type="button">↶ Atrás</button></div>
+      <p class="hint" id="voz-ayuda"></p>
+    </div>
   </div>
   <div id="taller-lista" role="tabpanel"></div>
   <div class="taller-pie"><button id="taller-reset" type="button">Empezar de cero</button></div>
@@ -613,6 +723,12 @@ let CATALOGO = {
     { tienda: 'Obramat', producto: 'Tirador de aluminio gris', precio: 2.88, url: 'https://www.obramat.es/productos/tirador-mueble-aluminio-gris-1ud-10091361.html', nota: 'Mira la distancia entre tornillos en la ficha.' },
     { tienda: 'Leroy Merlin', producto: 'Tirador REI gris, 128 mm entre ejes', seccion: '128 mm', precio: 2.29, url: 'https://www.leroymerlin.es/productos/tirador-mueble-rei-gris-plata-distancia-entre-eje-128-mm-11499831.html' },
   ],
+  // Madera de palet recuperada: largo útil (sin las puntas con clavos y grietas) y sección grueso×ancho de la tabla.
+  palet: [
+    { tienda: 'Recuperada', producto: 'Tabla de palet europeo 22×100 (recuperada)', seccion: '22×100', precio: 0, largo: 1100, url: '', nota: 'Gratis. De una tabla de 1200 mm salen unos 1100 útiles, quitando las puntas con clavos y grietas.' },
+    { tienda: 'Recuperada', producto: 'Tabla de palet europeo 22×145 (recuperada)', seccion: '22×145', precio: 0, largo: 1100, url: '', nota: 'Gratis. Son las tablas anchas del palet europeo (la del centro y las de los bordes).' },
+    { tienda: 'Recuperada', producto: 'Tabla de palet ligero 18×100 (recuperada)', seccion: '18×100', precio: 0, largo: 1100, url: '', nota: 'Gratis. Palet de un solo uso: madera más fina y blanda.' },
+  ],
   // Ferretería: d × l en mm, ud = unidades del paquete (gramos en la cola), n = número de galleta.
   tornillo: [
     { tienda: 'Obramat', producto: 'Tornillos para madera 3,5×16 (300 ud)', d: 3.5, l: 16, ud: 300, precio: 7.50, url: 'https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-3-5x16mm-300uds-10290133.html' },
@@ -675,6 +791,7 @@ function rolPorNombre(nombre) {
   if (/gu[ií]as?\b|corredera/.test(n)) return 'guias';
   if (/tirador|pomo/.test(n)) return 'tirador';
   if (/\brueda/.test(n)) return 'rueda';
+  if (/palet/.test(n)) return 'palet';
   const fino = g > 0 && g <= 5;
   if (/melamin/.test(n)) return fino ? 'trasera' : 'melamina';
   if (/\b(dm|mdf|hdf)\b/.test(n)) return fino ? 'trasera' : 'dm';
@@ -717,6 +834,7 @@ const medidaNombre = (m) => { const x = medidaDe(m.nombre, m.tipo === 'barra' ||
 /* Lista de materiales para elegir: sale del catálogo de precios, así cada opción trae tienda y precio. */
 const PRESET_GRUPOS = [
   ['Listones de pino', [['pata', 'barra', s => 'Pino ' + s], ['trav', 'barra', s => 'Pino ' + s]]],
+  ['Madera de palet (gratis)', [['palet', 'barra', s => 'Tabla de palet ' + s]]],
   ['Tableros', [['tapa', 'tablero', s => 'Contrachapado ' + s], ['melamina', 'tablero', s => 'Melamina blanca ' + s], ['dm', 'tablero', s => 'DM ' + s], ['balda', 'tablero', s => 'OSB ' + s], ['trasera', 'tablero', s => 'Trasera DM ' + s]]],
   ['Herrajes', [['rueda', 'unidad', () => 'Rueda giratoria con freno'], ['guias', 'unidad', s => 'Guías de cajón ' + s], ['tirador', 'unidad', () => 'Tirador']]],
 ];
@@ -781,7 +899,7 @@ function example() {
 /* Proyectos: se guardan todos juntos; «state» es el proyecto abierto. La clave antigua (un solo proyecto) se deja intacta como copia. */
 const KEY2 = 'despiece-taller-v2';
 let store, state;
-function save() { try { localStorage.setItem(KEY2, JSON.stringify(store)); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY2, JSON.stringify(store)); return true; } catch (e) { return false; } }
 // Datos guardados de versiones anteriores: asigna el papel de cada material del ejemplo.
 function migrate(p) {
   const roles = { p70: 'pata', p45: 'trav', con: 'tapa', osb: 'balda', rue: 'rueda' };
@@ -807,7 +925,7 @@ function renderPieces() {
       <div class="f-name"><label class="small" for="pn-${p.id}">Pieza</label><input id="pn-${p.id}" data-f="nombre" value="${esc(p.nombre)}"></div>
       <div class="f-mat"><label class="small" for="pm-${p.id}">Material</label><select id="pm-${p.id}" data-f="mat">${opts}</select></div>
       <div><label class="small" for="pl-${p.id}">Largo</label><input id="pl-${p.id}" data-f="largo" type="number" min="0" inputmode="numeric" value="${p.largo || ''}" ${tipo === 'unidad' ? 'disabled' : ''}></div>
-      <div><label class="small" for="pa-${p.id}">Ancho</label><input id="pa-${p.id}" data-f="ancho" type="number" min="0" inputmode="numeric" value="${p.ancho || ''}" ${tipo !== 'tablero' ? 'disabled' : ''}></div>
+      <div><label class="small" for="pa-${p.id}">Ancho</label><input id="pa-${p.id}" data-f="ancho" type="number" min="0" inputmode="numeric" value="${p.ancho || ''}" ${tipo !== 'tablero' && !esPalet(m) ? 'disabled' : ''} ${esPalet(m) ? `title="${tablasDe(p, m) > 1 ? `Sale de ${tablasDe(p, m)} tablas encoladas` : 'Ancho de la pieza: si pasa del de la tabla, se encolan varias'}"` : ''}></div>
       <div><label class="small" for="pc-${p.id}">Cant.</label><input id="pc-${p.id}" data-f="cant" type="number" min="1" inputmode="numeric" value="${p.cant}"></div>
       <div class="f-del"><button class="icon" type="button" data-del="piece" aria-label="Eliminar ${esc(p.nombre)}">✕</button></div>
     </div>`;
@@ -837,7 +955,7 @@ function tiendaSelect(m) {
 const nombrePropio = new Set(); // filas en las que se está escribiendo un nombre propio (no se guarda)
 function materialSelect(m) {
   const p = presetDe(m.nombre), propio = !p || nombrePropio.has(m.id);
-  const grupos = presetsMateriales().map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(x => `<option value="${esc(x.nombre)}" ${!propio && p && p.nombre === x.nombre ? 'selected' : ''}>${esc(x.nombre)}${x.desde != null ? ` · desde ${eurTxt(x.desde)}` : ''}</option>`).join('')}</optgroup>`).join('');
+  const grupos = presetsMateriales().map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(x => `<option value="${esc(x.nombre)}" ${!propio && p && p.nombre === x.nombre ? 'selected' : ''}>${esc(x.nombre)}${x.desde === 0 ? ' · gratis' : x.desde != null ? ` · desde ${eurTxt(x.desde)}` : ''}</option>`).join('')}</optgroup>`).join('');
   return `<div class="f-name"><label class="small" for="mc-${m.id}">Material</label>
     <select id="mc-${m.id}" data-f="preset"><option value="" ${propio ? 'selected' : ''}>✎ Otro: escribe el nombre</option>${grupos}</select>
     ${propio ? `<input id="mn-${m.id}" data-f="nombre" value="${esc(m.nombre)}" aria-label="Nombre del material" placeholder="Nombre del material, p. ej. Pino 45×70">` : ''}</div>`;
@@ -858,6 +976,7 @@ function renderMats() {
       <div class="f-del"><button class="icon" type="button" data-del="mat" aria-label="Eliminar ${esc(m.nombre)}">✕</button></div>
       ${tiendaSelect(m)}
     </div>`; }).join('');
+  $('#mats-palet').innerHTML = avisoPaletHTML();
 }
 
 function bindEditor(boxSel, list, rerender) {
@@ -960,9 +1079,32 @@ function packSheets(items, W, H, kerf, retales = []) {
 
 function expand(pieces) {
   const out = [];
-  pieces.forEach(p => { for (let i = 0; i < Math.max(0, Math.floor(p.cant)); i++) out.push({ nombre: p.nombre || 'Pieza', largo: num(p.largo), ancho: num(p.ancho), veta: !!p.veta }); });
+  pieces.forEach(p => {
+    const m = state && matById(p.mat), k = esPalet(m) ? tablasDe(p, m) : 0;
+    for (let i = 0; i < Math.max(0, Math.floor(p.cant)); i++) {
+      if (k) { for (let j = 0; j < k; j++) out.push({ nombre: `${p.nombre || 'Pieza'} (tabla ${j + 1}/${k})`, largo: num(p.largo), ancho: 0 }); continue; }
+      out.push({ nombre: p.nombre || 'Pieza', largo: num(p.largo), ancho: num(p.ancho), veta: !!p.veta });
+    }
+  });
   return out;
 }
+/* ---------- Madera de palet ---------- */
+// Las tablas de palet se tratan como barras; una pieza más ancha que una tabla sale de varias tablas encoladas canto con canto.
+const esPalet = (m) => !!m && (m.rol === 'palet' || /palet/i.test(m.nombre || ''));
+const anchoTabla = (m) => { const s = medidaDe(m.nombre, true) || (ofertaActiva(m) || {}).seccion || ''; const d = String(medidaDe(s, true)).split('×').map(num); return d.length > 1 && d[1] > 0 ? d[1] : 100; };
+const grosorTabla = (m) => { const d = String(medidaDe(m.nombre, true) || medidaDe((ofertaActiva(m) || {}).seccion, true)).split('×').map(num); return d.length > 1 && d[0] > 0 ? d[0] : 20; };
+// Tablas por pieza: se pierden unos 5 mm de ancho por tabla al cepillar los cantos para encolarlas.
+const tablasDe = (p, m) => num(p.ancho) > 0 ? Math.max(1, Math.ceil(num(p.ancho) / Math.max(20, anchoTabla(m) - 5))) : 0;
+const TABLAS_POR_PALET = 8;
+const AVISOS_PALET = [
+  'Mira el sello del palet: «HT» (tratado con calor) vale para muebles; no uses los que pongan «MB» (bromuro de metilo, tóxico) ni los que no tengan sello o vengan manchados de aceite o productos químicos.',
+  'Quita los clavos con una pata de cabra y un martillo, o corta la tabla junto a los tacos con una sierra de calar; pasa la mano o un imán antes de cortar o cepillar para no romper la cuchilla.',
+  'Las tablas vienen torcidas, con grietas y de grueso desigual: cuenta con un 20 % más, cepíllalas o líjalas a un grueso igual y deja la madera una o dos semanas en el taller para que se seque.',
+  'Para una pieza ancha (tapa, balda) se encolan varias tablas canto con canto; la app ya cuenta cuántas hacen falta.',
+];
+const avisoPaletHTML = () => state.mats.some(m => esPalet(m) && state.pieces.some(p => p.mat === m.id)) ? `<div class="palet-aviso"><b>Madera de palet</b><ul>${AVISOS_PALET.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '';
+// Enlace a la ficha de la tienda, o solo el texto si no tiene (p. ej. la madera recuperada).
+const fichaHTML = (o, txt) => o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${txt}</a>` : `<span>${txt}</span>`;
 
 function groupCuts(list, key) {
   const g = new Map();
@@ -997,7 +1139,7 @@ let shopText = '';
 function compute() {
   const kerf = num(state.kerf);
   const alerts = []; let shop = []; let plans = ''; const compras = [];
-  const corte = { usados: [], sobrantes: [] }, unidades = [];
+  const corte = { usados: [], sobrantes: [] }, unidades = [], noCaben = [];
   let nPieces = 0, nBars = 0, nSheets = 0, cost = 0, priced = true, anyCost = false;
 
   state.mats.forEach(m => {
@@ -1023,16 +1165,23 @@ function compute() {
       const L = num(m.largo);
       if (!L) { alerts.push(`Pon el largo de la barra de «${m.nombre}».`); return; }
       const { bars, nuevas, bad } = packBars(items, L, kerf, ret);
-      bad.forEach(b => alerts.push(`«${b.nombre}» (${fmt(b.largo)} mm) no cabe en una barra de ${fmt(L)} mm de ${m.nombre}.`));
+      const malas = new Set();
+      bad.forEach(b => {
+        // Las tablas de una pieza de palet encolada fallan todas a la vez: un aviso por pieza.
+        const base = b.nombre.replace(/ \(tabla \d+\/\d+\)$/, ''), k = base + '|' + b.largo; if (malas.has(k)) return; malas.add(k);
+        const txt = esPalet(m) ? `«${base}» (${fmt(b.largo)} mm de largo) no sale de tablas de palet de ${fmt(L)} mm: cada tabla tiene que ser de una pieza.` : `«${b.nombre}» (${fmt(b.largo)} mm) no cabe en una barra de ${fmt(L)} mm de ${m.nombre}.`;
+        alerts.push(txt); noCaben.push({ b, m, txt });
+      });
       if (!bars.length) return;
       const nRet = bars.length - nuevas;
       nBars += nuevas; if (comp) comp.n = nuevas;
       if (nuevas) { if (price != null) { cost += price * nuevas; anyCost = true; } else priced = false; }
-      shop.push(nuevas ? `${m.nombre} — barra de ${fmt(L)} mm: ${nuevas} ${nuevas === 1 ? 'barra' : 'barras'}` + (nRet ? ` (y ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller)` : '') + tiendaTxt : `${m.nombre}: no hay que comprar, sale de ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller`);
+      const pal = esPalet(m), uB = (n) => pal ? (n === 1 ? 'tabla' : 'tablas') : (n === 1 ? 'barra' : 'barras');
+      shop.push(nuevas ? `${m.nombre} — ${pal ? 'tabla' : 'barra'} de ${fmt(L)} mm: ${nuevas} ${uB(nuevas)}${pal ? ` (unos ${Math.ceil(nuevas * 1.2 / TABLAS_POR_PALET)} ${Math.ceil(nuevas * 1.2 / TABLAS_POR_PALET) === 1 ? 'palet' : 'palets'}, contando un 20 % de tablas que salen malas)` : ''}` + (nRet ? ` (y ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller)` : '') + tiendaTxt : `${m.nombre}: no hay que comprar, sale de ${nRet} ${nRet === 1 ? 'retal' : 'retales'} del taller`);
       plans += `<div class="mat"><h3>${esc(m.nombre)} ${nuevas ? `<span class="chip">${nuevas} × ${fmt(L)} mm</span>` : ''}${nRet ? `<span class="chip good">${nRet} ${nRet === 1 ? 'retal' : 'retales'}</span>` : ''}</h3>`;
       let iB = 0, iR = 0;
       bars.forEach(b => {
-        const nombre = b.retal ? `Retal ${++iR} (${fmt(b.stock)} mm)` : `Barra ${++iB}`;
+        const nombre = b.retal ? `Retal ${++iR} (${fmt(b.stock)} mm)` : `${pal ? 'Tabla' : 'Barra'} ${++iB}`;
         const desc = b.cuts.map(c => `${fmt(c.largo)}`).join(' + ');
         shop.push(`  ${nombre}: ${desc}  (sobran ${fmt(b.sobra)})`);
         plans += `<p class="sheetlabel mono">${nombre}: ${b.cuts.map(c => esc(c.nombre) + ' ' + fmt(c.largo)).join(' · ')} — sobran ${fmt(b.sobra)} mm</p><div class="diag">${barSVG(b, kerf)}</div>`;
@@ -1046,7 +1195,7 @@ function compute() {
       const miss = items.filter(i => !i.ancho);
       miss.forEach(i => alerts.push(`A «${i.nombre}» le falta el ancho (es de tablero).`));
       const { sheets, nuevas, bad } = packSheets(items.filter(i => i.ancho && i.largo), W, H, kerf, ret);
-      bad.forEach(b => alerts.push(`«${b.nombre}» (${fmt(b.largo)}×${fmt(b.ancho)}) no cabe en un tablero de ${fmt(W)}×${fmt(H)} de ${m.nombre}${b.veta ? ' con la veta a lo largo' : ''}.`));
+      bad.forEach(b => { alerts.push(`«${b.nombre}» (${fmt(b.largo)}×${fmt(b.ancho)}) no cabe en un tablero de ${fmt(W)}×${fmt(H)} de ${m.nombre}${b.veta ? ' con la veta a lo largo' : ''}.`); noCaben.push({ b, m, txt: alerts[alerts.length - 1] }); });
       if (!sheets.length) return;
       const nRet = sheets.length - nuevas;
       nSheets += nuevas; if (comp) comp.n = nuevas;
@@ -1088,11 +1237,13 @@ function compute() {
       ...acab.lineas.map(x => `  ${x.nombre}` + (x.tengo ? ' — ya lo tienes' : x.pack ? `\n    → ${x.pack.p} × ${x.pack.o.producto} (${x.pack.o.tienda}, ${eurTxt(x.pack.o.precio)})` : '')));
     if (acab.coste) { cost += acab.coste; anyCost = true; }
   }
+  const faltanH = herramientasDe(mont, acab).filter(h => !tengoHerr(h.id));
+  if (faltanH.length) shop.push('', 'Herramientas que te faltan (cómpralas o pídelas prestadas):', ...faltanH.map(h => `  ${h.nombre}`));
   shop.unshift(`Corte de sierra: ${fmt(kerf)} mm. Medidas en mm.`, '');
   shopText = shop.join('\n');
   $('#shop').textContent = shopText;
   const shown = compras.filter(c => c.n > 0 && c.m.tipo !== 'unidad');
-  const enlace = (o, p) => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${p ? p + ' × ' : ''}${esc(o.tienda)} · ${esc(o.producto)}</a>${o.nota ? `<div class="hint">${esc(o.nota)}</div>` : ''}`;
+  const enlace = (o, p) => `${fichaHTML(o, `${p ? p + ' × ' : ''}${esc(o.tienda)} · ${esc(o.producto)}`)}${o.nota ? `<div class="hint">${esc(o.nota)}</div>` : ''}`;
   const yaTengo = (k, on) => `<label class="tengo"><input type="checkbox" data-tengo="${esc(k)}" ${on ? 'checked' : ''}> Ya lo tengo</label>`;
   const fila = (nombre, k, on, prod, ud, total) => `<tr${on ? ' class="tengo-si"' : ''}><td>${esc(nombre)}${yaTengo(k, on)}</td><td>${on ? '<span class="hint">Ya lo tienes en el taller</span>' : prod}</td><td class="n">${on ? '' : ud}</td><td class="n">${on ? '—' : total}</td></tr>`;
   const sinPrecio = '<span class="hint">Sin precio en el catálogo</span>';
@@ -1100,7 +1251,7 @@ function compute() {
   const ferrFilas = ferr.map(x => fila(x.tipo === 'cola' ? 'Cola' : NOMBRE_FERR[x.tipo] + ' ' + x.medida, x.clave, x.tengo, x.pack ? enlace(x.pack.o) : sinPrecio, x.pack ? `${x.pack.p} × ${eurTxt(x.pack.o.precio)}` : '', x.pack ? eurTxt(x.pack.coste) : '—')).join('');
   const acFilas = (acab ? acab.lineas : []).map(x => fila(x.nombre.split(':')[0], x.clave, x.tengo, x.pack ? enlace(x.pack.o) : sinPrecio, x.pack ? `${x.pack.p} × ${eurTxt(x.pack.o.precio)}` : '', x.pack ? eurTxt(x.pack.coste) : '—')).join('');
   $('#buy').innerHTML = shown.length || uniFilas || ferrFilas || acFilas ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
-    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td><a href="${esc(c.of.url)}" target="_blank" rel="noopener">${esc(c.of.tienda)} · ${esc(c.of.producto)}</a>${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + uniFilas + ferrFilas + acFilas +
+    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td>${fichaHTML(c.of, `${esc(c.of.tienda)} · ${esc(c.of.producto)}`)}${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + uniFilas + ferrFilas + acFilas +
     `</tbody></table><p class="hint">Precios revisados a mano en las webs de las tiendas (última vez: ${PRECIOS_FECHA}), con IVA. Pueden variar según la tienda; confírmalos antes de comprar.</p>` : '<p class="hint">Ningún material tiene tienda asignada.</p>';
   $('#plans').innerHTML = plans || '<p class="hint">Añade piezas para ver los planos de corte.</p>';
   costeProyecto = { cost, priced, anyCost };
@@ -1115,6 +1266,7 @@ function compute() {
     ...(tiempo.min > 0 ? [[`≈ ${horasTxt(tiempo.min)}`, `de trabajo · ${tiempo.sesiones.length} ${tiempo.sesiones.length === 1 ? 'sesión' : 'sesiones'}`]] : []),
   ].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
   ultimoCorte = corte; renderRetalesResumen(); renderAcabado(); renderComparar(); renderAhorro(tiempo); renderTiempo(tiempo); renderCarga();
+  renderExtras({ noCaben, mont, acab, tiempo, alerts });
   renderPlanos();
 }
 
@@ -1637,8 +1789,9 @@ function generate(p) {
     const nombre = m[mk];
     let mat = p.mats.find(x => x.nombre.trim().toLowerCase() === nombre.trim().toLowerCase());
     if (!mat) {
-      const tipo = tipos[mk];
+      const tipo = rolPorNombre(nombre) === 'palet' ? 'barra' : tipos[mk];
       mat = { id: nid(), nombre, tipo, largo: tipo === 'barra' ? 2400 : tipo === 'tablero' ? 2440 : 0, ancho: tipo === 'tablero' ? 1220 : 0, precio: '' };
+      if (rolPorNombre(nombre) === 'palet') { mat.rol = 'palet'; mat.oferta = 'auto'; mat.largo = 1100; }
       if (roles[mk]) { mat.rol = roles[mk]; mat.oferta = 'auto'; }
       p.mats.push(mat);
     } else if (!mat.rol && roles[mk]) { mat.rol = roles[mk]; if (mat.oferta == null) mat.oferta = 'auto'; }
@@ -2248,7 +2401,7 @@ $('#proj-del').addEventListener('click', (e) => {
 
 
 /* ---------- Guardar en archivo y compartir ---------- */
-const ROLES = ['pata', 'trav', 'tapa', 'balda', 'rueda', 'melamina', 'dm', 'trasera', 'guias', 'tirador'];
+const ROLES = ['pata', 'trav', 'tapa', 'balda', 'rueda', 'melamina', 'dm', 'trasera', 'guias', 'tirador', 'palet'];
 // Copia limpia de un proyecto que viene de fuera (archivo o enlace): ids nuevos, solo campos conocidos y tipos correctos.
 function limpiarProyecto(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.mats) || !Array.isArray(d.pieces)) return null;
@@ -2290,6 +2443,16 @@ function limpiarProyecto(d) {
     const a = d.acabado;
     r.acabado = { tipo: a.tipo, manos: Math.max(1, Math.min(6, Math.floor(num(a.manos)) || 2)), caras: a.caras === 'vistas' ? 'vistas' : 'todas', lijar: a.lijar === 'no' ? 'no' : 'si' };
   }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d.inicio || '')) r.inicio = d.inicio;
+  if (num(d.sesHechas) > 0) r.sesHechas = Math.min(200, Math.floor(num(d.sesHechas)));
+  if (Array.isArray(d.diario)) {
+    const di = d.diario.slice(0, 300).filter(x => x && typeof x === 'object').map(x => {
+      const e = { id: nid(), fecha: /^\d{4}-\d{2}-\d{2}$/.test(x.fecha || '') ? x.fecha : '', texto: txt(x.texto, '', 2000), gasto: Math.max(0, Math.min(1e6, num(x.gasto))), horas: Math.max(0, Math.min(1e4, num(x.horas))) };
+      if (typeof x.foto === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.foto) && x.foto.length < 1.5e6) e.foto = x.foto;
+      return e;
+    });
+    if (di.length) r.diario = di;
+  }
   if (Array.isArray(d.notas)) { const notas = d.notas.slice(0, 12).map(x => txt(x, '', 400).trim()).filter(Boolean); if (notas.length) r.notas = notas; }
   return r;
 }
@@ -2303,7 +2466,7 @@ const nombreArchivo = (n) => (String(n || 'proyecto').normalize('NFD').replace(/
 const avisoArchivo = (t) => { $('#io-msg').textContent = t; setTimeout(() => { if ($('#io-msg').textContent === t) $('#io-msg').textContent = ''; }, 5000); };
 
 $('#exp-uno').addEventListener('click', () => descargar(`despiece-${nombreArchivo(state.nombre)}.json`, { app: 'despiece-taller', version: 2, proyecto: state }));
-$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list, retales: retalesTaller(), tengo: tengoTaller(), sesion: sesionTaller() }));
+$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list, retales: retalesTaller(), tengo: tengoTaller(), sesion: sesionTaller(), herramientas: herrTaller() }));
 $('#imp-btn').addEventListener('click', () => $('#imp-file').click());
 $('#imp-file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2314,6 +2477,7 @@ $('#imp-file').addEventListener('change', async (e) => {
   const ret = Array.isArray(d.retales) ? d.retales.slice(0, 300).map(limpiarRetal).filter(r => r && r.cant > 0) : [];
   if (ret.length) retalesTaller().push(...ret);
   if (d.tengo && typeof d.tengo === 'object') Object.keys(d.tengo).slice(0, 300).forEach(k => { if (/^[fua]\|/.test(k) && k.length <= 160 && d.tengo[k]) tengoTaller()[k] = 1; });
+  if (d.herramientas && typeof d.herramientas === 'object') Object.keys(d.herramientas).slice(0, 200).forEach(k => { if (/^[a-z0-9.]{1,40}$/i.test(k) && d.herramientas[k]) herrTaller()[k] = String(typeof d.herramientas[k] === 'string' ? d.herramientas[k] : k).slice(0, 120); });
   store.list.push(...nuevos); openProject(nuevos[0].id);
   avisoArchivo(nuevos.length === 1 ? `Añadido «${nuevos[0].nombre}».` : `Añadidos ${nuevos.length} proyectos; tus proyectos de antes siguen ahí.`);
 });
@@ -2332,7 +2496,7 @@ async function decodificar(t) {
   return JSON.parse(new TextDecoder().decode(t[0] === 'z' ? await flujo(bytes, DecompressionStream, 'deflate-raw') : bytes));
 }
 $('#share-btn').addEventListener('click', async () => {
-  const { id, ...p } = state;
+  const { id, diario, ...p } = state; // el diario (notas y fotos) no va en el enlace
   const url = location.href.split('#')[0] + '#p=' + await codificar(p);
   $('#share-url').value = url; $('#share-url').hidden = false;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: state.nombre || 'Proyecto', url }); return; } catch (e) { /* cancelado: queda el enlace a la vista */ } }
@@ -2472,7 +2636,7 @@ function renderTaller() {
       html += `<h3>${esc(m.nombre)}</h3>`;
       ps.forEach(x => {
         const n = Math.floor(num(x.cant)), c = Math.min(n, num(tl.cort[x.id])); hechos += c; total += n;
-        const det = m.tipo === 'tablero' ? [x.veta ? 'veta a lo largo' : '', num(x.cantoL) ? `canto en ${fmt(num(x.cantoL))} ${num(x.cantoL) === 1 ? 'largo' : 'largos'}` : '', num(x.cantoA) ? `canto en ${fmt(num(x.cantoA))} ${num(x.cantoA) === 1 ? 'ancho' : 'anchos'}` : ''].filter(Boolean).join(' · ') : '';
+        const det = m.tipo === 'tablero' ? [x.veta ? 'veta a lo largo' : '', num(x.cantoL) ? `canto en ${fmt(num(x.cantoL))} ${num(x.cantoL) === 1 ? 'largo' : 'largos'}` : '', num(x.cantoA) ? `canto en ${fmt(num(x.cantoA))} ${num(x.cantoA) === 1 ? 'ancho' : 'anchos'}` : ''].filter(Boolean).join(' · ') : esPalet(m) && tablasDe(x, m) > 1 ? `${fmt(num(x.ancho))} de ancho: ${tablasDe(x, m)} tablas encoladas` : '';
         html += fila('c:' + x.id, c >= n, x.nombre || 'Pieza', medidaTxt(x, m), det, c >= n ? `✓ ${n} de ${n} cortadas` : `${c} de ${n} cortadas`, c > 0 ? 1 : -1);
       });
     });
@@ -2500,7 +2664,7 @@ function abrirTaller() {
   renderTaller(); pedirPantalla(); $('#taller-x').focus();
 }
 function cerrarTaller() {
-  $('#taller').hidden = true; document.body.classList.remove('con-taller');
+  $('#taller').hidden = true; document.body.classList.remove('con-taller'); manosLibres(false);
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   $('#taller-btn').focus();
 }
@@ -2826,7 +2990,7 @@ function compraCon(m, o, kerf) {
 function comparacion() {
   const kerf = num(state.kerf), filas = [], tiendas = new Set();
   const usados = state.mats.filter(m => state.pieces.some(p => p.mat === m.id && num(p.cant) > 0));
-  usados.forEach(m => ofertasDe(m).forEach(o => tiendas.add(o.tienda)));
+  usados.forEach(m => { if (!esPalet(m)) ofertasDe(m).forEach(o => tiendas.add(o.tienda)); });
   const mont = montajeDe(state.tipo, state.tpl || {}), ferr = mont ? mont.lista : [];
   ferr.forEach(x => (CATALOGO[x.tipo] || []).forEach(o => tiendas.add(o.tienda)));
   const ac = acabadoDe(state, null);
@@ -2834,6 +2998,11 @@ function comparacion() {
   const lista = [...tiendas].sort((a, b) => ['Obramat', 'Leroy Merlin', 'Brico Depôt'].indexOf(a) - ['Obramat', 'Leroy Merlin', 'Brico Depôt'].indexOf(b));
   usados.forEach(m => {
     const of = ofertasDe(m);
+    if (esPalet(m)) {
+      const o = ofertaActiva(m), n = compraCon(m, o, kerf), pr = o ? o.precio : (m.precio === '' || m.precio == null ? 0 : num(m.precio));
+      filas.push({ nombre: m.nombre, celdas: lista.map(() => n != null ? { coste: pr * n, txt: `${n} ${n === 1 ? 'tabla' : 'tablas'}${pr ? '' : ', gratis'}` } : null) });
+      return;
+    }
     if (!of.length) {
       const n = compraCon(m, null, kerf), pr = m.precio === '' || m.precio == null ? null : num(m.precio);
       filas.push({ nombre: m.nombre, celdas: lista.map(() => pr != null && n != null ? { coste: pr * n, txt: `${n} × ${eurTxt(pr)} (a mano)` } : null), manual: pr == null });
@@ -3016,7 +3185,7 @@ const CAMPOS_MAT = {
   taburete: { pata: ['pata'], fald: ['faldG', 'faldC'], asiento: ['asientoMat', 'asientoG'] },
   caja: { pared: ['mat', 'grosor'], fondo: ['fondoMat', 'fondoG'] },
 };
-const familiaDe = (n) => { const s = String(n || '').toLowerCase(); return /contrachap|fen[oó]lico/.test(s) ? 'contrachapado' : /\bosb\b/.test(s) ? 'osb' : /melamin|aglomerad/.test(s) ? 'melamina' : /\b(dm|mdf|hdf)\b/.test(s) ? 'dm' : /pino|abeto|list[oó]n|maciz|rastrel/.test(s) ? 'pino' : ''; };
+const familiaDe = (n) => { const s = String(n || '').toLowerCase(); return /contrachap|fen[oó]lico/.test(s) ? 'contrachapado' : /\bosb\b/.test(s) ? 'osb' : /melamin|aglomerad/.test(s) ? 'melamina' : /\b(dm|mdf|hdf)\b/.test(s) ? 'dm' : /pino|abeto|list[oó]n|maciz|rastrel|palet/.test(s) ? 'pino' : ''; };
 const NOTA_FAMILIA = {
   osb: 'El OSB es más basto y suelta astillas: bien para el taller, el garaje o lo que no se ve.',
   melamina: 'La melamina ya viene acabada, pero el tornillo agarra poco en el canto y se comba con peso.',
@@ -3199,7 +3368,7 @@ const DIAS_TALLER = [[1, 'L', 'lunes'], [2, 'M', 'martes'], [3, 'X', 'miércoles
 const sesionTaller = () => {
   const s = store.sesion && typeof store.sesion === 'object' ? store.sesion : {};
   const dias = Array.isArray(s.dias) ? s.dias.filter(d => Number.isInteger(d) && d >= 0 && d <= 6) : [];
-  return (store.sesion = { horas: num(s.horas) > 0 ? Math.min(12, Math.max(0.5, num(s.horas))) : 2.5, dias: dias.length ? [...new Set(dias)] : [2, 4] });
+  return (store.sesion = { horas: num(s.horas) > 0 ? Math.min(12, Math.max(0.5, num(s.horas))) : 2.5, dias: dias.length ? [...new Set(dias)] : [2, 4], hora: /^\d{2}:\d{2}$/.test(s.hora) ? s.hora : '17:00' });
 };
 const durTxt = (min) => { min = Math.max(5, Math.round(min / 5) * 5); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`; };
 const horasTxt = (min) => { const h = Math.max(0.5, Math.round(min / 30) / 2); return h.toLocaleString('es-ES') + ' h'; };
@@ -3251,24 +3420,51 @@ function tiempoDe(mont, acab) {
   });
   return { tareas, sesiones, min: tareas.reduce((a, t) => a + t.min, 0), notas, ses };
 }
-function fechasTaller(n, dias) {
+// Días de taller desde una fecha (ISO) o desde hoy, lo que sea más tarde.
+const hoyISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const deISO = (iso) => { const d = new Date(String(iso) + 'T12:00:00'); return isNaN(d) ? null : d; };
+function fechasTaller(n, dias, desde) {
   const out = [], d = new Date(); d.setHours(12, 0, 0, 0);
+  const ini = deISO(desde); if (ini && ini > d) d.setTime(ini.getTime());
   for (let i = 0; out.length < n && i < 800; i++) { if (dias.includes(d.getDay())) out.push(new Date(d)); d.setDate(d.getDate() + 1); }
   return out;
 }
 const fechaCorta = (d) => d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+const mismoDia = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const sesHechas = (t) => Math.max(0, Math.min(t.sesiones.length, Math.floor(num(state.sesHechas))));
+// Sesiones que quedan con su fecha: las ya hechas no cuentan; las demás, en los próximos días de taller.
+function calendario(t) {
+  const h = sesHechas(t), fechas = fechasTaller(t.sesiones.length - h, t.ses.dias, state.inicio);
+  return t.sesiones.map((s, i) => ({ ...s, i, hecha: i < h, fecha: i < h ? null : fechas[i - h] || null }));
+}
+const tareasTxt = (s) => s.tareas.map(x => x.nombre + (x.sigue ? ' (sigue)' : x.falta ? ' (empieza)' : '')).join('; ');
 function renderTiempo(t) {
   const ses = t.ses;
   if (document.activeElement !== $('#ses-horas')) $('#ses-horas').value = ses.horas;
   $('#ses-dias').innerHTML = DIAS_TALLER.map(([d, l, nombre]) => `<label title="${nombre}"><input type="checkbox" data-dia="${d}" ${ses.dias.includes(d) ? 'checked' : ''} aria-label="${nombre}">${l}</label>`).join('');
   $('#corte-tienda').checked = state.corteTienda === true;
+  if (document.activeElement !== $('#ses-inicio')) $('#ses-inicio').value = state.inicio || '';
+  if (document.activeElement !== $('#ses-hora')) $('#ses-hora').value = ses.hora;
   const box = $('#tiempo');
-  if (!t.min) { box.innerHTML = '<p class="hint">Añade piezas para calcular el tiempo.</p>'; return; }
-  const fechas = fechasTaller(t.sesiones.length, ses.dias), fin = fechas[fechas.length - 1];
-  box.innerHTML = `<div class="tiles"><div class="tile"><div class="v">≈ ${horasTxt(t.min)}</div><div class="k">de trabajo</div></div><div class="tile"><div class="v">${t.sesiones.length}</div><div class="k">${t.sesiones.length === 1 ? 'sesión' : 'sesiones'} de ${ses.horas.toLocaleString('es-ES')} h</div></div>${fin ? `<div class="tile"><div class="v">${esc(fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }))}</div><div class="k">acabas, si empiezas el ${esc(fechaCorta(fechas[0]))}</div></div>` : ''}</div>
-    <ol class="pasos sesiones">${t.sesiones.map((s, i) => `<li><b>${fechas[i] ? esc(fechaCorta(fechas[i])) : 'Sesión ' + (i + 1)}</b> (${durTxt(s.usado)}): ${s.tareas.map(x => esc(x.nombre) + (x.sigue ? ' (sigue)' : x.falta ? ' (empieza)' : '') + ` · ${durTxt(x.min)}`).join('; ')}</li>`).join('')}</ol>
+  $('#ses-ics').hidden = !t.min;
+  if (!t.min) { box.innerHTML = '<p class="hint">Añade piezas para calcular el tiempo.</p>'; renderHoy(t); return; }
+  const cal = calendario(t), pend = cal.filter(s => !s.hecha), fin = pend.length ? pend[pend.length - 1].fecha : null, h = sesHechas(t);
+  box.innerHTML = `<div class="tiles"><div class="tile"><div class="v">≈ ${horasTxt(t.min)}</div><div class="k">de trabajo</div></div><div class="tile"><div class="v">${h ? `${h}/${t.sesiones.length}` : t.sesiones.length}</div><div class="k">${h ? 'sesiones hechas' : (t.sesiones.length === 1 ? 'sesión' : 'sesiones') + ` de ${ses.horas.toLocaleString('es-ES')} h`}</div></div>${fin ? `<div class="tile"><div class="v">${esc(fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }))}</div><div class="k">${h ? 'acabas' : `acabas, si empiezas el ${esc(fechaCorta(pend[0].fecha))}`}</div></div>` : !pend.length ? '<div class="tile"><div class="v">✓</div><div class="k">terminado</div></div>' : ''}</div>
+    <ol class="pasos sesiones">${cal.map(s => `<li class="${s.hecha ? 'hecha' : ''}"><b>${s.hecha ? 'Hecha' : s.fecha ? esc(fechaCorta(s.fecha)) + (mismoDia(s.fecha, new Date()) ? ' (hoy)' : '') : 'Sesión ' + (s.i + 1)}</b> (${durTxt(s.usado)}): ${s.tareas.map(x => esc(x.nombre) + (x.sigue ? ' (sigue)' : x.falta ? ' (empieza)' : '') + ` · ${durTxt(x.min)}`).join('; ')}<label class="chk"><input type="checkbox" data-ses="${s.i}" ${s.hecha ? 'checked' : ''}> Hecha</label></li>`).join('')}</ol>
     ${t.notas.map(n => `<p class="hint">${esc(n)}</p>`).join('')}`;
+  renderHoy(t);
 }
+// Aviso arriba, junto al proyecto: lo que toca hoy o en la próxima sesión.
+function renderHoy(t) {
+  const box = $('#hoy-toca');
+  if (!t || !t.min) { box.hidden = true; return; }
+  const pend = calendario(t).filter(s => !s.hecha);
+  if (!pend.length || !pend[0].fecha) { box.hidden = true; return; }
+  const s = pend[0], hoy = mismoDia(s.fecha, new Date());
+  box.hidden = false;
+  box.innerHTML = `<span><b>${hoy ? 'Hoy toca' : 'Próxima sesión, ' + esc(fechaCorta(s.fecha))}</b> (${s.i + 1} de ${t.sesiones.length}): ${esc(tareasTxt(s))}.</span>${hoy ? '<button type="button" data-hoy="taller">Abrir modo taller</button>' : ''}`;
+}
+$('#hoy-toca').addEventListener('click', (e) => { if (e.target.closest('[data-hoy]')) abrirTaller(); });
 $('#tiempo-card').addEventListener('input', (e) => {
   const el = e.target;
   if (el.id === 'ses-horas') { const v = num(el.value); if (!(v > 0)) return; store.sesion = { ...sesionTaller(), horas: v }; }
@@ -3277,9 +3473,457 @@ $('#tiempo-card').addEventListener('input', (e) => {
     if (!dias.length) { el.checked = true; return; }
     store.sesion = { ...s, dias };
   } else if (el.id === 'corte-tienda') { if (el.checked) state.corteTienda = true; else delete state.corteTienda; }
+  else if (el.id === 'ses-inicio') { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) state.inicio = el.value; else delete state.inicio; }
+  else if (el.id === 'ses-hora') { if (!/^\d{2}:\d{2}$/.test(el.value)) return; store.sesion = { ...sesionTaller(), hora: el.value }; }
+  else if (el.dataset.ses != null) { const i = Number(el.dataset.ses); state.sesHechas = el.checked ? i + 1 : i; if (!state.sesHechas) delete state.sesHechas; }
   else return;
   save(); compute();
 });
+// Archivo .ics con las sesiones que quedan: el móvil lo abre con su calendario.
+$('#ses-ics').addEventListener('click', () => {
+  const t = tiempoDe(montajeDe(state.tipo, state.tpl || {}), acabadoDe(state)), ses = t.ses;
+  const pend = calendario(t).filter(s => !s.hecha && s.fecha); if (!pend.length) return;
+  const [hh, mi] = ses.hora.split(':').map(Number), dos = (n) => String(n).padStart(2, '0');
+  const local = (d, min) => { const x = new Date(d); x.setHours(hh, mi + min, 0, 0); return `${x.getFullYear()}${dos(x.getMonth() + 1)}${dos(x.getDate())}T${dos(x.getHours())}${dos(x.getMinutes())}00`; };
+  const icsTxt = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const sello = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ev = pend.map(s => ['BEGIN:VEVENT', `UID:${state.id}-${s.i}-${local(s.fecha, 0)}@despiece-taller`, `DTSTAMP:${sello}`, `DTSTART:${local(s.fecha, 0)}`, `DTEND:${local(s.fecha, Math.max(30, s.usado))}`,
+    `SUMMARY:${icsTxt(`Taller: ${state.nombre || 'proyecto'} (${s.i + 1}/${t.sesiones.length})`)}`, `DESCRIPTION:${icsTxt(s.tareas.map(x => `${x.nombre} · ${durTxt(x.min)}`).join('\n'))}`, 'END:VEVENT'].join('\r\n'));
+  const doblar = (l) => l.length <= 70 ? l : l.match(/.{1,70}/gu).join('\r\n '); // líneas cortas, como pide el formato
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Despiece de taller//ES', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n').split('\r\n').map(doblar).join('\r\n') + '\r\n';
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a'); a.href = url; a.download = `taller-${nombreArchivo(state.nombre)}.ics`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  $('#ses-msg').textContent = `${pend.length} ${pend.length === 1 ? 'sesión' : 'sesiones'} en el archivo: ábrelo para añadirlas al calendario.`;
+  setTimeout(() => { $('#ses-msg').textContent = ''; }, 6000);
+});
+
+/* ---------- Comprobar el diseño antes de comprar ---------- */
+// Peso por balda que se supone si no has puesto uno en «Peso que aguanta» (kg).
+const CARGA_TIPICA = { estanteria: 25, armario: 20, garaje: 60, banco: 100, mesa: 40, libre: 25 };
+function vuelcoDe() {
+  const t = state.tpl || {}, out = [], H = num(t.alto), D = num(t.fondo);
+  const add = (nivel, txt, det) => out.push({ nivel, txt, det });
+  switch (state.tipo) {
+    case 'estanteria': case 'armario': case 'garaje':
+      if (!H || !D) break;
+      if (H / D > 5) add('mal', `Es muy alta para su fondo (${fmt(H)} mm de alto y ${fmt(D)} de fondo): puede volcar al tirar de una balda o apoyarse en ella.`, 'Fíjala a la pared sí o sí, con dos escuadras o un anclaje antivuelco arriba, o dale más fondo.');
+      else if (H > 1000) add('ojo', `Mide ${fmt(H / 10)} cm de alto: fíjala a la pared.`, 'Una escuadra o un anclaje antivuelco arriba evita sustos, sobre todo con las baldas de arriba cargadas o con niños en casa.');
+      else add('ok', 'Es baja para su fondo: no hay riesgo de que vuelque.');
+      if (state.tipo === 'armario' && t.puertas !== '0' && H > 1000) add('ojo', 'Con las puertas abiertas el peso se va hacia delante.', 'Otra razón para anclarlo a la pared.');
+      break;
+    case 'cajonera':
+      if (!H || !D) break;
+      if (H > 900 || H / D > 1.6) add('ojo', 'Con los cajones abiertos y llenos puede volcar hacia delante.', 'Fíjala a la pared y no abras dos cajones a la vez.');
+      else add('ok', 'Con estas medidas no vuelca al abrir un cajón.');
+      break;
+    case 'banco': {
+      const A = num(t.ancho) - 2 * num(t.vuelo);
+      if (H > 1000) add('ojo', `${fmt(H / 10)} cm de alto es mucho para trabajar de pie.`, 'Lo habitual son 85-95 cm: a la altura de la muñeca con el brazo caído. Prueba la altura con una caja antes de cortar las patas.');
+      if (A > 0 && H / A > 1.5) add('ojo', 'Es alto para lo estrecho que es: puede volcar al empujar de lado.', 'Ensancha la base o baja la altura.');
+      else add('ok', 'La base es ancha: no vuelca al trabajar.');
+      if (num(t.rueda) > 0) add('ojo', 'Con ruedas, el banco se mueve al serrar o cepillar.', 'Pon ruedas con freno (al menos dos) o calzos.');
+      break;
+    }
+    case 'mesa': {
+      const A = Math.min(num(t.largo), num(t.ancho)) - 2 * num(t.vuelo);
+      if (A > 0 && H / A > 1.3) add('ojo', 'Es alta y estrecha: puede volcar si te apoyas en un lado.', 'Ensancha la tapa o pon travesaños bajos.');
+      else add('ok', 'Es estable: la base es ancha para su altura.');
+      break;
+    }
+    case 'taburete': {
+      const b = num(t.asiento) - 2 * num(t.vuelo);
+      if (b > 0 && H / b > 2.2) add('ojo', `Las patas quedan a ${fmt(b)} mm unas de otras para ${fmt(H)} mm de alto: puede volcar al subirte o al balancearte.`, 'Reduce el vuelo del asiento, haz el asiento más grande o bájalo.');
+      else add('ok', 'La base es ancha para su altura.');
+      break;
+    }
+  }
+  return out;
+}
+function revisionDiseno(ctx) {
+  const out = [], add = (nivel, txt, det) => out.push({ nivel, txt, det });
+  const T = TEMPLATES[state.tipo], usados = state.mats.filter(m => state.pieces.some(p => p.mat === m.id && num(p.cant) > 0));
+  if (!state.pieces.some(p => num(p.cant) > 0)) { add('ojo', 'Aún no hay piezas.', 'Genera las piezas de la plantilla o añádelas a mano.'); return out; }
+  if (T && state.tpl) T.build(state.tpl).errors.forEach(e => add('mal', e));
+  if (ctx.noCaben.length) ctx.noCaben.forEach(x => add('mal', x.txt, esPalet(x.m) ? 'Un palet europeo da tablas de 1200 mm (unos 1100 útiles): acorta la pieza, empálmala o hazla con listón o tablero de tienda.' : x.m.tipo === 'tablero' ? 'Divide la pieza, quita «veta a lo largo» si no importa o elige un tablero más grande.' : 'Divide la pieza o elige una barra más larga.'));
+  else add('ok', 'Todas las piezas caben en sus tableros y barras.');
+  const sinAncho = state.pieces.filter(p => num(p.cant) > 0 && (matById(p.mat) || {}).tipo === 'tablero' && !(num(p.ancho) > 0));
+  if (sinAncho.length) add('mal', `Falta el ancho de ${sinAncho.map(p => '«' + p.nombre + '»').join(', ')}.`, 'Son piezas de tablero: sin el ancho no entran en el plan de corte.');
+  const lista = baldasCarga(), obj = num(state.cargaObj) || CARGA_TIPICA[state.tipo] || CARGA_TIPICA.libre;
+  let okB = 0;
+  lista.forEach(x => {
+    const r = resultadoCarga(x, obj);
+    if (!r.ok) add('ojo', `${x.nombre} de ${x.mat} aguanta unos ${kgTxt(r.rep)}: con ${kgTxt(obj)} se combará.`, r.consejo);
+    else if (PROPS_MADERA[x.fam].fluye && r.rep < obj * 2) add('ojo', `${x.nombre} de ${x.mat} va justa para ${kgTxt(obj)} con peso fijo: la melamina y el DM se comban con los meses.`, 'Pon un apoyo más en medio o sube el grosor.');
+    else okB++;
+  });
+  if (lista.length && okB === lista.length) add('ok', `Las baldas y tapas aguantan ${kgTxt(obj)} sin combarse${state.cargaObj ? '' : ' (peso típico para este mueble; cámbialo en «Peso que aguanta»)'}.`);
+  vuelcoDe().forEach(x => out.push(x));
+  const sinPrecio = usados.filter(m => !ofertaActiva(m) && (m.precio === '' || m.precio == null) && !(m.tipo === 'unidad' && tengo(claveUnidad(m))));
+  if (sinPrecio.length) add('ojo', `Sin precio: ${sinPrecio.map(m => m.nombre).join(', ')}.`, 'El coste total sale corto: escribe el precio en Materiales.');
+  else add('ok', 'Todos los materiales tienen precio.');
+  if (usados.some(esPalet)) add('ojo', 'Usas madera de palet: busca el sello HT, evita los MB y cuenta con un 20 % más de tablas.', 'Tienes los consejos en Materiales.');
+  const veta = state.pieces.filter(p => p.veta && num(p.cant) > 0 && (matById(p.mat) || {}).tipo === 'tablero').length;
+  if (veta) add('ok', `${veta} ${veta === 1 ? 'pieza lleva' : 'piezas llevan'} la veta a lo largo: no se giran en el plan de corte.`);
+  return out;
+}
+let revisionUltima = [];
+function renderRevision(ctx) {
+  const r = revisionDiseno(ctx), mal = r.filter(x => x.nivel === 'mal').length, ojo = r.filter(x => x.nivel === 'ojo').length;
+  revisionUltima = r;
+  const orden = { mal: 0, ojo: 1, ok: 2 };
+  $('#revisar').innerHTML = `<p class="rev-res">${mal ? `${mal} ${mal === 1 ? 'cosa que corregir' : 'cosas que corregir'}${ojo ? ` y ${ojo} que mirar` : ''}.` : ojo ? `Todo cabe. ${ojo} ${ojo === 1 ? 'cosa que conviene mirar' : 'cosas que conviene mirar'}.` : 'Todo en orden: puedes ir a comprar.'}</p>
+    <ul class="rev">${[...r].sort((a, b) => orden[a.nivel] - orden[b.nivel]).map(x => `<li class="${x.nivel}"><span>${esc(x.txt)}${x.det && x.nivel !== 'ok' ? `<span class="hint">${esc(x.det)}</span>` : ''}</span></li>`).join('')}</ul>`;
+  if (mal || ojo) $('#alerts').insertAdjacentHTML('beforeend', `<p class="hint warn">Antes de comprar, mira ${mal + ojo === 1 ? 'un aviso' : `${mal + ojo} avisos`} en «Comprobar antes de comprar» (Diseño).</p>`);
+}
+
+/* ---------- Herramientas ---------- */
+// Las que ya tienes valen para todos los proyectos: store.herramientas = { id: nombre }.
+const herrTaller = () => (store.herramientas = store.herramientas && typeof store.herramientas === 'object' && !Array.isArray(store.herramientas) ? store.herramientas : {});
+const tengoHerr = (id) => !!(store && herrTaller()[id]);
+function herramientasDe(mont, acab) {
+  const H = [], add = (id, nombre, por) => { const x = H.find(h => h.id === id); if (x) { if (!x.por.includes(por)) x.por.push(por); } else H.push({ id, nombre, por: [por] }); };
+  const usados = state.pieces.filter(p => num(p.cant) > 0); if (!usados.length) return H;
+  let nb = 0, nt = 0, canto = false, polvo = false, palet = false;
+  usados.forEach(p => {
+    const m = matById(p.mat); if (!m) return;
+    if (esPalet(m)) palet = true;
+    if (m.tipo === 'barra') nb++;
+    else if (m.tipo === 'tablero') { nt++; if (num(p.cantoL) + num(p.cantoA) > 0) canto = true; if (/\b(dm|mdf|hdf)\b|melamin|aglomerad/i.test(m.nombre)) polvo = true; }
+  });
+  const hay = (re) => state.mats.some(m => m.tipo === 'unidad' && re.test(m.nombre) && usados.some(p => p.mat === m.id));
+  add('medir', 'Metro, escuadra y lápiz', 'medir y marcar');
+  if (nb) add('ingletadora', 'Ingletadora o serrucho con caja de ingletes', palet ? 'cortar las tablas y los listones' : 'cortar los listones');
+  if (nt) { if (state.corteTienda) add('calar', 'Sierra de calar', 'algún ajuste: los tableros te los cortan en la tienda'); else add('circular', 'Sierra circular con guía o carril', 'cortar el tablero recto'); }
+  const lista = mont ? mont.lista : [];
+  const torn = lista.filter(x => x.tipo === 'tornillo');
+  if (torn.length || !mont || hay(/bisagra|gu[ií]a|tirador|rueda/i)) add('taladro', 'Taladro atornillador con puntas de atornillar', 'atornillar');
+  torn.forEach(x => { const d = Math.max(2, Math.round(num(x.d) * 1.3) / 2); add('broca' + d, `Broca para madera de ${dTxt(d)} mm y avellanador`, `agujero guía de los tornillos ${x.medida}`); });
+  lista.filter(x => x.tipo === 'espiga').forEach(x => add('espiga' + x.d, `Broca de ${dTxt(x.d)} mm con tope y plantilla para espigas`, `espigas ${x.medida}`));
+  if (lista.some(x => x.tipo === 'galleta')) add('galletera', 'Engalletadora', 'ranuras para las galletas');
+  if (lista.some(x => x.tipo === 'clavo')) add('martillo', 'Martillo y botador', 'clavar las puntas');
+  if (lista.some(x => x.tipo === 'cola') || palet) add('sargentos', 'Sargentos (al menos 4)', palet ? 'apretar las tablas encoladas' : 'apretar mientras seca la cola');
+  if (canto) add('canto', 'Plancha y cúter de cantos', 'pegar y recortar el canto');
+  if (hay(/bisagra/i) || (state.tipo === 'armario' && state.tpl && state.tpl.puertas !== '0')) add('forstner', 'Broca Forstner de 35 mm', 'cazoletas de las bisagras (plantilla en Cortar)');
+  if (hay(/tirador|pomo|asa/i) || (state.tpl && state.tpl.tirador === 'si')) add('broca5', 'Broca para madera de 5 mm', 'agujeros de los tiradores (plantilla en Cortar)');
+  if (hay(/gu[ií]a/i)) add('nivel', 'Nivel y escuadra', 'poner las guías rectas y a la misma altura');
+  if (hay(/rueda/i)) add('llave', 'Llave de vaso o fija', 'apretar los tirafondos de las ruedas');
+  if (palet) { add('pata', 'Pata de cabra y martillo', 'desclavar las tablas del palet'); add('cepillo', 'Cepillo eléctrico o lijadora de banda', 'igualar el grueso de las tablas de palet'); add('guantes', 'Guantes de trabajo', 'manipular la madera de palet (astillas y clavos)'); }
+  const ac = acab && acab.area > 0 ? acab.ac : null;
+  if (ac && ac.lijar !== 'no') add('lijadora', 'Lijadora orbital (o taco de lijar)', 'lijar antes del acabado');
+  if (ac && ac.tipo === 'aceite') add('trapos', 'Trapos de algodón que no suelten pelo', 'dar el aceite');
+  if (ac && (ac.tipo === 'barniz' || ac.tipo === 'pintura')) add('brocha', 'Brocha y rodillo pequeño', ac.tipo === 'barniz' ? 'barnizar' : 'pintar');
+  if (polvo || (ac && ac.lijar !== 'no') || palet) add('mascarilla', 'Mascarilla FFP2', 'el polvo del lijado y del DM');
+  if (nb || nt) add('epi', 'Gafas de protección y protección para los oídos', 'cortar con máquina');
+  return H;
+}
+function renderHerramientas(mont, acab) {
+  const H = herramientasDe(mont, acab), faltan = H.filter(h => !tengoHerr(h.id));
+  $('#herr').innerHTML = H.length ? `<p class="${faltan.length ? 'hint warn' : 'hint'}">${faltan.length ? `Te ${faltan.length === 1 ? 'falta 1 herramienta' : `faltan ${faltan.length} herramientas`} de ${H.length}.` : `Tienes las ${H.length} herramientas que hacen falta.`}</p>
+    <ul class="herr">${H.map(h => `<li class="${tengoHerr(h.id) ? 'tengo-si' : ''}"><input type="checkbox" id="hr-${esc(h.id)}" data-herr="${esc(h.id)}" data-nombre="${esc(h.nombre)}" ${tengoHerr(h.id) ? 'checked' : ''}><label for="hr-${esc(h.id)}"><span class="h-nom">${esc(h.nombre)}</span><span class="h-por">Para ${esc(h.por.join('; '))}${tengoHerr(h.id) ? ' · la tienes' : ''}</span></label></li>`).join('')}</ul>`
+    : '<p class="hint">Añade piezas para ver qué herramientas hacen falta.</p>';
+}
+$('#herr').addEventListener('change', (e) => {
+  const id = e.target.dataset.herr; if (!id) return;
+  if (e.target.checked) herrTaller()[id] = String(e.target.dataset.nombre || id).slice(0, 120); else delete herrTaller()[id];
+  save(); compute();
+});
+
+/* ---------- Inventario del taller ---------- */
+// Nombre legible de lo marcado con «Ya lo tengo» (claves f|tipo|medida, u|nombre, a|tipo).
+function nombreTengo(k) {
+  const [a, b = '', c = ''] = String(k).split('|');
+  if (a === 'f') return b === 'cola' ? `Cola ${c}`.trim() : `${NOMBRE_FERR[b] || b} ${c}`.trim();
+  if (a === 'u') return b.charAt(0).toUpperCase() + b.slice(1);
+  if (a === 'a') return /^lija\d+$/.test(b) ? `Lija grano ${b.slice(4)}` : (ACABADOS[b] || b);
+  return k;
+}
+function renderInventario() {
+  const ks = Object.keys(tengoTaller()).sort((x, y) => x.localeCompare(y));
+  $('#inv-tengo').innerHTML = ks.length ? `<ul class="inv">${ks.map(k => `<li>${esc(nombreTengo(k))}<button type="button" data-quita-tengo="${esc(k)}" aria-label="Quitar ${esc(nombreTengo(k))} del inventario">Quitar</button></li>`).join('')}</ul>`
+    : '<p class="hint">Nada apuntado. Márcalo con «Ya lo tengo» en «Dónde comprar» (Comprar).</p>';
+  const hs = Object.entries(herrTaller()).sort((x, y) => String(x[1]).localeCompare(String(y[1])));
+  $('#inv-herr').innerHTML = hs.length ? `<ul class="inv">${hs.map(([id, n]) => `<li>${esc(typeof n === 'string' ? n : id)}<button type="button" data-quita-herr="${esc(id)}" aria-label="Quitar ${esc(typeof n === 'string' ? n : id)} del inventario">Quitar</button></li>`).join('')}</ul>`
+    : '<p class="hint">Ninguna apuntada. Márcalas en «Herramientas» (Comprar).</p>';
+}
+$('#retales-card').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-quita-tengo]'), h = e.target.closest('[data-quita-herr]');
+  if (t) delete tengoTaller()[t.dataset.quitaTengo]; else if (h) delete herrTaller()[h.dataset.quitaHerr]; else return;
+  save(); renderMontaje(); compute();
+});
+
+/* ---------- Plantillas a tamaño real ---------- */
+// Se dibujan en milímetros (viewBox en mm y ancho en mm), así salen 1:1 al imprimir al 100 %.
+const PL_KEY = 'despiece-plantilla-v1';
+const PL_TIPOS = { bisagra: 'Bisagras de cazoleta', tirador: 'Tiradores', esquina: 'Esquina redondeada', angulo: 'Ángulo o inglete' };
+const PL_CAMPOS = {
+  bisagra: [['bDist', 'Del borde de arriba (o de abajo) de la puerta al centro de la cazoleta', 100], ['bCanto', 'Del canto de la puerta al centro de la cazoleta', 22], ['bDiam', 'Diámetro de la cazoleta', 35], ['bPlaca', 'Placa en el lateral: del canto delantero a los agujeros', 37], ['bSep', 'Placa: distancia entre los dos agujeros', 32]],
+  tirador: [['tEje', 'Distancia entre ejes (0 = pomo, un agujero)', 128], ['tBorde', 'Del borde de arriba del frente a los agujeros (0 = centrado en alto)', 40], ['tFrente', 'Ancho del frente o la puerta', 400], ['tBroca', 'Diámetro de la broca', 5]],
+  esquina: [['eR', 'Radio de la curva (hasta 180 mm)', 50]],
+  angulo: [['aGrados', 'Ángulo en grados (45 = inglete)', 45], ['aLado', 'Largo de la base', 150]],
+};
+const plCfg = (() => { let c = {}; try { c = JSON.parse(localStorage.getItem(PL_KEY)) || {}; } catch (e) {} if (!PL_TIPOS[c.tipo]) c.tipo = 'bisagra'; Object.values(PL_CAMPOS).flat().forEach(([k, , d]) => { if (!(num(c[k]) >= 0) || c[k] === '' || c[k] == null) c[k] = d; }); return c; })();
+const guardarPl = () => { try { localStorage.setItem(PL_KEY, JSON.stringify(plCfg)); } catch (e) {} };
+const mmTxt = (n) => (Math.round(n * 10) / 10).toLocaleString('es-ES');
+// Punto de taladro: círculo del diámetro, cruz y un punto en el centro para el punzón.
+const taladro = (x, y, d) => `<circle cx="${x}" cy="${y}" r="${d / 2}" fill="none" stroke="#1c2422" stroke-width=".35"/><line x1="${x - d / 2 - 4}" y1="${y}" x2="${x + d / 2 + 4}" y2="${y}" stroke="#1c2422" stroke-width=".2"/><line x1="${x}" y1="${y - d / 2 - 4}" x2="${x}" y2="${y + d / 2 + 4}" stroke="#1c2422" stroke-width=".2"/><circle cx="${x}" cy="${y}" r=".6" fill="#1c2422"/>`;
+const txtMm = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 3.2}" ${o.anchor ? `text-anchor="${o.anchor}"` : ''} ${o.rot ? `transform="rotate(${o.rot} ${x} ${y})"` : ''} ${o.bold ? 'font-weight="700"' : ''}>${esc(t)}</text>`;
+const canto = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1c2422" stroke-width="1"/>`;
+const cotaH = (x1, x2, y, t) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#5d6965" stroke-width=".2" marker-start="url(#fl)" marker-end="url(#fl)"/>${txtMm((x1 + x2) / 2, y - 1.2, t, { anchor: 'middle', fs: 2.8 })}`;
+const cotaV = (x, y1, y2, t) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#5d6965" stroke-width=".2" marker-start="url(#fl)" marker-end="url(#fl)"/>${txtMm(x - 1.2, (y1 + y2) / 2, t, { anchor: 'middle', fs: 2.8, rot: -90 })}`;
+// Barra de control de 10 cm.
+const regla = (x, y) => `<rect x="${x}" y="${y}" width="100" height="4" fill="none" stroke="#1c2422" stroke-width=".3"/>${Array.from({ length: 11 }, (_, i) => `<line x1="${x + i * 10}" y1="${y}" x2="${x + i * 10}" y2="${y + (i % 5 ? 2 : 4)}" stroke="#1c2422" stroke-width=".25"/>`).join('')}${txtMm(x, y + 8, 'Esta barra debe medir 10 cm', { fs: 3 })}`;
+function plantillaSVG(c) {
+  let w, h, d = '', titulo, nota;
+  if (c.tipo === 'bisagra') {
+    const dist = num(c.bDist), cc = num(c.bCanto), D = Math.max(5, num(c.bDiam)), pl = num(c.bPlaca), sep = num(c.bSep);
+    const hP = Math.max(dist + D / 2 + 25, 60), wP = Math.max(cc + D / 2 + 20, 55), wL = Math.max(pl + 20, 55), x2 = wP + 18;
+    w = x2 + wL + 2; h = hP + 22;
+    titulo = 'Bisagras de cazoleta';
+    nota = 'Recorta cada plantilla por la línea fina y apoya las dos líneas gruesas en los cantos. La de la puerta vale para arriba y, dándole la vuelta, para abajo. En el lateral, si la puerta no queda a ras del borde de arriba, desplaza la plantilla lo mismo.';
+    d += `<rect x="0" y="12" width="${wP}" height="${hP}" fill="none" stroke="#9aa7a2" stroke-width=".2" stroke-dasharray="2 1.5"/>${canto(0, 12, wP, 12)}${canto(0, 12, 0, 12 + hP)}`;
+    d += txtMm(2, 8, 'PUERTA (cara de dentro)', { bold: true }) + txtMm(wP / 2, 16, 'canto de arriba', { anchor: 'middle', fs: 2.6 }) + txtMm(3.5, 12 + hP / 2 + 18, 'canto de las bisagras', { fs: 2.6, rot: -90 });
+    d += taladro(cc, 12 + dist, D) + cotaH(0, cc, 12 + dist - D / 2 - 6, `${mmTxt(cc)} mm`) + cotaV(cc + D / 2 + 6, 12, 12 + dist, `${mmTxt(dist)} mm`) + txtMm(cc, 12 + dist + D / 2 + 5, `Ø ${mmTxt(D)} · 12-13 mm de hondo`, { anchor: 'middle', fs: 2.6 });
+    d += `<rect x="${x2}" y="12" width="${wL}" height="${hP}" fill="none" stroke="#9aa7a2" stroke-width=".2" stroke-dasharray="2 1.5"/>${canto(x2, 12, x2 + wL, 12)}${canto(x2, 12, x2, 12 + hP)}`;
+    d += txtMm(x2 + 2, 8, 'LATERAL (cara de dentro)', { bold: true }) + txtMm(x2 + wL / 2, 16, 'borde de arriba', { anchor: 'middle', fs: 2.6 }) + txtMm(x2 + 3.5, 12 + hP / 2 + 18, 'canto delantero', { fs: 2.6, rot: -90 });
+    d += taladro(x2 + pl, 12 + dist - sep / 2, 3) + taladro(x2 + pl, 12 + dist + sep / 2, 3) + cotaH(x2, x2 + pl, 12 + dist - sep / 2 - 8, `${mmTxt(pl)} mm`) + cotaV(x2 + pl + 8, 12 + dist - sep / 2, 12 + dist + sep / 2, `${mmTxt(sep)}`);
+  } else if (c.tipo === 'tirador') {
+    const e = num(c.tEje), b = num(c.tBorde), F = num(c.tFrente), br = Math.max(2, num(c.tBroca));
+    w = Math.max(e + 50, 90); h = b > 0 ? Math.max(b + 30, 55) : 60;
+    const y = b > 0 ? b + 10 : h / 2 + 5, cx = w / 2;
+    titulo = e > 0 ? `Tirador de ${mmTxt(e)} mm entre ejes` : 'Pomo';
+    nota = `Marca el centro del frente${F > 0 ? ` (a ${mmTxt(F / 2)} mm de cada lado)` : ''} y pon encima la línea de puntos del centro.${b > 0 ? ' Apoya la línea gruesa en el borde de arriba.' : ' Pon la línea de puntos horizontal a media altura del frente.'} Taladra de fuera hacia dentro con un taco de madera detrás para que no astille.`;
+    d += `<rect x="0" y="10" width="${w}" height="${h - 10}" fill="none" stroke="#9aa7a2" stroke-width=".2" stroke-dasharray="2 1.5"/>`;
+    if (b > 0) d += canto(0, 10, w, 10) + txtMm(w / 2, 14, 'borde de arriba del frente', { anchor: 'middle', fs: 2.6 }) + cotaV(cx + (e > 0 ? e / 2 : 0) + 10, 10, y, `${mmTxt(b)} mm`);
+    else d += `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="#5d6965" stroke-width=".25" stroke-dasharray="3 2"/>` + txtMm(2, y - 2, 'media altura', { fs: 2.6 });
+    d += `<line x1="${cx}" y1="10" x2="${cx}" y2="${h}" stroke="#5d6965" stroke-width=".25" stroke-dasharray="3 2"/>` + txtMm(cx + 1.5, h - 2, 'centro del frente', { fs: 2.6 });
+    if (e > 0) d += taladro(cx - e / 2, y, br) + taladro(cx + e / 2, y, br) + cotaH(cx - e / 2, cx + e / 2, y - br / 2 - 6, `${mmTxt(e)} mm`);
+    else d += taladro(cx, y, br);
+  } else if (c.tipo === 'esquina') {
+    const R = Math.max(5, Math.min(180, num(c.eR))), L = R + 25;
+    w = L + 2; h = L + 14;
+    titulo = `Esquina redondeada de ${mmTxt(R)} mm de radio`;
+    nota = 'Recorta por la curva, apoya las dos líneas gruesas en los cantos de la pieza y marca la curva con el lápiz. Corta por fuera de la línea con la sierra de calar y lija hasta la línea.';
+    const o = 12;
+    d += `<path d="M0 ${o} L${R} ${o} A${R} ${R} 0 0 0 0 ${o + R} Z" fill="#eceff0"/>`;
+    d += canto(R, o, L, o) + canto(0, o + R, 0, o + L) + `<path d="M${R} ${o} A${R} ${R} 0 0 0 0 ${o + R}" fill="none" stroke="#1c2422" stroke-width=".5"/>`;
+    d += `<line x1="0" y1="${o}" x2="${R}" y2="${o}" stroke="#9aa7a2" stroke-width=".2" stroke-dasharray="2 1.5"/><line x1="0" y1="${o}" x2="0" y2="${o + R}" stroke="#9aa7a2" stroke-width=".2" stroke-dasharray="2 1.5"/>`;
+    d += `<circle cx="${R}" cy="${o + R}" r=".6" fill="#1c2422"/>` + txtMm(R + 2, o + R + 4, 'centro', { fs: 2.6 }) + txtMm(R * .25, o + R * .4, 'se quita', { fs: 2.6 }) + txtMm(R + 4, o + 4, 'canto', { fs: 2.6 }) + txtMm(3.5, o + R + 12, 'canto', { fs: 2.6, rot: -90 });
+    d += cotaH(0, R, o - 4, `R ${mmTxt(R)} mm`);
+  } else {
+    const a = Math.max(5, Math.min(85, num(c.aGrados))), rad = a * Math.PI / 180;
+    let L = Math.max(40, Math.min(180, num(c.aLado))); if (L * Math.tan(rad) > 220) L = 220 / Math.tan(rad);
+    const alto = L * Math.tan(rad), x0 = 4, y0 = 10 + alto;
+    w = L + 20; h = alto + 24;
+    titulo = a === 45 ? 'Inglete a 45°' : `Ángulo de ${mmTxt(a)}°`;
+    nota = `Apoya la base sobre el canto de la pieza y marca por la línea inclinada: ese corte forma ${mmTxt(a)}° con el canto (${mmTxt(90 - a)}° con la escuadra). Sirve para ajustar la ingletadora o marcar a mano.`;
+    d += `<path d="M${x0} ${y0} L${x0 + L} ${y0} L${x0 + L} ${y0 - alto} Z" fill="#f3d9a4" stroke="#1c2422" stroke-width=".4"/>` + canto(x0, y0, x0 + L, y0);
+    const r = Math.min(30, L / 3); d += `<path d="M${x0 + r} ${y0} A${r} ${r} 0 0 0 ${x0 + r * Math.cos(rad)} ${y0 - r * Math.sin(rad)}" fill="none" stroke="#1c2422" stroke-width=".3"/>` + txtMm(x0 + r + 3, y0 - 3, `${mmTxt(a)}°`, { fs: 4, bold: true });
+    d += txtMm(x0 + L / 2, y0 + 5, 'base: apóyala en el canto', { anchor: 'middle', fs: 2.8 }) + txtMm(x0 + L - 3, y0 - alto / 2, `${mmTxt(90 - a)}°`, { anchor: 'end', fs: 3 });
+  }
+  const H = h + 18; w = Math.max(w, 102);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(1)}mm" height="${H.toFixed(1)}mm" viewBox="0 0 ${w.toFixed(1)} ${H.toFixed(1)}"><defs><marker id="fl" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="2.4" markerHeight="2.4" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6 z" fill="#5d6965"/></marker></defs>${d}${regla(0, h + 6)}</svg>`;
+  return { svg, titulo, nota, w, h: H };
+}
+function renderPlantillas() {
+  const c = plCfg, campos = PL_CAMPOS[c.tipo];
+  if (!$('#pl-campos').contains(document.activeElement)) {
+    $('#pl-campos').innerHTML = `<div><label class="small" for="pl-tipo">Plantilla</label><select id="pl-tipo" data-pl="tipo">${Object.entries(PL_TIPOS).map(([k, n]) => `<option value="${k}" ${k === c.tipo ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` +
+      campos.map(([k, l]) => `<div><label class="small" for="pl-${k}">${l} (mm${k === 'aGrados' ? ' → grados' : ''})</label><input id="pl-${k}" data-pl="${k}" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(c[k])}"></div>`).join('');
+  }
+  const r = plantillaSVG(c);
+  $('#pl-vista').innerHTML = `<p class="hint"><b>${esc(r.titulo)}</b> · ${mmTxt(r.w)} × ${mmTxt(r.h)} mm. ${esc(r.nota)}</p>${r.svg.replace(/width="[\d.]+mm" height="[\d.]+mm"/, `width="${Math.min(100, r.w / 1.9)}%"`)}`;
+}
+$('#pl-campos').addEventListener('input', (e) => {
+  const k = e.target.dataset.pl; if (!k) return;
+  plCfg[k] = k === 'tipo' ? e.target.value : num(e.target.value); guardarPl();
+  if (k === 'tipo') { e.target.blur(); }
+  renderPlantillas();
+});
+$('#pl-imprimir').addEventListener('click', () => {
+  const r = plantillaSVG(plCfg);
+  $('#plantilla-imp').innerHTML = `<p><b>${esc(r.titulo)}</b> — ${esc(state.nombre || '')}</p><p>${esc(r.nota)}</p><p>Imprime al 100 % («Tamaño real», sin «Ajustar a la página») y comprueba la barra de 10 cm con una regla.</p>${r.svg}`;
+  imprimir('plantilla-print');
+});
+
+/* ---------- Diario del proyecto ---------- */
+const diarioDe = (p) => (p.diario = Array.isArray(p.diario) ? p.diario : []);
+let fotoDiario = null, diarioFirma = '', borrarDiario = null;
+// La foto se reduce a 1024 px y JPEG para que quepa en el almacenamiento del navegador.
+async function reducirFoto(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try {
+    await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
+    const k = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return cv.toDataURL('image/jpeg', 0.7);
+  } finally { URL.revokeObjectURL(url); }
+}
+const msgDiario = (t) => { $('#di-msg').textContent = t; setTimeout(() => { if ($('#di-msg').textContent === t) $('#di-msg').textContent = ''; }, 5000); };
+function renderDiario(tiempo = tiempoUlt) {
+  const d = diarioDe(state), gasto = d.reduce((a, x) => a + num(x.gasto), 0), horas = d.reduce((a, x) => a + num(x.horas), 0);
+  const c = costeProyecto, prevH = tiempo && tiempo.min ? tiempo.min / 60 : 0;
+  const dif = (real, prev, f) => prev > 0 && real > 0 ? `<div class="k">${real > prev ? `${f(real - prev)} más de lo previsto` : real < prev ? `${f(prev - real)} menos de lo previsto` : 'justo lo previsto'}</div>` : '';
+  const hTxt2 = (x) => (Math.round(x * 4) / 4).toLocaleString('es-ES') + ' h';
+  $('#diario-resumen').innerHTML = `<div class="tiles">
+    <div class="tile"><div class="v">${c.anyCost ? eur(c.cost) : '—'}</div><div class="k">coste previsto</div></div>
+    <div class="tile"><div class="v">${eur(gasto)}</div><div class="k">gastado de verdad</div>${c.anyCost ? dif(gasto, c.cost, eur) : ''}</div>
+    <div class="tile"><div class="v">${prevH ? '≈ ' + horasTxt(prevH * 60) : '—'}</div><div class="k">tiempo previsto</div></div>
+    <div class="tile"><div class="v">${hTxt2(horas)}</div><div class="k">trabajadas</div>${dif(horas, prevH, hTxt2)}</div></div>`;
+  if (!$('#di-fecha').value) $('#di-fecha').value = hoyISO();
+  const firma = state.id + '|' + d.map(x => x.id).join(',') + '|' + borrarDiario;
+  if (firma === diarioFirma) return;
+  diarioFirma = firma;
+  const fFecha = (iso) => { const f = deISO(iso); return f ? f.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+  $('#diario').innerHTML = d.length ? [...d].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).map(x => `<div class="di-ent">
+      <div class="di-cab"><b>${esc(fFecha(x.fecha))}</b>${num(x.gasto) ? ` · ${eur(num(x.gasto))}` : ''}${num(x.horas) ? ` · ${(num(x.horas)).toLocaleString('es-ES')} h` : ''}</div>
+      <button type="button" class="icon" data-di-del="${esc(x.id)}" aria-label="Borrar esta entrada">${borrarDiario === x.id ? '¿Borrar?' : '✕'}</button>
+      ${x.texto ? `<p>${esc(x.texto)}</p>` : ''}${x.foto ? `<img src="${esc(x.foto)}" alt="Foto del ${esc(fFecha(x.fecha))}" loading="lazy">` : ''}</div>`).join('')
+    : '<p class="hint">Aún no has apuntado nada.</p>';
+}
+$('#di-foto').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { fotoDiario = await reducirFoto(f); $('#di-foto-txt').textContent = `Foto lista (${Math.round(fotoDiario.length * 0.75 / 1024)} KB)`; }
+  catch (err) { fotoDiario = null; $('#di-foto-txt').textContent = 'No he podido abrir esa foto.'; }
+});
+$('#di-add').addEventListener('click', () => {
+  const texto = $('#di-texto').value.trim().slice(0, 2000), gasto = Math.max(0, num($('#di-gasto').value)), horas = Math.max(0, num($('#di-horas').value));
+  if (!texto && !gasto && !horas && !fotoDiario) { msgDiario('Escribe una nota, un gasto, las horas o añade una foto.'); return; }
+  const ent = { id: nid(), fecha: /^\d{4}-\d{2}-\d{2}$/.test($('#di-fecha').value) ? $('#di-fecha').value : hoyISO(), texto, gasto, horas };
+  if (fotoDiario) ent.foto = fotoDiario;
+  diarioDe(state).push(ent);
+  let ok = save();
+  if (!ok && ent.foto) { delete ent.foto; ok = save(); msgDiario(ok ? 'Apuntado, pero sin la foto: no queda sitio en este navegador. Descarga una copia y borra fotos viejas.' : 'No se ha podido guardar.'); }
+  else msgDiario(ok ? 'Apuntado.' : 'No se ha podido guardar: el navegador no deja más espacio.');
+  if (!ok) diarioDe(state).pop();
+  $('#di-texto').value = ''; $('#di-gasto').value = ''; $('#di-horas').value = ''; fotoDiario = null; $('#di-foto-txt').textContent = '';
+  compute();
+});
+$('#diario').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-di-del]'); if (!b) return;
+  const id = b.dataset.diDel;
+  if (borrarDiario !== id) { borrarDiario = id; renderDiario(); setTimeout(() => { if (borrarDiario === id) { borrarDiario = null; renderDiario(); } }, 3500); return; }
+  borrarDiario = null; state.diario = diarioDe(state).filter(x => x.id !== id); save(); compute();
+});
+
+/* ---------- Historial de precios ---------- */
+// prices.json guarda en cada producto «historial»: [[fecha, precio], …]. Lo rellena la acción de GitHub al cambiar un precio.
+function historialDe(o) {
+  const h = Array.isArray(o && o.historial) ? o.historial.filter(x => Array.isArray(x) && x.length >= 2 && num(x[1]) >= 0).map(x => [String(x[0]), num(x[1])]) : [];
+  if (!h.length && o) { if (o.precio_anterior != null) h.push(['', num(o.precio_anterior)]); h.push([o.comprobado || '', num(o.precio)]); }
+  if (h.length && Math.abs(h[h.length - 1][1] - num(o.precio)) > 0.001) h.push([o.comprobado || '', num(o.precio)]);
+  return h;
+}
+const fechaMes = (iso) => { const f = deISO(iso); return f ? f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : 'antes'; };
+function chispa(h) {
+  if (h.length < 2) return '';
+  const v = h.map(x => x[1]), min = Math.min(...v), max = Math.max(...v), W = 80, H = 22, k = max > min ? (H - 4) / (max - min) : 0;
+  const pts = v.map((p, i) => `${(i * W / (v.length - 1)).toFixed(1)},${(H - 2 - (p - min) * k).toFixed(1)}`).join(' ');
+  return `<svg width="${W}" height="${H}" viewBox="-2 -2 ${W + 4} ${H + 4}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--t-salvia)" stroke-width="1.6"/></svg>`;
+}
+function renderPrecios(mont, acab) {
+  const filas = [], vistos = new Set();
+  const add = (que, o) => { if (!o || !o.url || vistos.has(o.url)) return; vistos.add(o.url); filas.push({ que, o, h: historialDe(o) }); };
+  state.mats.forEach(m => { if (state.pieces.some(p => p.mat === m.id && num(p.cant) > 0)) add(m.nombre, ofertaActiva(m)); });
+  (mont ? mont.lista : []).forEach(x => { if (x.pack) add(x.tipo === 'cola' ? 'Cola' : `${NOMBRE_FERR[x.tipo]} ${x.medida}`, x.pack.o); });
+  (acab ? acab.lineas : []).forEach(x => { if (x.pack) add(x.nombre.split(':')[0], x.pack.o); });
+  if (!filas.length) { $('#precios').innerHTML = '<p class="hint">Este proyecto aún no compra nada con precio de tienda.</p>'; return; }
+  const cambio = (h) => { if (h.length < 2) return ''; const a = h[0][1], b = h[h.length - 1][1]; if (!a || Math.abs(b - a) < 0.005) return '<span class="hint">igual</span>'; const pc = Math.round(100 * (b - a) / a); return b < a ? `<span class="carga-ok">▼ ${pc} %</span>` : `<span class="carga-no">▲ +${pc} %</span>`; };
+  filas.sort((x, y) => (y.h.length > 1) - (x.h.length > 1));
+  $('#precios').innerHTML = `<table class="prev"><thead><tr><th>Producto</th><th style="text-align:right">Ahora</th><th style="text-align:right">Cambio</th></tr></thead><tbody>${filas.map(f => `<tr><td>${esc(f.que)}<div class="hint">${fichaHTML(f.o, `${esc(f.o.tienda)} · ${esc(f.o.producto)}`)}</div><div class="hint">${f.h.map(x => `${esc(fechaMes(x[0]))}: ${eurTxt(x[1])}`).join(' → ')}</div>${chispa(f.h)}</td><td class="n">${eurTxt(num(f.o.precio))}</td><td class="n">${cambio(f.h) || '<span class="hint">sin cambios</span>'}</td></tr>`).join('')}</tbody></table>
+    <p class="hint">Para que te avise por Telegram cuando baje algo, cambia el precio en prices.json (como en la revisión semanal): la acción apunta el cambio aquí y te manda el aviso.</p>`;
+}
+
+/* ---------- Modo manos libres: leer en voz alta el siguiente corte o paso ---------- */
+const VOZ = { on: false, oir: false, rec: null, actual: null };
+const vozDisponible = 'speechSynthesis' in window;
+const RecVoz = window.SpeechRecognition || window.webkitSpeechRecognition;
+const medidaVoz = (x, m) => m.tipo === 'tablero' ? `${fmt(num(x.largo))} por ${fmt(num(x.ancho))}` : m.tipo === 'unidad' ? '' : `${fmt(num(x.largo))} milímetros`;
+// Lo siguiente que falta: en Cortar, la primera pieza sin cortar del todo; en Montar, el primer paso sin hacer y luego las piezas.
+function siguienteTaller() {
+  const tl = tallerDe(state);
+  if (tallerTab === 'cortar') {
+    for (const m of state.mats.filter(m => m.tipo !== 'unidad')) for (const x of state.pieces.filter(y => y.mat === m.id && num(y.cant) > 0)) {
+      const n = Math.floor(num(x.cant)), c = Math.min(n, num(tl.cort[x.id]));
+      if (c < n) {
+        const k = esPalet(m) ? tablasDe(x, m) : 0;
+        return { act: 'c:' + x.id, txt: `${x.nombre || 'Pieza'}: ${medidaVoz(x, m)}${k > 1 ? `, de ${k} tablas encoladas` : ''}, de ${m.nombre.replace(/×/g, ' por ')}. Llevas ${c} de ${n}.` };
+      }
+    }
+    return null;
+  }
+  const mont = montajeDe(state.tipo, state.tpl || {});
+  if (mont) for (let i = 0; i < mont.pasos.length; i++) if (!tl.pasos[i]) return { act: 'p:' + i, txt: `Paso ${i + 1}: ${mont.pasos[i]}` };
+  for (const x of state.pieces.filter(y => num(y.cant) > 0)) if (!tl.mont[x.id]) return { act: 'm:' + x.id, txt: `Monta ${x.nombre || 'la pieza'}, ${fmt(num(x.cant))} ${num(x.cant) === 1 ? 'pieza' : 'piezas'}.` };
+  return null;
+}
+function decir(t) {
+  if (!vozDisponible) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(t).replace(/×/g, ' por ').replace(/(\d)\.(\d{3})/g, '$1$2'));
+  u.lang = 'es-ES'; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+function vozSiguiente(hablar = true) {
+  if (!VOZ.on) return;
+  const s = siguienteTaller(); VOZ.actual = s;
+  const t = s ? (tallerTab === 'cortar' ? 'Siguiente corte. ' : '') + s.txt : (tallerTab === 'cortar' ? 'Ya está todo cortado. Pasa a Montar.' : 'Montaje terminado. Buen trabajo.');
+  $('#voz-txt').textContent = t;
+  document.querySelectorAll('#taller-lista .tpz.actual').forEach(el => el.classList.remove('actual'));
+  if (s) { const b = document.querySelector(`#taller-lista [data-act="${CSS.escape(s.act)}"]`); if (b) { b.closest('.tpz').classList.add('actual'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+  if (hablar) decir(t);
+}
+function vozHecho() {
+  const s = VOZ.actual; if (!s) { vozSiguiente(); return; }
+  const b = document.querySelector(`#taller-lista [data-act="${CSS.escape(s.act)}"]`); if (b) b.click();
+}
+function vozAtras() {
+  const tl = tallerDe(state);
+  if (tallerTab === 'cortar') { const id = Object.keys(tl.cort).reverse().find(k => num(tl.cort[k]) > 0); if (id) { tl.cort[id] = num(tl.cort[id]) - 1; save(); renderTaller(); } }
+  else { const ks = Object.keys(tl.pasos).map(Number).sort((a, b) => b - a); if (ks.length) { delete tl.pasos[ks[0]]; save(); renderTaller(); } }
+  vozSiguiente();
+}
+function escuchar(on) {
+  VOZ.oir = on && !!RecVoz; $('#voz-oir').setAttribute('aria-pressed', String(VOZ.oir));
+  if (!VOZ.oir) { if (VOZ.rec) { const r = VOZ.rec; VOZ.rec = null; try { r.stop(); } catch (e) {} } return; }
+  const r = new RecVoz(); VOZ.rec = r; r.lang = 'es-ES'; r.continuous = true; r.interimResults = false;
+  r.onresult = (ev) => {
+    if (vozDisponible && speechSynthesis.speaking) return;
+    const t = ev.results[ev.results.length - 1][0].transcript.toLowerCase();
+    if (/\b(hecho|listo|cortad[oa]|vale|siguiente|ok)\b/.test(t)) vozHecho();
+    else if (/\b(repite|otra vez|qué|repetir)\b/.test(t)) vozSiguiente();
+    else if (/\b(atrás|deshacer|deshaz)\b/.test(t)) vozAtras();
+    else if (/\b(para|silencio|calla|basta)\b/.test(t)) { speechSynthesis.cancel(); escuchar(false); }
+  };
+  r.onerror = (ev) => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { $('#voz-ayuda').textContent = 'El navegador no deja usar el micrófono: usa los botones.'; escuchar(false); } };
+  r.onend = () => { if (VOZ.rec === r && VOZ.oir && !$('#taller').hidden) { try { r.start(); } catch (e) {} } };
+  try { r.start(); } catch (e) { escuchar(false); }
+}
+function manosLibres(on) {
+  VOZ.on = on && vozDisponible;
+  $('#voz-btn').setAttribute('aria-pressed', String(VOZ.on)); $('#voz-bar').hidden = !VOZ.on; $('#voz-oir').hidden = !VOZ.on || !RecVoz;
+  $('#voz-ayuda').textContent = RecVoz ? 'Con «Órdenes de voz» puedes decir «hecho», «repite», «atrás» o «para».' : 'Este navegador no entiende órdenes de voz: usa los botones (en Android, con Chrome, sí funcionan).';
+  if (VOZ.on) vozSiguiente(); else { if (vozDisponible) speechSynthesis.cancel(); escuchar(false); document.querySelectorAll('#taller-lista .tpz.actual').forEach(el => el.classList.remove('actual')); }
+}
+if (!vozDisponible) $('#voz-btn').hidden = true;
+$('#voz-btn').addEventListener('click', () => manosLibres(!VOZ.on));
+$('#voz-oir').addEventListener('click', () => escuchar(!VOZ.oir));
+$('#voz-hecho').addEventListener('click', vozHecho);
+$('#voz-rep').addEventListener('click', () => vozSiguiente());
+$('#voz-atras').addEventListener('click', vozAtras);
+// Al marcar una pieza o cambiar de pestaña en el modo taller, lee lo siguiente.
+$('#taller-lista').addEventListener('click', (e) => { if (VOZ.on && e.target.closest('[data-act],[data-menos]')) setTimeout(() => vozSiguiente(), 0); });
+document.querySelector('.taller-tabs').addEventListener('click', (e) => { if (VOZ.on && e.target.closest('[data-tab]')) setTimeout(() => vozSiguiente(), 0); });
+
+/* ---------- Lo nuevo se pinta tras cada cálculo ---------- */
+let tiempoUlt = null;
+function renderExtras(ctx) {
+  tiempoUlt = ctx.tiempo;
+  $('#mats-palet').innerHTML = avisoPaletHTML();
+  renderRevision(ctx); renderHerramientas(ctx.mont, ctx.acab); renderInventario(); renderPrecios(ctx.mont, ctx.acab); renderPlantillas(); renderDiario(ctx.tiempo);
+}
 
 /* ---------- Arranque ---------- */
 loadStore();
