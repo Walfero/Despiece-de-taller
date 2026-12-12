@@ -13,7 +13,10 @@
         "nota": "Confirma el precio: la web mostraba también el de una tienda de Canarias.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 12.6]
+        ]
       },
       {
         "id": "pata-leroymerlin-1",
@@ -26,7 +29,10 @@
         "aviso": "Sección distinta: pon 57 en «Grosor de la pata» y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 11.95]
+        ]
       }
     ],
     "trav": [
@@ -42,7 +48,10 @@
         "aviso": "Sección distinta: pon 40 en «Travesaño: grosor» y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 7.9]
+        ]
       },
       {
         "id": "trav-obramat-1",
@@ -55,7 +64,10 @@
         "aviso": "Sección distinta: pon 38 en «Travesaño: grosor» y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 10]
+        ]
       },
       {
         "id": "trav-leroymerlin-2",
@@ -69,7 +81,10 @@
         "aviso": "Sección distinta: pon 34 en «Travesaño: grosor» y 68 en el canto.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 13.23]
+        ]
       }
     ],
     "tapa": [
@@ -85,7 +100,10 @@
         "aviso": "Es de 15 mm: pon 15 en el grosor de la tapa o del tablero, en la plantilla.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 54]
+        ]
       },
       {
         "id": "tapa-leroymerlin-1",
@@ -99,7 +117,10 @@
         "aviso": "Es de 15 mm: pon 15 en el grosor de la tapa o del tablero, en la plantilla.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 55.99]
+        ]
       },
       {
         "id": "tapa-obramat-2",
@@ -112,7 +133,10 @@
         "url": "https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-250x122x1-5cm-10954713.html",
         "precio_anterior": null,
         "comprobado": "2026-12-09",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-09", 44.0]
+        ]
       },
       {
         "id": "tapa-obramat-3",
@@ -125,7 +149,10 @@
         "url": "https://www.obramat.es/productos/tablero-contrachapado-de-acacia-y-eucalipto-250x125x1-2cm-25093732.html",
         "precio_anterior": null,
         "comprobado": "2026-12-09",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-09", 52.0]
+        ]
       },
       {
         "id": "tapa-leroymerlin-4",
@@ -139,7 +166,10 @@
         "nota": "Solo se vende en la web, con envío.",
         "precio_anterior": null,
         "comprobado": "2026-12-09",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-09", 72.56]
+        ]
       },
       {
         "id": "tapa-obramat-5",
@@ -152,7 +182,10 @@
         "url": "https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-250x122x2-1cm-25037812.html",
         "precio_anterior": null,
         "comprobado": "2026-12-09",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-09", 64.0]
+        ]
       },
       {
         "id": "tapa-leroymerlin-6",
@@ -165,7 +198,10 @@
         "url": "https://www.leroymerlin.es/productos/tablero-contrachapado-de-pino-fenolico-uso-interior-exterior-de-21x122x244cm-87617141.html",
         "precio_anterior": null,
         "comprobado": "2026-12-09",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-09", 71.99]
+        ]
       }
     ],
     "balda": [
@@ -182,7 +218,10 @@
         "aviso": "Es de 15 mm: pon 15 en «Balda: grosor».",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 23.89]
+        ]
       },
       {
         "id": "balda-bricodept-1",
@@ -196,7 +235,10 @@
         "nota": "Precio de oferta (normal 39,95 €).",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 33.63]
+        ]
       },
       {
         "id": "balda-bricodept-2",
@@ -210,7 +252,10 @@
         "nota": "Ficha antigua: confirma el precio.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 35.45]
+        ]
       }
     ],
     "rueda": [
@@ -224,7 +269,10 @@
         "aviso": "Mide 98 mm de alto: pon 98 en «Altura de la rueda».",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 10.9]
+        ]
       },
       {
         "id": "rueda-obramat-1",
@@ -235,6 +283,50 @@
         "nota": "Más robusta. Mira su altura en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-11-17",
+        "estado": "manual",
+        "historial": [
+          ["2026-11-17", 30.37]
+        ]
+      }
+    ],
+    "palet": [
+      {
+        "id": "palet-recuperada-0",
+        "tienda": "Recuperada",
+        "producto": "Tabla de palet europeo 22×100 (recuperada)",
+        "seccion": "22×100",
+        "precio": 0,
+        "largo": 1100,
+        "url": "",
+        "nota": "Gratis. De una tabla de 1200 mm salen unos 1100 útiles, quitando las puntas con clavos y grietas.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-12",
+        "estado": "manual"
+      },
+      {
+        "id": "palet-recuperada-1",
+        "tienda": "Recuperada",
+        "producto": "Tabla de palet europeo 22×145 (recuperada)",
+        "seccion": "22×145",
+        "precio": 0,
+        "largo": 1100,
+        "url": "",
+        "nota": "Gratis. Son las tablas anchas del palet europeo (la del centro y las de los bordes).",
+        "precio_anterior": null,
+        "comprobado": "2026-12-12",
+        "estado": "manual"
+      },
+      {
+        "id": "palet-recuperada-2",
+        "tienda": "Recuperada",
+        "producto": "Tabla de palet ligero 18×100 (recuperada)",
+        "seccion": "18×100",
+        "precio": 0,
+        "largo": 1100,
+        "url": "",
+        "nota": "Gratis. Palet de un solo uso: madera más fina y blanda.",
+        "precio_anterior": null,
+        "comprobado": "2026-12-12",
         "estado": "manual"
       }
     ],
@@ -251,7 +343,10 @@
         "aviso": "Es de 16 mm: pon 16 en el grosor del tablero de la plantilla y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 22.57]
+        ]
       },
       {
         "id": "melamina-leroymerlin-1",
@@ -265,7 +360,10 @@
         "aviso": "Es de 16 mm: pon 16 en el grosor del tablero de la plantilla y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 38.99]
+        ]
       },
       {
         "id": "melamina-leroymerlin-2",
@@ -279,7 +377,10 @@
         "aviso": "Es de 19 mm: pon 19 en el grosor del tablero de la plantilla y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 51.99]
+        ]
       },
       {
         "id": "melamina-bricodept-3",
@@ -293,7 +394,10 @@
         "nota": "No venden el tablero entero de 244×122: es una tabla de 60 cm de ancho con los cantos largos ya rematados.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 34.95]
+        ]
       }
     ],
     "dm": [
@@ -310,7 +414,10 @@
         "aviso": "Es de 16 mm: pon 16 en el grosor del tablero de la plantilla y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 31.26]
+        ]
       },
       {
         "id": "dm-leroymerlin-1",
@@ -324,7 +431,10 @@
         "aviso": "Es de 16 mm: pon 16 en el grosor del tablero de la plantilla y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 51.99]
+        ]
       },
       {
         "id": "dm-leroymerlin-2",
@@ -338,7 +448,10 @@
         "aviso": "Es de 19 mm: pon 19 en el grosor del tablero de la plantilla y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 60.99]
+        ]
       },
       {
         "id": "dm-bricodept-3",
@@ -352,7 +465,10 @@
         "aviso": "Es de 19 mm: pon 19 en el grosor del tablero de la plantilla y genera las piezas.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 56.0]
+        ]
       }
     ],
     "trasera": [
@@ -367,7 +483,10 @@
         "url": "https://www.obramat.es/productos/tablero-mdf-244x122x0-3cm-10001481.html",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 8.69]
+        ]
       },
       {
         "id": "trasera-obramat-1",
@@ -381,7 +500,10 @@
         "nota": "Blanca por una cara: queda bien si la trasera se ve.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 13.5]
+        ]
       },
       {
         "id": "trasera-leroymerlin-2",
@@ -394,7 +516,10 @@
         "url": "https://www.leroymerlin.es/productos/tablero-hdf-crudo-244x122x0-3cm-cantos-rectos-11190914.html",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 22.29]
+        ]
       },
       {
         "id": "trasera-leroymerlin-3",
@@ -407,7 +532,10 @@
         "url": "https://www.leroymerlin.es/productos/trasera-de-mdf-lacado-blanco-244x122x0-3cm-acabado-liso-cantos-rectos-438550.html",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 25.29]
+        ]
       },
       {
         "id": "trasera-bricodept-4",
@@ -420,7 +548,10 @@
         "url": "https://www.bricodepot.es/tablero-de-mdf-natural-244-x-122-x-0-3-cm-8421468407675",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 21.45]
+        ]
       }
     ],
     "guias": [
@@ -435,7 +566,10 @@
         "aviso": "Son de 450 mm: si usas otra medida, cambia «Largo de la guía».",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 3.0]
+        ]
       },
       {
         "id": "guias-obramat-1",
@@ -448,7 +582,10 @@
         "aviso": "Son de 450 mm: si usas otra medida, cambia «Largo de la guía».",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 7.2]
+        ]
       },
       {
         "id": "guias-leroymerlin-2",
@@ -461,7 +598,10 @@
         "aviso": "Son de 450 mm: si usas otra medida, cambia «Largo de la guía».",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 7.38]
+        ]
       },
       {
         "id": "guias-bricodept-3",
@@ -474,7 +614,10 @@
         "aviso": "Son de 450 mm: si usas otra medida, cambia «Largo de la guía».",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 8.6]
+        ]
       }
     ],
     "tirador": [
@@ -487,7 +630,10 @@
         "nota": "Mira la distancia entre tornillos en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 2.88]
+        ]
       },
       {
         "id": "tirador-leroymerlin-1",
@@ -498,7 +644,10 @@
         "url": "https://www.leroymerlin.es/productos/tirador-mueble-rei-gris-plata-distancia-entre-eje-128-mm-11499831.html",
         "precio_anterior": null,
         "comprobado": "2026-11-26",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-11-26", 2.29]
+        ]
       }
     ],
     "tornillo": [
@@ -513,7 +662,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-3-5x16mm-300uds-10290133.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 7.5]
+        ]
       },
       {
         "id": "tornillo-obramat-1",
@@ -526,7 +678,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-3-5x30mm-200uds-10290161.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.4]
+        ]
       },
       {
         "id": "tornillo-obramat-2",
@@ -539,7 +694,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-4x30mm-150uds-10290210.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.74]
+        ]
       },
       {
         "id": "tornillo-obramat-3",
@@ -552,7 +710,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-4x40mm-400uds-10258941.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 14.99]
+        ]
       },
       {
         "id": "tornillo-obramat-4",
@@ -566,7 +727,10 @@
         "nota": "Precio muy bajo: confírmalo en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 3.13]
+        ]
       },
       {
         "id": "tornillo-obramat-5",
@@ -579,7 +743,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-4x50mm-100uds-10503654.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.1]
+        ]
       },
       {
         "id": "tornillo-obramat-6",
@@ -592,7 +759,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-6x40mm-200uds-10982006.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.4]
+        ]
       },
       {
         "id": "tornillo-obramat-7",
@@ -605,7 +775,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-6x80mm-100uds-10285611.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 5.98]
+        ]
       },
       {
         "id": "tornillo-obramat-8",
@@ -618,7 +791,10 @@
         "url": "https://www.obramat.es/productos/tornillos-tirafondo-para-madera-bicromatados-6x120mm-100uds-10982202.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 9.49]
+        ]
       }
     ],
     "clavo": [
@@ -633,7 +809,10 @@
         "url": "https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-2-25x25mm-500uds-10510976.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 3.13]
+        ]
       },
       {
         "id": "clavo-obramat-1",
@@ -646,7 +825,10 @@
         "url": "https://www.obramat.es/productos/clavo-de-acero-de-cabeza-plana-2-50x40mm-500uds-10511046.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.06]
+        ]
       },
       {
         "id": "clavo-obramat-2",
@@ -659,7 +841,10 @@
         "url": "https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-3-40x50mm-100uds-10511130.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 2.42]
+        ]
       },
       {
         "id": "clavo-obramat-3",
@@ -672,7 +857,10 @@
         "url": "https://www.obramat.es/productos/punta-cabeza-plana-2-50-x-50-mm-index-500-uds-10511053.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.49]
+        ]
       },
       {
         "id": "clavo-obramat-4",
@@ -685,7 +873,10 @@
         "url": "https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-2-90x60mm-300uds-10511081.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 5.19]
+        ]
       },
       {
         "id": "clavo-obramat-5",
@@ -698,7 +889,10 @@
         "url": "https://www.obramat.es/productos/clavo-de-acero-de-cabeza-plana-3-40x60mm-100uds-10507441.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 3.03]
+        ]
       },
       {
         "id": "clavo-obramat-6",
@@ -711,7 +905,10 @@
         "url": "https://www.obramat.es/productos/clavo-de-acero-cabeza-plana-3-40x70mm-100uds-10511144.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 3.35]
+        ]
       }
     ],
     "espiga": [
@@ -726,7 +923,10 @@
         "url": "https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-6x30mm-50uds-10742522.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 1.75]
+        ]
       },
       {
         "id": "espiga-obramat-1",
@@ -739,7 +939,10 @@
         "url": "https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-8x40mm-40uds-10742543.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 1.75]
+        ]
       },
       {
         "id": "espiga-obramat-2",
@@ -752,7 +955,10 @@
         "url": "https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-8x40mm-150uds-10742550.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 3.39]
+        ]
       },
       {
         "id": "espiga-obramat-3",
@@ -765,7 +971,10 @@
         "url": "https://www.obramat.es/productos/espiga-de-madera-para-ensamblar-10x40mm-25uds-10742564.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 1.77]
+        ]
       }
     ],
     "galleta": [
@@ -780,7 +989,10 @@
         "nota": "Precio muy bajo: confírmalo en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 0.6]
+        ]
       },
       {
         "id": "galleta-obramat-1",
@@ -792,7 +1004,10 @@
         "url": "https://www.obramat.es/productos/galletas-de-madera-para-ensamblar-num-20-56x23mm-100uds-10793272.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.64]
+        ]
       }
     ],
     "cola": [
@@ -805,7 +1020,10 @@
         "url": "https://www.obramat.es/productos/cola-blanca-con-autoaplicador-750g-10890271.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 3.59]
+        ]
       },
       {
         "id": "cola-leroymerlin-1",
@@ -816,7 +1034,10 @@
         "url": "https://www.leroymerlin.es/productos/cola-blanca-ceys-750-gr-para-madera-resiste-a-las-vibraciones-para-unir-materiales-17578855.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 10.09]
+        ]
       }
     ],
     "barniz": [
@@ -831,7 +1052,10 @@
         "nota": "Al agua, para interior. Rinde 8-10 m² por litro y mano.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 11.99]
+        ]
       },
       {
         "id": "barniz-leroymerlin-1",
@@ -844,7 +1068,10 @@
         "nota": "Al agua, para muebles de interior. Rinde unos 12 m² por litro y mano.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 12.79]
+        ]
       }
     ],
     "aceite": [
@@ -859,7 +1086,10 @@
         "nota": "El rendimiento (10 m² por litro y mano) es aproximado: confírmalo en el bote.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 5.95]
+        ]
       },
       {
         "id": "aceite-obramat-1",
@@ -872,7 +1102,10 @@
         "nota": "Precio de una copia de octubre: confírmalo en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 6.69]
+        ]
       },
       {
         "id": "aceite-leroymerlin-2",
@@ -884,7 +1117,10 @@
         "url": "https://www.leroymerlin.es/productos/aceite-de-teca-color-incoloro-para-mobiliario-luxens-mate-750-ml-base-agua-88831733.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 13.49]
+        ]
       }
     ],
     "pintura": [
@@ -899,7 +1135,10 @@
         "nota": "Al agua. Rinde 12-15 m² por litro y mano.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 8.4]
+        ]
       },
       {
         "id": "pintura-leroymerlin-1",
@@ -912,7 +1151,10 @@
         "nota": "Precio de una copia de septiembre: confírmalo en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 16.95]
+        ]
       }
     ],
     "lija": [
@@ -926,7 +1168,10 @@
         "url": "https://www.obramat.es/productos/pliego-de-lija-papel-grano-120-10754373.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 0.25]
+        ]
       },
       {
         "id": "lija-obramat-1",
@@ -938,7 +1183,10 @@
         "url": "https://www.obramat.es/productos/pliego-de-lija-papel-grano-180-10754380.html",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 0.25]
+        ]
       },
       {
         "id": "lija-leroymerlin-2",
@@ -951,7 +1199,10 @@
         "nota": "Precio de una copia de octubre: confírmalo en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 0.52]
+        ]
       },
       {
         "id": "lija-leroymerlin-3",
@@ -964,7 +1215,10 @@
         "nota": "Precio de una copia de octubre: confírmalo en la ficha.",
         "precio_anterior": null,
         "comprobado": "2026-12-08",
-        "estado": "manual"
+        "estado": "manual",
+        "historial": [
+          ["2026-12-08", 0.52]
+        ]
       }
     ]
   }

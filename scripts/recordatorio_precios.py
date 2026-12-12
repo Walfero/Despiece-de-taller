@@ -48,10 +48,20 @@ def mensaje(data: dict, hoy: dt.date) -> str:
     partes = [
         "<b>Precios del taller: revisión semanal</b>",
         f"Última actualización de prices.json: {fecha(data.get('actualizado'))}",
-        "Abre cada ficha y comprueba el precio:",
     ]
+    bajadas = []
     for ofertas in data["productos"].values():
         for o in ofertas:
+            hist = o.get("historial") or []
+            if len(hist) >= 2 and float(hist[-1][1]) < float(hist[-2][1]) and not antiguo(hist[-1][0], hoy):
+                bajadas.append(f"• {escape(o['tienda'])} · {escape(o['producto'])}: {eur(float(hist[-2][1]))} → <b>{eur(float(hist[-1][1]))}</b>")
+    if bajadas:
+        partes += ["", f"<b>🔻 Han bajado en los últimos {DIAS_ANTIGUO} días</b>", *bajadas, ""]
+    partes.append("Abre cada ficha y comprueba el precio:")
+    for ofertas in data["productos"].values():
+        for o in ofertas:
+            if not o.get("url"):  # madera recuperada (palet): no tiene ficha ni precio que revisar
+                continue
             marca = " ⏳" if antiguo(o.get("comprobado"), hoy) else ""
             enlace = f'<a href="{escape(o["url"], quote=True)}">{escape(o["tienda"])} · {escape(o["producto"])}</a>'
             partes.append(f"• {enlace}: {eur(o['precio'])} ({fecha(o.get('comprobado'))}){marca}")

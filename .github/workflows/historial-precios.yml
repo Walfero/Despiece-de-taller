@@ -1,0 +1,51 @@
+name: Historial de precios
+
+# Cada vez que se sube un prices.json nuevo a main: apunta los precios cambiados en su historial
+# y avisa por Telegram de los que han bajado.
+on:
+  push:
+    branches: [main]
+    paths: [prices.json]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: historial-precios
+  cancel-in-progress: false
+
+jobs:
+  historial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install requests==2.32.3
+
+      - name: Apuntar cambios y avisar
+        env:
+          ANTES: ${{ github.event.before }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          # Si el commit anterior no existe (rama nueva o historia reescrita), se compara con HEAD~1.
+          git cat-file -e "${ANTES}^{commit}" 2>/dev/null || export ANTES=HEAD~1
+          python scripts/historial_precios.py
+
+      - name: Guardar el historial
+        run: |
+          if git diff --quiet prices.json; then echo "Sin cambios en el historial."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Historial de precios"
+          git push
