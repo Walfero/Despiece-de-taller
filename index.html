@@ -217,6 +217,27 @@ body.con-taller { overflow: hidden; }
 @media (max-width: 560px) { .projrow { grid-template-columns: minmax(0, 1fr); } }
 .newproj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 10px; align-items: end; padding-top: 12px; border-top: 1px dashed var(--line); }
 @media (max-width: 560px) { .newproj { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .newproj > div { grid-column: 1 / -1; } }
+.newproj > .np-elige, .newproj > .np-prev { grid-column: 1 / -1; }
+.newproj > .np-nombre { grid-column: span 2; }
+@media (max-width: 560px) { .newproj > .np-nombre { grid-column: 1 / -1; } }
+.np-elige { display: flex; flex-direction: column; gap: 6px; }
+.np-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .np-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .np-op { padding: 4px; } .np-nom { font-size: 12.5px; } .np-op .np-med { font-size: 11px; } .np-3d { height: 210px; } }
+.np-op { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; text-align: left; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+.np-op:hover { border-color: color-mix(in srgb, var(--t-pizarra) 50%, var(--line)); }
+.np-op[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.np-img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 6px; background: color-mix(in srgb, var(--t-pizarra) 6%, var(--surface)); overflow: hidden; color: var(--muted); font-size: 28px; }
+.np-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.np-nom { font-weight: 600; font-size: 14px; line-height: 1.2; margin-top: 2px; }
+.np-med, .np-desc { font-size: 12px; color: var(--muted); }
+.np-prev { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: color-mix(in srgb, var(--t-pizarra) 4%, var(--surface)); }
+@media (max-width: 560px) { .np-prev { grid-template-columns: minmax(0, 1fr); } }
+.np-3d { position: relative; height: 240px; border-radius: 6px; background: color-mix(in srgb, var(--t-pizarra) 6%, var(--surface)); touch-action: none; overflow: hidden; }
+.np-3d canvas { display: block; width: 100% !important; height: 100% !important; }
+#np-3d-info { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; text-align: center; font-size: 13px; color: var(--muted); pointer-events: none; }
+#np-3d-info:empty { display: none; }
+.np-txt { display: flex; flex-direction: column; gap: 4px; }
+.np-txt b { font-size: 16px; }
 .ia { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: color-mix(in srgb, var(--t-pizarra) 4%, var(--surface)); }
 .ia summary { cursor: pointer; font-weight: 600; }
 .ia[open] summary { margin-bottom: 2px; }
@@ -400,8 +421,15 @@ fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted);
       <button id="proj-mas-btn" type="button" aria-expanded="false" aria-controls="proj-mas">Más ▾</button>
     </div>
     <div class="newproj" id="proj-new" hidden>
-      <div><label class="small" for="np-tipo">Plantilla</label><select id="np-tipo"></select></div>
-      <div><label class="small" for="np-name">Nombre del proyecto</label><input id="np-name" autocomplete="off"></div>
+      <div class="np-elige">
+        <span class="small" id="np-tit">Elige qué vas a construir</span>
+        <div class="np-grid" id="np-grid" role="radiogroup" aria-labelledby="np-tit"></div>
+      </div>
+      <div class="np-prev" id="np-prev">
+        <div class="np-3d" id="np-3d"><span id="np-3d-info"></span></div>
+        <div class="np-txt"><b id="np-prev-nom"></b><span class="np-med" id="np-prev-med"></span><span class="np-desc" id="np-prev-desc"></span><span class="np-desc">Las medidas se cambian después, en Diseño.</span></div>
+      </div>
+      <div class="np-nombre"><label class="small" for="np-name">Nombre del proyecto</label><input id="np-name" autocomplete="off"></div>
       <button class="primary" id="np-create" type="button">Crear</button>
       <button id="np-cancel" type="button">Cancelar</button>
       <details class="ia" id="ia">
@@ -2377,19 +2405,108 @@ function openProject(id) {
   state = p; store.cur = p.id; save(); renderAll();
 }
 
-$('#np-tipo').innerHTML = Object.entries(TEMPLATES).map(([k, T]) => `<option value="${k}">${T.nombre}</option>`).join('') + `<option value="${LIBRE}">Sin plantilla (piezas a mano)</option>`;
 $('#proj-sel').addEventListener('change', e => openProject(e.target.value));
 $('#proj-name').addEventListener('input', e => { state.nombre = e.target.value; save(); renderProjOptions(); });
+// Plantillas para elegir al crear un proyecto: tarjetas con una miniatura 3D y, abajo, la elegida en 3D para girarla.
+const NP = { tipo: 'banco', minis: {} };
+const npNombre = (k) => TEMPLATES[k] ? TEMPLATES[k].nombre : 'Sin plantilla';
+const npDefaults = (k) => ({ ...TEMPLATES[k].defaults });
+function npMedidas(k) {
+  if (!TEMPLATES[k]) return 'Piezas a mano';
+  const r = cajas3D(k, npDefaults(k)); if (!r || !r.cajas.length) return '';
+  const b = cajasLimites(r.cajas), cm = (v) => fmt(Math.round(v / 10));
+  return `${cm(b.max[0] - b.min[0])} × ${cm(b.max[2] - b.min[2])} × ${cm(b.max[1] - b.min[1])} cm (ancho × fondo × alto)`;
+}
+function renderNpGrid() {
+  const ops = Object.keys(TEMPLATES).concat(LIBRE);
+  $('#np-grid').innerHTML = ops.map(k => `<button type="button" class="np-op" role="radio" data-tipo="${k}" aria-checked="${k === NP.tipo}">
+    <span class="np-img">${NP.minis[k] ? `<img src="${NP.minis[k]}" alt="">` : (k === LIBRE ? '✎' : '')}</span>
+    <span class="np-nom">${esc(npNombre(k))}</span><span class="np-med">${esc(npMedidas(k).replace(/ \(.*\)$/, ''))}</span></button>`).join('');
+}
+function elegirNp(k, foco) {
+  NP.tipo = k;
+  document.querySelectorAll('#np-grid .np-op').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tipo === k)));
+  if (foco) { const b = $(`#np-grid .np-op[data-tipo="${k}"]`); b && b.focus(); }
+  $('#np-name').placeholder = npNombre(k);
+  $('#np-prev-nom').textContent = TEMPLATES[k] ? TEMPLATES[k].nombre : 'Sin plantilla (piezas a mano)';
+  $('#np-prev-med').textContent = npMedidas(k);
+  $('#np-prev-desc').textContent = TEMPLATES[k] ? TEMPLATES[k].hint : 'Empiezas con un listón y un tablero de 18 mm y añades tú las piezas, una a una.';
+  pintarNp();
+}
+$('#np-grid').addEventListener('click', (e) => { const b = e.target.closest('.np-op'); if (b) elegirNp(b.dataset.tipo); });
+$('#np-grid').addEventListener('keydown', (e) => {
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+  const ops = [...document.querySelectorAll('#np-grid .np-op')].map(b => b.dataset.tipo), i = ops.indexOf(NP.tipo);
+  e.preventDefault(); elegirNp(ops[(i + d + ops.length) % ops.length], true);
+});
+// Un solo dibujo WebGL para todo: primero saca las miniaturas (imágenes fijas, una vez) y luego queda para la vista grande.
+async function abrirNp3D() {
+  const info = $('#np-3d-info');
+  if (!NP.renderer) {
+    if (NP.cargando) return; NP.cargando = true;
+    if (!V3.THREE) info.textContent = 'Cargando la vista 3D…';
+    const THREE = await cargarThree(); NP.cargando = false;
+    if (!THREE) { info.textContent = 'No se pudo cargar la vista 3D.'; return; }
+    try { NP.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); }
+    catch (e) { info.textContent = 'Este navegador no puede dibujar en 3D.'; return; }
+    info.textContent = '';
+    NP.scene = escena3D(THREE); NP.camera = new THREE.PerspectiveCamera(35, 4 / 3, 10, 100000);
+    // Miniaturas: dibuja cada plantilla con sus medidas por defecto y guarda la imagen.
+    NP.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); NP.renderer.setSize(240, 180, false);
+    for (const k of Object.keys(TEMPLATES)) {
+      const m = mueble3D(THREE, cajas3D(k, npDefaults(k)), 0, false); if (!m) continue;
+      NP.scene.add(m.group); encuadre3D(NP.camera, null, m.tam, 1.04, [.62, .38, .69]);
+      NP.renderer.render(NP.scene, NP.camera);
+      NP.minis[k] = NP.renderer.domElement.toDataURL('image/png');
+      NP.scene.remove(m.group); libera3D(m.group);
+    }
+    renderNpGrid();
+    NP.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    $('#np-3d').appendChild(NP.renderer.domElement);
+    NP.controls = new V3.Orbit(NP.camera, NP.renderer.domElement);
+    NP.controls.enableDamping = true; NP.controls.dampingFactor = .12; NP.controls.autoRotateSpeed = 1.6;
+    NP.controls.addEventListener('start', () => { NP.controls.autoRotate = false; });
+    NP.controls.addEventListener('change', frameNp);
+    new ResizeObserver(() => tamNp()).observe($('#np-3d'));
+  }
+  pintarNp();
+}
+function tamNp() {
+  if (!NP.renderer) return;
+  const box = $('#np-3d'), w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+  NP.renderer.setSize(w, h, false); NP.camera.aspect = w / h; NP.camera.updateProjectionMatrix(); frameNp();
+}
+let frameNpId = 0;
+function frameNp() {
+  if (frameNpId || !NP.renderer) return;
+  frameNpId = requestAnimationFrame(() => {
+    frameNpId = 0; if ($('#proj-new').hidden) return;
+    const mueve = NP.controls.update();
+    NP.renderer.render(NP.scene, NP.camera);
+    if (mueve || NP.controls.autoRotate) frameNp(); // gira solo mientras está a la vista y nadie lo toca
+  });
+}
+function pintarNp() {
+  if (!NP.renderer || $('#proj-new').hidden) return;
+  if (NP.group) { NP.scene.remove(NP.group); libera3D(NP.group); NP.group = null; }
+  const T = TEMPLATES[NP.tipo];
+  $('#np-3d-info').textContent = T ? '' : 'Sin plantilla: no hay mueble que enseñar todavía.';
+  if (T) {
+    const m = mueble3D(V3.THREE, cajas3D(NP.tipo, npDefaults(NP.tipo)), 0, true);
+    if (m) { NP.group = m.group; NP.scene.add(m.group); tamNp(); encuadre3D(NP.camera, NP.controls, m.tam, 1.02); }
+  }
+  NP.controls.autoRotate = !!T && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  frameNp();
+}
 function toggleNew(show) {
   $('#proj-new').hidden = !show; $('#proj-new-btn').setAttribute('aria-expanded', String(show));
-  if (show) { $('#np-name').value = ''; $('#np-name').placeholder = $('#np-tipo').selectedOptions[0].textContent; $('#np-tipo').focus(); }
+  if (show) { $('#np-name').value = ''; renderNpGrid(); elegirNp(NP.tipo, true); abrirNp3D(); }
 }
 $('#proj-new-btn').addEventListener('click', () => toggleNew($('#proj-new').hidden));
 $('#np-cancel').addEventListener('click', () => toggleNew(false));
-$('#np-tipo').addEventListener('change', e => { $('#np-name').placeholder = e.target.selectedOptions[0].textContent; });
 $('#np-create').addEventListener('click', () => {
-  const tipo = $('#np-tipo').value;
-  const nombre = $('#np-name').value.trim() || $('#np-tipo').selectedOptions[0].textContent;
+  const tipo = NP.tipo;
+  const nombre = $('#np-name').value.trim() || npNombre(tipo);
   const p = newProject(tipo, nombre);
   store.list.push(p); toggleNew(false); openProject(p.id);
 });
@@ -2883,26 +3000,76 @@ function color3D(nombre) {
   return 0xe0c08e;
 }
 const V3 = { abierto: false, separar: false };
+// Carga three.js una vez (lo usan la vista 3D y las plantillas de «+ Nuevo»). Devuelve null si no se puede.
+async function cargarThree() {
+  if (V3.THREE) return V3.THREE;
+  try {
+    const THREE = await import('three');
+    ({ OrbitControls: V3.Orbit } = await import('three/addons/OrbitControls.js'));
+    V3.THREE = THREE;
+  } catch (e) { return null; }
+  return V3.THREE;
+}
+function escena3D(THREE) {
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x8a8f8c, 1.6));
+  const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(1, 1.6, 1.2); sc.add(sol);
+  const sol2 = new THREE.DirectionalLight(0xffffff, .5); sol2.position.set(-1.2, .5, -1); sc.add(sol2);
+  return sc;
+}
+function cajasLimites(cajas) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  cajas.forEach(c => { [[c.x, c.x + c.w], [c.y, c.y + c.h], [c.z, c.z + c.d]].forEach(([a, b], i) => { min[i] = Math.min(min[i], a); max[i] = Math.max(max[i], b); }); });
+  return { min, max };
+}
+// Grupo con las cajas del mueble, centrado y apoyado en el suelo. k: cuánto se separan las piezas (0 = montado).
+function mueble3D(THREE, r, k, conSuelo) {
+  if (!r || !r.cajas.length) return null;
+  const { min, max } = cajasLimites(r.cajas), group = new THREE.Group();
+  const cen = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
+  const lineas = new THREE.LineBasicMaterial({ color: 0x2a2f2d, transparent: true, opacity: .55 });
+  r.cajas.forEach(c => {
+    const geo = new THREE.BoxGeometry(c.w, c.h, c.d);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: color3D(c.mk), roughness: .8, metalness: c.mk === 'herraje' ? .4 : 0 }));
+    const p = [c.x + c.w / 2, c.y + c.h / 2, c.z + c.d / 2];
+    const sep = p.map((v, i) => v + (v - cen[i]) * k);
+    mesh.position.set(sep[0] - cen[0], sep[1], -(sep[2] - cen[2])); // el frente mira a la cámara
+    mesh.userData = c;
+    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), lineas));
+    group.add(mesh);
+  });
+  if (conSuelo) {
+    const ext = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+    const suelo = new THREE.GridHelper(Math.ceil(ext * 2 / 100) * 100, Math.ceil(ext * 2 / 100), 0x9aa7a2, 0xc9d1ce);
+    suelo.material.transparent = true; suelo.material.opacity = .35; suelo.position.y = min[1] - 1; group.add(suelo);
+  }
+  return { group, min, max, tam: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] };
+}
+function libera3D(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+// Cámara de tres cuartos mirando al centro del mueble, para que quepa entero.
+function encuadre3D(camera, controls, tam, margen = 1.02, dir = [.58, .42, .70], k = 0) {
+  const R = Math.hypot(...tam) / 2 * (1 + k), cy = tam[1] / 2 * (1 + k);
+  const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+  const d = R / Math.sin(Math.min(vf, hf) / 2) * margen, n = Math.hypot(...dir);
+  if (controls) controls.target.set(0, cy, 0);
+  camera.position.set(d * dir[0] / n, cy + d * dir[1] / n, d * dir[2] / n);
+  camera.lookAt(0, cy, 0);
+  camera.near = R / 50; camera.far = R * 60; camera.updateProjectionMatrix();
+}
 async function abrir3D() {
   if (V3.cargando) return;
   $('#v3d-wrap').hidden = false; $('#v3d-btn').hidden = true; $('#v3d-desp').hidden = false; $('#v3d-centrar').hidden = false;
-  if (!V3.THREE) {
+  if (!V3.renderer) {
     V3.cargando = true; $('#v3d-info').hidden = false; $('#v3d-info').textContent = 'Cargando…';
-    try {
-      V3.THREE = await import('three');
-      ({ OrbitControls: V3.Orbit } = await import('three/addons/OrbitControls.js'));
-    } catch (e) { $('#v3d-info').textContent = 'No se pudo cargar la vista 3D. Comprueba la conexión y vuelve a intentarlo.'; $('#v3d-btn').hidden = false; V3.cargando = false; return; }
+    if (!(await cargarThree())) { $('#v3d-info').textContent = 'No se pudo cargar la vista 3D. Comprueba la conexión y vuelve a intentarlo.'; $('#v3d-btn').hidden = false; V3.cargando = false; return; }
     V3.cargando = false; $('#v3d-info').hidden = true;
     const THREE = V3.THREE, box = $('#v3d');
     try { V3.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
     catch (e) { $('#v3d-info').hidden = false; $('#v3d-info').textContent = 'Este navegador no puede dibujar en 3D (WebGL desactivado).'; return; }
     V3.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     box.appendChild(V3.renderer.domElement);
-    V3.scene = new THREE.Scene();
+    V3.scene = escena3D(THREE);
     V3.camera = new THREE.PerspectiveCamera(35, 1, 10, 100000);
-    V3.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f8c, 1.6));
-    const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(1, 1.6, 1.2); V3.scene.add(sol);
-    const sol2 = new THREE.DirectionalLight(0xffffff, .5); sol2.position.set(-1.2, .5, -1); V3.scene.add(sol2);
     V3.controls = new V3.Orbit(V3.camera, V3.renderer.domElement);
     V3.controls.enableDamping = true; V3.controls.dampingFactor = .12;
     V3.controls.addEventListener('change', pintarFrame3D);
@@ -2923,6 +3090,7 @@ async function abrir3D() {
       pintarFrame3D();
     });
   }
+  if (!V3.renderer) return;
   V3.abierto = true; pintar3D(true);
 }
 function tam3D() {
@@ -2939,42 +3107,20 @@ function pintarFrame3D() {
 function pintar3D(encuadrar) {
   if (!V3.abierto || !V3.THREE) return;
   const THREE = V3.THREE, r = cajas3D(state.tipo, state.tpl || {});
-  if (V3.group) { V3.scene.remove(V3.group); V3.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  V3.group = new THREE.Group();
+  if (V3.group) { V3.scene.remove(V3.group); libera3D(V3.group); V3.group = null; }
   $('#v3d-info').hidden = true;
   $('#v3d-desp').hidden = !!(r && r.libre);
   $('#v3d-hint').textContent = (r && r.libre ? 'Sin plantilla: se ven las piezas sueltas, una al lado de otra.' : 'El mueble montado, según las medidas de la plantilla.') + ' Gíralo con un dedo (o el ratón), acerca con dos dedos (o la rueda) y toca una pieza para ver su nombre y medidas.';
   if (!r || !r.cajas.length) { $('#v3d-info').hidden = false; $('#v3d-info').textContent = r ? 'Añade piezas para verlas en 3D.' : 'Corrige la plantilla para ver el mueble.'; tam3D(); return; }
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  r.cajas.forEach(c => { [[c.x, c.x + c.w], [c.y, c.y + c.h], [c.z, c.z + c.d]].forEach(([a, b], i) => { min[i] = Math.min(min[i], a); max[i] = Math.max(max[i], b); }); });
-  const cen = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
   const k = V3.separar && !r.libre ? .55 : 0;
-  const lineas = new THREE.LineBasicMaterial({ color: 0x2a2f2d, transparent: true, opacity: .55 });
-  r.cajas.forEach(c => {
-    const geo = new THREE.BoxGeometry(c.w, c.h, c.d);
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: color3D(c.mk), roughness: .8, metalness: c.mk === 'herraje' ? .4 : 0 }));
-    const p = [c.x + c.w / 2, c.y + c.h / 2, c.z + c.d / 2];
-    const sep = p.map((v, i) => v + (v - cen[i]) * k);
-    mesh.position.set(sep[0] - cen[0], sep[1], -(sep[2] - cen[2])); // el frente mira a la cámara
-    mesh.userData = c;
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), lineas));
-    V3.group.add(mesh);
-  });
-  const ext = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
-  const suelo = new THREE.GridHelper(Math.ceil(ext * 2 / 100) * 100, Math.ceil(ext * 2 / 100), 0x9aa7a2, 0xc9d1ce);
-  suelo.material.transparent = true; suelo.material.opacity = .35; suelo.position.y = min[1] - 1; V3.group.add(suelo);
+  const m = mueble3D(THREE, r, k, true);
+  V3.group = m.group;
   V3.scene.add(V3.group);
   tam3D();
   // Encuadra al abrir, al cambiar de proyecto o si el mueble cambia mucho de tamaño.
-  const clave = state.id, tam = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+  const clave = state.id, tam = m.tam;
   if (encuadrar || V3.clave !== clave || !V3.tam || tam.some((v, i) => Math.abs(v - V3.tam[i]) > V3.tam[i] * .3)) {
-    const R = Math.hypot(...tam) / 2 * (1 + k), cy = (max[1] - min[1]) / 2 * (1 + k);
-    const vf = V3.camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * V3.camera.aspect);
-    const d = R / Math.sin(Math.min(vf, hf) / 2) * 1.02;
-    V3.controls.target.set(0, cy, 0);
-    const dir = [.58, .42, .70], n = Math.hypot(...dir);
-    V3.camera.position.set(d * dir[0] / n, cy + d * dir[1] / n, d * dir[2] / n);
-    V3.camera.near = R / 50; V3.camera.far = R * 60; V3.camera.updateProjectionMatrix();
+    encuadre3D(V3.camera, V3.controls, tam, 1.02, undefined, k);
     V3.clave = clave; V3.tam = tam;
   }
   pintarFrame3D();
