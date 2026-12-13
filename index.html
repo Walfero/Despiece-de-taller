@@ -432,6 +432,26 @@ label.boton { font: 600 14px/1 var(--font-body); border-radius: 6px; padding: 9p
 
 .mis-herr { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 fieldset.mh-grupo { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 8px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+/* Iconos de arriba y panel «Mi taller» (inventario y herramientas, para todos los proyectos). */
+.app-btns { align-items: center; }
+.ico-btn { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; padding: 7px 8px 6px; font: 600 11px/1 var(--font-body); color: var(--muted); }
+.ico-btn svg, .pg-tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pg-tabs svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
+.ico-btn:hover, .ico-btn.activo { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.ico-n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font: 700 11px/18px var(--font-body); }
+.pg-tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.pg-tabs button { padding: 7px 12px; font-size: 14px; }
+.pg-nota { margin: 0; }
+.pg-cuerpo { max-width: 900px; margin: 0 auto; padding: 14px 16px 32px; }
+.pg-pane { display: flex; flex-direction: column; gap: 16px; }
+.pg-pane[hidden] { display: none; }
+.ret-proy { display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.ret-proy .hint { margin: 0; }
+.top-icos { display: inline-flex; gap: 8px; }
+@media (max-width: 560px) {
+  header { position: relative; padding-top: 16px; } header > div:first-child { padding-right: 104px; } header h1 { font-size: 24px; }
+  .top-icos { position: absolute; top: 14px; right: 16px; } .ico-btn { min-width: 0; width: 46px; height: 46px; justify-content: center; } .ico-btn span { display: none; }
+}
 fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 4px; }
 </style>
 </head>
@@ -441,9 +461,43 @@ fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted);
     <h1>Despiece de taller</h1>
     <p class="sub">Del mueble a la lista de la tienda. Medidas en mm.</p>
   </div>
-  <div class="btns app-btns"><span class="chip" id="sin-red" hidden>Sin conexión</span><button id="instalar" type="button" hidden>Instalar en el móvil</button></div>
+  <div class="btns app-btns"><span class="chip" id="sin-red" hidden>Sin conexión</span><button id="instalar" type="button" hidden>Instalar en el móvil</button>
+    <span class="top-icos"><button type="button" class="ico-btn" data-abrir-pg="inv" title="Inventario del taller" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 9V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"/><path d="M3 13h18"/><path d="M10 13v2h4v-2"/></svg><span>Inventario</span></button>
+    <button type="button" class="ico-btn" data-abrir-pg="herr" title="Mis herramientas" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg><span>Herramientas</span><b class="ico-n" id="herr-n-ico" hidden></b></button></span>
+  </div>
   <p class="hint" id="instalar-ios" hidden>Para instalarla en el iPhone o iPad: abre la app en Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio».</p>
 </header>
+<div class="newproj panel-glob" id="panel-glob" hidden role="dialog" aria-modal="true" aria-labelledby="pg-h">
+  <div class="np-top">
+    <h2 id="pg-h">Mi taller</h2>
+    <button id="pg-cerrar" class="np-cerrar" type="button" aria-label="Cerrar">✕</button>
+    <div class="np-filtros"><div class="np-niveles pg-tabs" role="tablist" aria-label="Mi taller">
+      <button type="button" role="tab" data-pg="inv" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 9V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"/><path d="M3 13h18"/><path d="M10 13v2h4v-2"/></svg> Inventario</button><button type="button" role="tab" data-pg="herr" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg> Herramientas</button>
+    </div><span class="hint pg-nota">Vale para todos tus proyectos.</span></div>
+  </div>
+  <div class="pg-cuerpo">
+    <div class="pg-pane" data-pg="inv">
+      <section class="card t-salvia" id="retales-card">
+        <div class="head"><h2>Tableros, barras y retales</h2><button id="add-retal" type="button">+ Añadir tablero o barra</button></div>
+        <p class="hint">Lo que ya tienes en el taller y vale para todos tus proyectos. Los tableros, barras y retales del mismo material que una pieza se usan en el plan de corte antes de mandarte a comprar (apunta también los enteros: largo y ancho del tablero). El material se elige entre los del proyecto abierto.</p>
+        <div class="rows" id="retales"></div>
+      </section>
+      <section class="card t-pino" id="inv-otros-card">
+        <h2>Tornillería, herrajes y acabados</h2>
+        <p class="hint">Se apuntan con «Ya lo tengo» en «Dónde comprar» (paso Comprar) y no se vuelven a comprar en ningún proyecto.</p>
+        <div id="inv-tengo"></div>
+      </section>
+    </div>
+    <div class="pg-pane" data-pg="herr" hidden>
+      <section class="card t-gris" id="mis-herr-card">
+        <h2>Mis herramientas</h2>
+        <p class="hint">Marca todas las herramientas que tienes en el taller. Valen para todos tus proyectos: la lista de cada proyecto (en Comprar) ya sale marcada, y la app te dice cómo ajustar el proyecto a lo que tienes (por ejemplo, otra unión o que te corten el tablero en la tienda).</p>
+        <div class="btns"><span class="hint" id="mis-herr-n"></span><button type="button" data-mh-todo="basico">Marcar lo básico</button><button type="button" data-mh-todo="nada">Desmarcar todo</button></div>
+        <div id="mis-herr" class="mis-herr"></div>
+      </section>
+    </div>
+  </div>
+</div>
 
 <main>
   <section class="card hoja" id="hoja" hidden></section>
@@ -571,26 +625,6 @@ fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted);
       <div id="revisar"></div>
     </section>
 
-    <section class="card t-salvia" id="retales-card" data-tab="diseno" data-plegada>
-      <div class="head"><h2>Inventario del taller</h2><button id="add-retal" type="button">+ Añadir tablero o barra</button></div>
-      <p class="hint">Lo que ya tienes en el taller y vale para todos tus proyectos. Los tableros, barras y retales del mismo material que una pieza se usan en el plan de corte antes de mandarte a comprar (apunta también los enteros: largo y ancho del tablero). La tornillería, los herrajes y los acabados se marcan con «Ya lo tengo» en «Dónde comprar», y las herramientas en «Herramientas».</p>
-      <h3>Tableros, barras y retales</h3>
-      <label class="chk"><input type="checkbox" id="usar-retales"> Usar los retales en este proyecto</label>
-      <div class="rows" id="retales"></div>
-      <p class="hint" id="ret-resumen" aria-live="polite"></p>
-      <div class="btns"><button id="ret-cortado" type="button">Ya lo he cortado: actualizar el taller</button><button id="ret-deshacer" type="button" hidden>Deshacer</button><span class="copied" id="ret-msg" aria-live="polite"></span></div>
-      <h3>Tornillería, herrajes y acabados</h3>
-      <div id="inv-tengo"></div>
-      <h3>Herramientas</h3>
-      <div id="inv-herr"></div>
-      <div class="btns"><button type="button" data-ir-mis-herr>Marcar mis herramientas</button></div>
-    </section>
-    <section class="card t-gris" id="mis-herr-card" data-tab="diseno" data-plegada>
-      <h2>Mis herramientas</h2>
-      <p class="hint">Marca todas las herramientas que tienes en el taller. Valen para todos tus proyectos: la lista de cada proyecto (en Comprar) ya sale marcada, y la app te dice cómo ajustar el proyecto a lo que tienes (por ejemplo, otra unión o que te corten el tablero en la tienda).</p>
-      <div class="btns"><span class="hint" id="mis-herr-n"></span><button type="button" data-mh-todo="basico">Marcar lo básico</button><button type="button" data-mh-todo="nada">Desmarcar todo</button></div>
-      <div id="mis-herr" class="mis-herr"></div>
-    </section>
     <section class="card t-gris" id="ajustes-card" data-tab="diseno" data-plegada>
       <h2>Ajustes</h2>
       <div class="settings">
@@ -608,7 +642,7 @@ fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted);
 
     <section class="card t-salvia" id="buy-card" data-tab="comprar">
       <h2>Dónde comprar</h2>
-      <p class="hint">Marca «Ya lo tengo» en los herrajes, la tornillería, la cola o el acabado que ya hay en tu taller: no se compran ni se suman al coste. Vale para todos tus proyectos. Los listones y tableros que ya tienes van en «Retales del taller», en Diseño.</p>
+      <p class="hint">Marca «Ya lo tengo» en los herrajes, la tornillería, la cola o el acabado que ya hay en tu taller: no se compran ni se suman al coste. Vale para todos tus proyectos. Los listones y tableros que ya tienes se apuntan en «Inventario», arriba del todo.</p>
       <div id="buy"></div>
     </section>
 
@@ -637,7 +671,7 @@ fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted);
 
     <section class="card t-pizarra" id="herr-card" data-tab="comprar">
       <h2>Herramientas</h2>
-      <p class="hint">Lo que hace falta para este proyecto según sus materiales, las uniones, los herrajes y el acabado. Las que tienes salen marcadas (las apuntas en «Mis herramientas», en Diseño) y las que faltan se añaden a la lista para la tienda. Abajo, cómo hacer el proyecto con lo que tienes.</p>
+      <p class="hint">Lo que hace falta para este proyecto según sus materiales, las uniones, los herrajes y el acabado. Las que tienes salen marcadas (las apuntas en «Herramientas», arriba del todo) y las que faltan se añaden a la lista para la tienda. Abajo, cómo hacer el proyecto con lo que tienes.</p>
       <div id="herr"></div>
     </section>
 
@@ -650,6 +684,12 @@ fieldset.mh-grupo legend { font: 600 12px var(--font-body); color: var(--muted);
     <section class="card t-roble" id="plans-card" data-tab="cortar">
       <h2>Planos de corte</h2>
       <div id="plans"></div>
+      <div class="ret-proy">
+        <h3>Retales del taller</h3>
+        <label class="chk"><input type="checkbox" id="usar-retales"> Usar los retales del inventario en este proyecto</label>
+        <p class="hint" id="ret-resumen" aria-live="polite"></p>
+        <div class="btns"><button id="ret-cortado" type="button">Ya lo he cortado: actualizar el inventario</button><button id="ret-deshacer" type="button" hidden>Deshacer</button><button type="button" class="enlace" data-abrir-pg="inv">Ver el inventario</button><span class="copied" id="ret-msg" aria-live="polite"></span></div>
+      </div>
     </section>
   </div>
   <section class="card t-pizarra planos-card" id="v3d-card" data-tab="montar">
@@ -5037,7 +5077,7 @@ function renderHerramientas(mont, acab) {
     <ul class="herr">${H.map(h => `<li class="${tengoHerr(h) ? 'tengo-si' : ''}"><input type="checkbox" id="hr-${esc(h.id)}" data-herr="${esc(h.id)}" ${tengoHerr(h) ? 'checked' : ''}><label for="hr-${esc(h.id)}"><span class="h-nom">${esc(h.nombre)}</span><span class="h-por">Para ${esc(h.por.join('; '))}${h.tiene.length ? ` · tienes: ${esc(h.tiene.map(id => HERR_NOMBRE[id] || id).join(', '))}` : ''}</span></label></li>`).join('')}</ul>`
     : '<p class="hint">Añade piezas para ver qué herramientas hacen falta.</p>') +
     `<h3>Ajustar el proyecto a tus herramientas</h3>` +
-    (!conInventarioH() ? '<p class="hint">Marca las herramientas que tienes (aquí o en «Mis herramientas», en Diseño) y te diré cómo hacer el proyecto con ellas.</p>'
+    (!conInventarioH() ? '<p class="hint">Marca las herramientas que tienes (aquí o en «Herramientas», arriba del todo) y te diré cómo hacer el proyecto con ellas.</p>'
       : ajustesUlt.length ? `<div class="lista-sug">${ajustesUlt.map((a, i) => `<div class="sug"><div class="q"><b>${esc(a.txt)}</b></div>${a.det ? `<p class="hint">${esc(a.det)}</p>` : ''}${a.accion ? `<div class="btns"><button type="button" data-ajuste="${i}">${esc(a.boton)}</button></div>` : ''}</div>`).join('')}</div>${conAccion.length > 1 ? '<div class="btns"><button class="primary" type="button" data-ajuste="todo">Ajustarlo todo</button></div>' : ''}`
       : '<p class="hint">Con tus herramientas puedes hacer este proyecto tal como está.</p>');
 }
@@ -5061,11 +5101,38 @@ function renderMisHerr() {
   $('#mis-herr-n').textContent = `Tienes ${n} de ${total}.`;
   $('#mis-herr').innerHTML = HERR_CAT.map(([g, l]) => `<fieldset class="mh-grupo"><legend>${esc(g)}</legend>${l.map(([id, nombre]) => `<label class="chk"><input type="checkbox" data-mh="${id}" ${tieneH(id) ? 'checked' : ''}> ${esc(nombre)}</label>`).join('')}</fieldset>`).join('');
 }
-function abrirMisHerr() {
-  mostrarPaso('diseno');
-  const c = $('#mis-herr-card'); if (c.classList.contains('plegada')) c.querySelector('button.plegar').click();
-  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function abrirMisHerr() { abrirPanel('herr'); }
+/* ---------- «Mi taller»: inventario y herramientas, a pantalla completa desde los iconos de arriba ---------- */
+let pgVolver = null;
+function verPg(t) {
+  document.querySelectorAll('#panel-glob [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pg === t)));
+  document.querySelectorAll('#panel-glob .pg-pane').forEach(p => { p.hidden = p.dataset.pg !== t; });
+  document.querySelectorAll('[data-abrir-pg]').forEach(b => b.classList.toggle('activo', !$('#panel-glob').hidden && b.dataset.abrirPg === t));
 }
+function abrirPanel(t) {
+  if ($('#panel-glob').hidden) pgVolver = document.activeElement;
+  $('#panel-glob').hidden = false; document.body.classList.add('con-nuevo');
+  verPg(t === 'herr' ? 'herr' : 'inv'); $('#panel-glob').scrollTop = 0; $('#pg-cerrar').focus();
+}
+function cerrarPanel() {
+  $('#panel-glob').hidden = true; document.body.classList.toggle('con-nuevo', !$('#proj-new').hidden); verPg('');
+  if (pgVolver && pgVolver.focus) pgVolver.focus(); pgVolver = null;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-abrir-pg]'); if (b) abrirPanel(b.dataset.abrirPg); });
+$('#pg-cerrar').addEventListener('click', cerrarPanel);
+$('#panel-glob').addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarPanel(); });
+$('#panel-glob .pg-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pg]'); if (b) verPg(b.dataset.pg); });
+// El texto que explica cada apartado del panel queda tras un «?», como en los pasos.
+document.querySelectorAll('#panel-glob section.card').forEach(card => {
+  const intro = [...card.querySelectorAll(':scope > p.hint')]; if (!intro.length) return;
+  let head = card.querySelector(':scope > .head'); const h2 = card.querySelector(':scope > .head > h2, :scope > h2');
+  if (!head) { head = document.createElement('div'); head.className = 'head'; card.insertBefore(head, h2); head.appendChild(h2); }
+  const tit = document.createElement('div'); tit.className = 'tit'; head.insertBefore(tit, h2); tit.appendChild(h2);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ayuda'; b.textContent = '?';
+  b.setAttribute('aria-label', 'Qué es esto'); b.setAttribute('aria-expanded', 'false'); tit.appendChild(b);
+  intro.forEach(p => { p.classList.add('intro'); p.hidden = true; });
+  b.addEventListener('click', () => { const ver = intro[0].hidden; intro.forEach(p => p.hidden = !ver); b.setAttribute('aria-expanded', String(ver)); });
+});
 $('#mis-herr').addEventListener('change', (e) => {
   const id = e.target.dataset.mh; if (!id) return;
   if (e.target.checked) herrTaller()[id] = HERR_NOMBRE[id]; else delete herrTaller()[id];
@@ -5092,14 +5159,11 @@ function renderInventario() {
   const ks = Object.keys(tengoTaller()).sort((x, y) => x.localeCompare(y));
   $('#inv-tengo').innerHTML = ks.length ? `<ul class="inv">${ks.map(k => `<li>${esc(nombreTengo(k))}<button type="button" data-quita-tengo="${esc(k)}" aria-label="Quitar ${esc(nombreTengo(k))} del inventario">Quitar</button></li>`).join('')}</ul>`
     : '<p class="hint">Nada apuntado. Márcalo con «Ya lo tengo» en «Dónde comprar» (Comprar).</p>';
-  const hs = Object.keys(herrTaller()).map(id => [id, HERR_NOMBRE[id] || herrTaller()[id]]).sort((x, y) => String(x[1]).localeCompare(String(y[1])));
-  $('#inv-herr').innerHTML = hs.length ? `<ul class="inv">${hs.map(([id, n]) => `<li>${esc(typeof n === 'string' ? n : id)}<button type="button" data-quita-herr="${esc(id)}" aria-label="Quitar ${esc(typeof n === 'string' ? n : id)} del inventario">Quitar</button></li>`).join('')}</ul>`
-    : '<p class="hint">Ninguna apuntada. Márcalas en «Mis herramientas», aquí abajo.</p>';
+  const nh = Object.keys(herrTaller()).length; $('#herr-n-ico').hidden = !nh; $('#herr-n-ico').textContent = nh;
 }
-$('#retales-card').addEventListener('click', (e) => {
-  if (e.target.closest('[data-ir-mis-herr]')) { abrirMisHerr(); return; }
-  const t = e.target.closest('[data-quita-tengo]'), h = e.target.closest('[data-quita-herr]');
-  if (t) delete tengoTaller()[t.dataset.quitaTengo]; else if (h) delete herrTaller()[h.dataset.quitaHerr]; else return;
+$('#inv-otros-card').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-quita-tengo]'); if (!t) return;
+  delete tengoTaller()[t.dataset.quitaTengo];
   save(); renderMontaje(); renderMisHerr(); compute();
 });
 
