@@ -229,8 +229,16 @@ body.con-nuevo { overflow: hidden; }
 .np-niveles button { padding: 6px 10px; font-size: 13px; }
 .np-niveles button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .np-cuerpo { max-width: 1280px; margin: 0 auto; padding: 14px 16px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
-.np-lista { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.np-cat { display: flex; flex-direction: column; gap: 8px; }
+.np-lista { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.np-cat { border-top: 1px solid var(--line); padding-top: 14px; }
+.np-cat:first-child { border-top: 0; padding-top: 0; }
+.np-cat > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 4px 0; margin-bottom: 10px; border-radius: 6px; }
+.np-cat > summary::-webkit-details-marker { display: none; }
+.np-cat > summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: 14px; transition: transform .15s; }
+.np-cat:not([open]) > summary { margin-bottom: 0; }
+.np-cat:not([open]) > summary::after { transform: rotate(-90deg); }
+.np-cat > summary:hover h3 { color: var(--tint, var(--ink)); }
+.np-cat > .np-grid { margin-bottom: 6px; }
 .np-cat h3 { margin: 0; font: 700 15px/1.2 var(--font-display); display: flex; align-items: center; gap: 8px; }
 .np-cat h3::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--tint, var(--accent)); }
 .np-cat h3 small { font: 400 12px var(--font-body); color: var(--muted); }
@@ -1983,28 +1991,34 @@ function montajeEscritorio(t, add, pasos, notas) {
 /* Jardinera o bancal: tablas apiladas alrededor de cuatro postes; con fondo de tablas o sin fondo (sobre la tierra). */
 function modeloJardinera(t) {
   const L = num(t.largo), A = num(t.ancho), H0 = num(t.alto), pt = num(t.patas), tg = num(t.tg), tc = num(t.tc), pg = num(t.pg), pc = num(t.pc);
-  const r = lienzoModelo(), { B } = r, filas = Math.max(1, Math.ceil(H0 / tc)), Hc = filas * tc;
+  const hu = num(t.hueco) || 0, r = lienzoModelo(), { B } = r, filas = Math.max(1, Math.ceil((H0 + hu) / (tc + hu))), Hc = filas * tc + (filas - 1) * hu;
   if (L - 2 * tg <= 2 * pg || A - 2 * tg <= 2 * pc) r.errors.push('Es demasiado pequeña para esos postes.');
   if (Hc !== H0) r.info.push(`Con tablas de ${fmt(tc)} mm salen ${filas} filas: ${fmt(Hc)} mm de alto.`);
   if (L > 1200) r.info.push('Al pasar de 1,2 m lleva postes también en medio, para que la tierra no abombe las tablas.');
   r.avisos.push('Para exterior, usa pino tratado en autoclave (clase 4 si toca la tierra).');
   const y0 = pt;
   for (let i = 0; i < filas; i++) {
-    const y = y0 + i * tc;
+    const y = y0 + i * (tc + hu);
     B(0, y, 0, L, tc, tg, 'tabla', 'Tabla larga'); B(0, y, A - tg, L, tc, tg, 'tabla', 'Tabla larga');
     B(0, y, tg, tg, tc, A - 2 * tg, 'tabla', 'Tabla corta'); B(L - tg, y, tg, tg, tc, A - 2 * tg, 'tabla', 'Tabla corta');
   }
   const xs = [tg, L - tg - pg].concat(L > 1200 ? [L / 2 - pg / 2] : []);
   xs.forEach(x => [tg, A - tg - pc].forEach(z => B(x, 0, z, pg, y0 + Hc, pc, 'poste', pt > 0 ? 'Pata' : 'Poste')));
+  if (t.asientos === 'si') {
+    const ys = y0 + Hc, a = Math.min(L, A) / 4;
+    [[0, 0], [L - a, 0], [0, A - a], [L - a, A - a]].forEach(([x, z]) => B(x, ys, z, a, tg, a, 'tabla', 'Asiento de esquina', { sinPieza: true }));
+    r.extra = [{ nombre: 'Asiento de esquina (tabla, en triángulo)', mk: 'tabla', largo: Math.round(a * 1.42), cant: 4 * Math.ceil(a / tc) }];
+    r.info.push('Los asientos de las esquinas se cortan en triángulo de las mismas tablas y se atornillan encima de las paredes.');
+  }
   if (t.fondo === 'si') {
     const xi = tg + pg, li = L - 2 * tg - 2 * pg, nF = Math.max(1, Math.floor((li + 8) / (tc + 8)));
     [tg, A - tg - pc].forEach(z => B(xi, y0, z, li, pg, pc, 'poste', 'Rastrel del fondo'));
     for (let k = 0; k < nF; k++) B(xi + k * (li / nF) + (li / nF - tc) / 2, y0 + pg, tg, tc, tg, A - 2 * tg, 'tabla', 'Tabla del fondo');
   }
-  return { ...r, m: { tabla: `Pino tratado ${fmt(tg)}×${fmt(tc)}`, poste: `Pino tratado ${fmt(pg)}×${fmt(pc)}` }, tipos: { tabla: 'barra', poste: 'barra' }, roles: { tabla: 'trav', poste: 'pata' } };
+  return { ...r, extra: r.extra || [], m: { tabla: `Pino tratado ${fmt(tg)}×${fmt(tc)}`, poste: `Pino tratado ${fmt(pg)}×${fmt(pc)}` }, tipos: { tabla: 'barra', poste: 'barra' }, roles: { tabla: 'trav', poste: 'pata' } };
 }
 function montajeJardinera(t, add, pasos, notas) {
-  const tg = num(t.tg), tc = num(t.tc), L = num(t.largo), filas = Math.max(1, Math.ceil(num(t.alto) / tc)), nP = L > 1200 ? 6 : 4;
+  const tg = num(t.tg), tc = num(t.tc), L = num(t.largo), hu = num(t.hueco) || 0, filas = Math.max(1, Math.ceil((num(t.alto) + hu) / (tc + hu))), nP = L > 1200 ? 6 : 4;
   add('Tablas a los postes (2 por tabla y poste), de acero inoxidable', `4,5 × ${tornHasta(tg + 30)}`, 2 * filas * (4 + (nP - 4)) * 2);
   if (t.fondo === 'si') add('Tablas del fondo a los rastreles', `4 × ${tornHasta(tg + 25)}`, 2 * Math.floor((L - 2 * num(t.pg)) / (tc + 8)) + 8);
   pasos.push('Corta las tablas y los postes. Si van a tocar la tierra, pinta las testas cortadas con protector para madera.',
@@ -2312,6 +2326,486 @@ const PLANTILLAS_MODELO = {
   },
 };
 Object.values(PLANTILLAS_MODELO).forEach(T => { T.build = (t) => piezasDeModelo(T.modelo(t)); T.vistas = vistasDeModelo(T.modelo); });
+
+/* ---------- Más plantillas (dic. 2026) ---------- */
+// Mueble de tablero genérico: laterales, techo, suelo con zócalo, divisiones verticales, baldas en cada hueco, puertas y ruedas opcionales.
+function modeloCuerpo(t) {
+  const W = num(t.ancho), H = num(t.alto), D = num(t.fondo), g = num(t.grosor), z = num(t.zocalo), rr = num(t.ruedas);
+  const n = Math.max(0, Math.floor(num(t.nBaldas))), nd = Math.max(0, Math.floor(num(t.nDiv))), np = Math.max(0, Math.min(2, Math.floor(num(t.puertas)))), tr = t.trasera === 'si' ? num(t.traseraG) : 0;
+  const r = lienzoModelo(), { B } = r, y0 = rr, Wi = W - 2 * g, hw = (Wi - nd * g) / (nd + 1), Hi = H - y0 - z - 2 * g;
+  if (hw < 150) r.errors.push('Los huecos quedan de menos de 15 cm: quita divisiones o ensancha el mueble.');
+  if (Hi < 150) r.errors.push('No queda alto por dentro: revisa el alto, el zócalo y las ruedas.');
+  [0, W - g].forEach(x => B(x, y0, 0, g, H - y0, D, 'cuerpo', 'Lateral', { cl: 1 }));
+  B(g, H - g, 0, Wi, g, D, 'cuerpo', 'Techo', { cl: 1 });
+  B(g, y0 + z, 0, Wi, g, D, 'cuerpo', 'Suelo', { cl: 1 });
+  if (z > 0) B(g, y0, 20, Wi, z, g, 'cuerpo', 'Zócalo', { cl: 1 });
+  if (tr) B(0, y0, D, W, H - y0, tr, 'trasera', 'Trasera');
+  for (let d = 1; d <= nd; d++) B(g + d * hw + (d - 1) * g, y0 + z + g, 0, g, Hi, D, 'cuerpo', 'División', { cl: 1 });
+  for (let k = 0; k <= nd; k++) for (let i = 1; i <= n; i++) B(g + k * (hw + g), y0 + z + g + i * Hi / (n + 1) - g / 2, 0, hw, g, D - 20, 'cuerpo', 'Balda', { cl: 1 });
+  const extra = [];
+  if (np) {
+    const pw = (W - 4 - (np - 1) * 3) / np, ph = H - y0 - 4, nb = ph > 900 ? 3 : 2;
+    for (let i = 0; i < np; i++) { const x = 2 + i * (pw + 3); B(x, y0 + 2, -g, pw, ph, g, 'cuerpo', 'Puerta', { cl: 2, ca: 2 }); B(np === 2 ? (i ? x + 30 : x + pw - 40) : x + pw - 40, y0 + ph / 2, -g - 22, 10, 128, 22, 'herraje', 'Tirador'); }
+    extra.push({ nombre: 'Bisagra', mk: 'bisagra', cant: np * nb }, { nombre: 'Tirador', mk: 'tirador', cant: np });
+  }
+  if (rr > 0) { [20, W - 70].forEach(x => [20, D - 70].forEach(zz => B(x, 0, zz, 50, rr, 50, 'herraje', 'Rueda'))); extra.push({ nombre: 'Rueda', mk: 'rueda', cant: 4 }); }
+  const m = { cuerpo: `${t.mat || 'Contrachapado'} ${fmt(g)} mm`, trasera: `${t.traseraMat || 'DM'} ${fmt(num(t.traseraG))} mm`, bisagra: 'Bisagra de cazoleta 35 mm', tirador: 'Tirador 128 mm', rueda: `Rueda giratoria ${fmt(rr)} mm` };
+  return { ...r, extra, cargas: n ? [['Balda', 'cuerpo', hw, D - 20, g]] : [['Techo', 'cuerpo', hw, D, g]], m, tipos: { cuerpo: 'tablero', trasera: 'tablero', bisagra: 'unidad', tirador: 'unidad', rueda: 'unidad' } };
+}
+function montajeCuerpo(t, add, pasos, notas) {
+  const g = num(t.grosor), H = num(t.alto), W = num(t.ancho), n = Math.max(0, Math.floor(num(t.nBaldas))), nd = Math.max(0, Math.floor(num(t.nDiv))), np = Math.max(0, Math.min(2, Math.floor(num(t.puertas))));
+  add('Techo, suelo, zócalo y divisiones (3 por unión)', `4 × ${tornHasta(g + 30)}`, 3 * (6 + 2 * nd));
+  if (n) add('Baldas a laterales y divisiones (2 por lado)', `4 × ${tornHasta(g + 30)}`, 4 * n * (nd + 1));
+  if (t.trasera === 'si') add('Trasera', '3,5 × 16', Math.ceil(2 * (H + W) / 150));
+  if (np) add('Bisagras (4 por bisagra, si no los traen)', '3,5 × 16', 4 * np * (H > 900 ? 3 : 2));
+  if (num(t.ruedas) > 0) add('Ruedas (4 por rueda)', '4 × 20', 16);
+  pasos.push('Corta las piezas y pon canto en los bordes que se ven.',
+    'Une suelo, techo' + (num(t.zocalo) > 0 ? ' y zócalo' : '') + ' a un lateral, y luego el otro lateral.');
+  if (nd) pasos.push(`Mete ${nd === 1 ? 'la división' : `las ${nd} divisiones`} entre suelo y techo, repartidas, y atorníllalas desde fuera.`);
+  if (n) pasos.push('Marca la altura de las baldas en cada hueco y fíjalas.');
+  if (t.trasera === 'si') pasos.push('Tumba el mueble boca abajo, iguala las diagonales y fija la trasera: es la que lo mantiene a escuadra.');
+  if (num(t.ruedas) > 0) pasos.push('Atornilla las ruedas bajo el suelo, en las esquinas. Pon dos con freno.');
+  if (np) pasos.push('Haz las cazoletas de las bisagras en las puertas (broca Forstner de 35 mm), cuélgalas y ajusta los tornillos de las bisagras hasta que las juntas queden iguales.');
+  if (H > 1200 && !num(t.ruedas)) notas.push('Fíjalo a la pared con una escuadra arriba.');
+}
+
+// Cuadrícula de casillas (cubos o botellero): laterales enteros, horizontales enteros entre ellos y divisiones cortas en cada fila.
+function modeloCubos(t) {
+  const rows = Math.max(1, Math.floor(num(t.filas))), cols = Math.max(1, Math.floor(num(t.columnas))), s = num(t.celda), D = num(t.fondo), g = num(t.grosor), tr = t.trasera === 'si' ? num(t.traseraG) : 0;
+  const r = lienzoModelo(), { B } = r, W = cols * s + (cols + 1) * g, H = rows * s + (rows + 1) * g;
+  if (s < 80) r.errors.push('Las casillas son demasiado pequeñas.');
+  if (W - 2 * g > 2440 || H > 2440) r.errors.push('No sale de un tablero de 244 cm: quita filas o columnas.');
+  r.info.push(`Por fuera mide ${fmt(W / 10)} × ${fmt(H / 10)} cm.`);
+  [0, W - g].forEach(x => B(x, 0, 0, g, H, D, 'tab', 'Lateral', { cl: 1 }));
+  for (let i = 0; i <= rows; i++) B(g, i * (s + g), 0, W - 2 * g, g, D, 'tab', i === 0 ? 'Suelo' : i === rows ? 'Techo' : 'Horizontal', { cl: 1 });
+  for (let i = 0; i < rows; i++) for (let j = 1; j < cols; j++) B(g + j * (s + g) - g, i * (s + g) + g, 0, g, s, D, 'tab', 'División', { cl: 1 });
+  if (tr) B(0, 0, D, W, H, tr, 'trasera', 'Trasera');
+  return { ...r, cargas: [['Horizontal', 'tab', s, D, g]], m: { tab: `${t.mat || 'Contrachapado'} ${fmt(g)} mm`, trasera: `${t.traseraMat || 'DM'} ${fmt(num(t.traseraG))} mm` }, tipos: { tab: 'tablero', trasera: 'tablero' } };
+}
+function montajeCubos(t, add, pasos, notas) {
+  const rows = Math.max(1, Math.floor(num(t.filas))), cols = Math.max(1, Math.floor(num(t.columnas))), g = num(t.grosor);
+  add('Horizontales a los laterales (3 por unión)', `4 × ${tornHasta(g + 30)}`, 3 * 2 * (rows + 1));
+  add('Divisiones a los horizontales (2 por unión)', `4 × ${tornHasta(g + 30)}`, 2 * 2 * rows * (cols - 1));
+  if (t.trasera === 'si') add('Trasera', '3,5 × 16', 4 * (rows + cols) + rows * cols);
+  pasos.push('Corta las piezas. Las divisiones tienen que salir todas exactamente iguales: córtalas con un tope.',
+    'Monta de abajo arriba: suelo, una fila de divisiones, el siguiente horizontal… atornillando cada horizontal a las divisiones de debajo antes de poner la siguiente fila.',
+    'Pon los dos laterales y atorníllalos a todos los horizontales.');
+  if (t.trasera === 'si') pasos.push('Fija la trasera con el mueble tumbado y las diagonales iguales.');
+  notas.push('Si alguna división queda floja, mete un poco de cola: se ve poco y lo rigidiza mucho.');
+}
+
+/* Listonero de pared: postes atornillados a la pared y brazos en voladizo para guardar listones y tablas. */
+function modeloListonero(t) {
+  const H = num(t.alto), D = num(t.fondo), np = Math.max(2, Math.floor(num(t.nPostes))), nb = Math.max(1, Math.floor(num(t.nBrazos))), sep = num(t.sepPostes), g = num(t.g), c = num(t.c);
+  const r = lienzoModelo(), { B } = r;
+  if (D > 500) r.avisos.push('Brazos de más de 50 cm en voladizo trabajan mucho: refuerza cada uno con una escuadra metálica.');
+  if (sep > 1000) r.avisos.push('Con más de 1 m entre postes, los listones largos se comban.');
+  r.info.push('Pon los listones más largos abajo y los recortes arriba.');
+  for (let i = 0; i < np; i++) {
+    const x = i * sep;
+    B(x, 0, D, g, H, c, 'list', 'Poste');
+    for (let k = 0; k < nb; k++) B(x, 300 + k * (H - 400) / Math.max(1, nb - 1) * (nb > 1 ? 1 : 0), 0, g, c, D, 'list', 'Brazo');
+  }
+  return { ...r, extra: [ESCUADRAS(np * nb)], m: { list: `Pino ${fmt(g)}×${fmt(c)}`, escuadra: 'Escuadra reforzada 100 mm' }, tipos: { list: 'barra', escuadra: 'unidad' }, roles: { list: 'trav' } };
+}
+function montajeListonero(t, add, pasos, notas) {
+  const np = Math.max(2, Math.floor(num(t.nPostes))), nb = Math.max(1, Math.floor(num(t.nBrazos))), g = num(t.g);
+  add('Postes a la pared, con taco', '6 × 80', np * 4);
+  add('Brazos a los postes (2 por brazo)', `5 × ${tornHasta(2 * g)}`, 2 * np * nb);
+  add('Escuadras (4 por escuadra)', '4 × 30', 4 * np * nb);
+  pasos.push('Busca en la pared dónde no pasan cables ni tubos.',
+    'Atornilla los brazos a los postes en el suelo, todos a las mismas alturas, con una escuadra debajo de cada brazo.',
+    'Levanta cada poste, ponlo a plomo y atorníllalo a la pared con tacos.');
+  notas.push('Inclina un poco los brazos hacia arriba (2-3°) para que los listones no se escurran.');
+}
+
+/* Caja de herramientas abierta con asa: fondo, costados bajos, testeros altos y un palo de asa entre ellos. */
+function modeloCajaHerr(t) {
+  const L = num(t.largo), A = num(t.ancho), h = num(t.alto), ha = num(t.altoAsa), g = num(t.grosor), da = num(t.asa);
+  const r = lienzoModelo(), { B } = r;
+  if (ha < h + 60) r.errors.push('El asa tiene que quedar al menos 6 cm por encima de los costados.');
+  B(g, 0, 0, L - 2 * g, g, A, 'tab', 'Fondo');
+  [0, A - g].forEach(z => B(g, g, z, L - 2 * g, h - g, g, 'tab', 'Costado', { cl: 1 }));
+  [0, L - g].forEach(x => B(x, 0, 0, g, ha, A, 'tab', 'Testero', { cl: 1 }));
+  B(0, ha - 30 - da, A / 2 - da / 2, L, da, da, 'asa', 'Asa');
+  return { ...r, m: { tab: `${t.mat || 'Contrachapado'} ${fmt(g)} mm`, asa: `Listón ${fmt(da)}×${fmt(da)}` }, tipos: { tab: 'tablero', asa: 'barra' } };
+}
+function montajeCajaHerr(t, add, pasos, notas) {
+  const g = num(t.grosor);
+  add('Costados y fondo a los testeros', `4 × ${tornHasta(g + 30)}`, 4 * 3 + 6);
+  add('Asa a los testeros', `4 × ${tornHasta(g + 30)}`, 2);
+  pasos.push('Corta las piezas y redondea la parte de arriba de los testeros.',
+    'Atornilla los costados al fondo y luego los dos testeros por fuera.',
+    'Taladra los testeros y mete el asa; atorníllala desde fuera.');
+  notas.push('Encola las uniones: con peso, la caja trabaja mucho al levantarla.');
+}
+
+/* Cajón bajo la cama con ruedas. */
+function modeloCajonCama(t) {
+  const L = num(t.largo), A = num(t.ancho), H = num(t.alto), g = num(t.grosor), fg = num(t.fondoG), rr = 30;
+  const r = lienzoModelo(), { B } = r;
+  if (H - rr - fg < 80) r.errors.push('Es demasiado bajo: mide el hueco bajo la cama y quítale 2 cm.');
+  r.info.push('Mide el hueco libre bajo la cama y resta 2 cm para el alto total (con ruedas).');
+  B(0, rr, 0, L, fg, A, 'fondo', 'Fondo');
+  [0, A - g].forEach(z => B(0, rr + fg, z, L, H - rr - fg, g, 'tab', z ? 'Trasera' : 'Frente', { cl: 1 }));
+  [0, L - g].forEach(x => B(x, rr + fg, g, g, H - rr - fg, A - 2 * g, 'tab', 'Costado', { cl: 1 }));
+  [30, L - 80].forEach(x => [30, A - 80].forEach(z => B(x, 0, z, 50, rr, 50, 'herraje', 'Rueda')));
+  return { ...r, extra: [{ nombre: 'Rueda', mk: 'rueda', cant: 4 }], m: { tab: `${t.mat || 'Contrachapado'} ${fmt(g)} mm`, fondo: `${t.fondoMat || 'Contrachapado'} ${fmt(fg)} mm`, rueda: 'Rueda de mueble 30 mm' }, tipos: { tab: 'tablero', fondo: 'tablero', rueda: 'unidad' } };
+}
+function montajeCajonCama(t, add, pasos, notas) {
+  const g = num(t.grosor), fg = num(t.fondoG), L = num(t.largo), A = num(t.ancho);
+  add('Esquinas', `4 × ${tornHasta(g + 30)}`, 12);
+  add('Fondo a las paredes, desde abajo', `3,5 × ${tornHasta(fg + 20)}`, Math.ceil(2 * (L + A) / 150));
+  add('Ruedas (4 por rueda)', '3,5 × 16', 16);
+  pasos.push('Corta las piezas. En el frente, haz un agujero o una ranura de 3 × 12 cm para tirar, o pon un tirador de embutir.',
+    'Atornilla los costados entre el frente y la trasera.',
+    'Pon la caja boca abajo, atornilla el fondo y las cuatro ruedas.');
+  notas.push('Si el suelo es de parqué, usa ruedas de goma.');
+}
+
+/* Perchero de pared: tabla con colgadores y balda encima sobre dos soportes. */
+function modeloPerchero(t) {
+  const L = num(t.largo), tg = num(t.tg), tc = num(t.tc), n = Math.max(1, Math.floor(num(t.nColg)));
+  const r = lienzoModelo(), { B } = r;
+  B(0, 0, 0, L, tc, tg, 'tabla', 'Tabla trasera');
+  for (let i = 0; i < n; i++) B(L / (n + 1) * (i + 1) - 10, tc / 2 - 10, -60, 20, 20, 60, 'herraje', 'Colgador');
+  if (t.balda === 'si') {
+    B(0, tc, -(tc - tg), L, tg, tc, 'tabla', 'Balda');
+    [60, L - 60 - tg].forEach(x => B(x, tc - 100, -(tc - tg), tg, 100, tc - tg, 'tabla', 'Soporte'));
+  }
+  return { ...r, extra: [{ nombre: 'Colgador', mk: 'colg', cant: n }], m: { tabla: `Pino ${fmt(tg)}×${fmt(tc)}`, colg: 'Colgador doble' }, tipos: { tabla: 'barra', colg: 'unidad' }, roles: { tabla: 'trav' } };
+}
+function montajePerchero(t, add, pasos, notas) {
+  const n = Math.max(1, Math.floor(num(t.nColg))), tg = num(t.tg);
+  add('Tabla a la pared, con taco', '5 × 60', 3);
+  add('Colgadores (2 por colgador)', '3,5 × 16', 2 * n);
+  if (t.balda === 'si') add('Balda y soportes', `4 × ${tornHasta(2 * tg)}`, 8);
+  pasos.push('Lija y da el acabado antes de montar.');
+  if (t.balda === 'si') pasos.push('Atornilla los dos soportes a la tabla y la balda encima, desde arriba.');
+  pasos.push('Reparte los colgadores y atorníllalos.', 'Cuélgalo a nivel, con tres tornillos y tacos a la pared (a 1,6-1,8 m del suelo).');
+  notas.push('Con abrigos pesa mucho: en pladur, usa tacos para pladur o busca los montantes.');
+}
+
+/* Leñero: cuatro postes, suelo de tablas separado del suelo, tejadillo de tablas y trasera de tablas con aire entre ellas. */
+function modeloLenero(t) {
+  const W = num(t.ancho), D = num(t.fondo), H = num(t.alto), P = num(t.pata), g = num(t.travG), c = num(t.travC), tg = num(t.tg), tc = num(t.tc);
+  const r = lienzoModelo(), { B } = r, ys = 150;
+  if (W - 2 * P < 400) r.errors.push('Es demasiado estrecho.');
+  r.avisos.push('Para exterior, usa pino tratado en autoclave. Apoya los postes en piedras o tacos de goma, no en la tierra.');
+  [0, W - P].forEach(x => [0, D - P].forEach(z => B(x, 0, z, P, H, P, 'pata', 'Poste')));
+  [ys, H - c].forEach(y => { [0, D - g].forEach(z => B(P, y, z, W - 2 * P, c, g, 'trav', 'Travesaño largo')); [0, W - g].forEach(x => B(x === 0 ? P : x - P + g - g, y, P, g, c, D - 2 * P, 'trav', 'Travesaño corto')); });
+  const nS = Math.max(1, Math.floor((W - 2 * P + 30) / (tc + 30)));
+  for (let i = 0; i < nS; i++) B(P + i * (W - 2 * P - tc) / Math.max(1, nS - 1), ys + c, g, tc, tg, D - 2 * g, 'tabla', 'Tabla del suelo');
+  const nT = nTablas(W + 200, tc);
+  for (let i = 0; i < nT; i++) B(-100 + i * (W + 200 - tc) / Math.max(1, nT - 1), H, -120, tc, tg, D + 240, 'tabla', 'Tabla del tejadillo');
+  const nB = Math.max(1, Math.floor((H - ys - c) / (tc + 50)));
+  for (let i = 0; i < nB; i++) B(0, ys + c + 40 + i * (tc + 50), D, W, tc, tg, 'tabla', 'Tabla trasera');
+  return { ...r, m: { pata: `Pino tratado ${fmt(P)}×${fmt(P)}`, trav: `Pino tratado ${fmt(g)}×${fmt(c)}`, tabla: `Pino tratado ${fmt(tg)}×${fmt(tc)}` }, tipos: { pata: 'barra', trav: 'barra', tabla: 'barra' }, roles: { pata: 'pata', trav: 'trav', tabla: 'trav' } };
+}
+function montajeLenero(t, add, pasos, notas) {
+  const W = num(t.ancho), tg = num(t.tg), tc = num(t.tc), H = num(t.alto), P = num(t.pata);
+  const nT = Math.ceil((W + 200) / tc), nS = Math.floor((W - 2 * P + 30) / (tc + 30)), nB = Math.floor((H - 300) / (tc + 50));
+  add('Travesaños a los postes (2 por cruce)', `6 × ${tornHasta(num(t.travG) + P / 2 + 20)}`, 2 * 16);
+  add('Tablas (2 por apoyo), inoxidable', `4,5 × ${tornHasta(tg + 25)}`, 2 * 2 * (nT + nS) + 4 * nB);
+  pasos.push('Corta todas las piezas y pinta las testas con protector.',
+    'Monta los dos costados en el suelo: dos postes con sus travesaños cortos abajo (a 15 cm) y arriba.',
+    'Ponlos de pie y únelos con los travesaños largos. Iguala las diagonales.',
+    'Atornilla las tablas del suelo dejando 3 cm entre ellas para que corra el aire.',
+    'Atornilla la trasera con 5 cm de aire entre tablas, y el tejadillo con un poco de vuelo por delante y por detrás.');
+  notas.push('Cubre el tejadillo con tela asfáltica o una chapa para que dure.', 'La leña se seca mejor con aire por todos lados: no cierres los costados.');
+}
+
+/* Nido para pájaros con tablas de un solo ancho. */
+function modeloNido(t) {
+  const tg = num(t.tg), tc = num(t.tc), Hs = num(t.alto), ag = num(t.agujero);
+  const r = lienzoModelo(), { B } = r, W = tc + 2 * tg;
+  if (Hs < 180) r.errors.push('Es demasiado bajo para el nido.');
+  r.info.push(`Agujero de ${fmt(ag)} mm a unos ${fmt(Hs - 60)} mm del fondo: 28 mm para herrerillos, 32 mm para gorriones y carboneros.`);
+  [0, W - tg].forEach(x => B(x, 0, 0, tg, Hs, tc, 'tabla', 'Costado'));
+  B(tg, 0, 0, tc, Hs, tg, 'tabla', 'Frente');
+  B(tg, 0, tc - tg, tc, Hs + 150, tg, 'tabla', 'Trasera');
+  B(tg, 0, tg, tc, tg, tc - 2 * tg, 'tabla', 'Fondo');
+  B(-15, Hs, -40, W + 30, tg, tc, 'tabla', 'Tejado');
+  B(W / 2 - ag / 2, Hs - 60 - ag / 2, -2, ag, ag, 2, 'herraje', 'Agujero', { sinVista: false });
+  return { ...r, m: { tabla: `Pino ${fmt(tg)}×${fmt(tc)}` }, tipos: { tabla: 'barra' }, roles: { tabla: 'trav' } };
+}
+function montajeNido(t, add, pasos, notas) {
+  const tg = num(t.tg);
+  add('Uniones (puntas o tornillos inoxidables)', `3,5 × ${tornHasta(tg + 20)}`, 20);
+  pasos.push(`Corta las piezas y haz el agujero del frente con una broca de corona de ${fmt(num(t.agujero))} mm.`,
+    'Taladra 4 agujeros de 6 mm en el fondo para que drene.',
+    'Clava los costados al fondo, luego el frente y la trasera.',
+    'Pon el tejado con una bisagra o con dos tornillos que se puedan quitar, para limpiarlo cada otoño.');
+  notas.push('Sin barniz por dentro ni pintura tóxica. Cuélgalo a 2-3 m, mirando al este o al norte.');
+}
+
+/* Jardinera escalonada: varias cajas de tablas a distinta altura, cada una sobre sus patas. */
+function modeloEscalonada(t) {
+  const W = num(t.ancho), d = num(t.fondoCaja), n = Math.max(2, Math.floor(num(t.niveles))), sube = num(t.sube), tg = num(t.tg), tc = num(t.tc), pg = num(t.pg), pc = num(t.pc), filas = Math.max(1, Math.floor(num(t.filas)));
+  const r = lienzoModelo(), { B } = r, Hc = filas * tc;
+  if (d - 2 * tg <= 2 * pc) r.errors.push('Las cajas son demasiado estrechas para esos postes.');
+  r.avisos.push('Para exterior, usa pino tratado y forra el interior con lámina de drenaje.');
+  for (let i = 0; i < n; i++) {
+    const y0 = i * sube, z0 = i * d;
+    for (let f = 0; f < filas; f++) {
+      const y = y0 + f * tc;
+      B(0, y, z0, W, tc, tg, 'tabla', 'Tabla larga'); B(0, y, z0 + d - tg, W, tc, tg, 'tabla', 'Tabla larga');
+      B(0, y, z0 + tg, tg, tc, d - 2 * tg, 'tabla', 'Tabla corta'); B(W - tg, y, z0 + tg, tg, tc, d - 2 * tg, 'tabla', 'Tabla corta');
+    }
+    const nF = nTablas(W - 2 * tg, tc);
+    for (let k = 0; k < nF; k++) B(tg + k * (W - 2 * tg) / nF, y0, z0 + tg, tc, tg, d - 2 * tg, 'tabla', 'Tabla del fondo');
+    [tg, W - tg - pg].forEach(x => [z0 + tg, z0 + d - tg - pc].forEach(z => B(x, y0 > 0 ? 0 : 0, z, pg, y0 + Hc, pc, 'poste', 'Pata')));
+  }
+  return { ...r, m: { tabla: `Pino tratado ${fmt(tg)}×${fmt(tc)}`, poste: `Pino tratado ${fmt(pg)}×${fmt(pc)}` }, tipos: { tabla: 'barra', poste: 'barra' }, roles: { tabla: 'trav', poste: 'trav' } };
+}
+function montajeEscalonada(t, add, pasos, notas) {
+  const n = Math.max(2, Math.floor(num(t.niveles))), filas = Math.max(1, Math.floor(num(t.filas))), tg = num(t.tg);
+  add('Tablas a las patas (2 por tabla y pata), inoxidable', `4,5 × ${tornHasta(tg + 30)}`, n * filas * 4 * 2 * 2);
+  add('Tablas del fondo', `4 × ${tornHasta(tg + 25)}`, n * 12);
+  pasos.push('Corta las piezas. Las patas de cada caja son más largas cuanto más alta está.',
+    'Monta cada caja como una jardinera: tablas largas y cortas atornilladas a sus cuatro patas, y el fondo de tablas separadas para que drene.',
+    'Pon las cajas en escalera, una detrás de otra, y atorníllalas entre sí por las patas.');
+  notas.push('Las de arriba se secan antes: pon ahí aromáticas y abajo lo que necesita más agua.');
+}
+
+/* Silla infantil: patas delanteras hasta el asiento, traseras hasta el respaldo, faldones y dos listones de respaldo. */
+function modeloSilla(t) {
+  const S = num(t.asiento), Hs = num(t.alto), hr = num(t.altoRespaldo), P = num(t.pata), fg = num(t.faldG), fc = num(t.faldC), ag = num(t.asientoG);
+  const r = lienzoModelo(), { B } = r, fl = S - 2 * P;
+  if (fl <= 0) r.errors.push('El asiento es demasiado pequeño para esas patas.');
+  r.info.push('Altura de asiento para niños: 26 cm (2-3 años), 30 cm (3-5 años), 35 cm (6-8 años).');
+  [0, S - P].forEach(x => { B(x, 0, 0, P, Hs - ag, P, 'pata', 'Pata delantera'); B(x, 0, S - P, P, Hs + hr, P, 'pata', 'Pata trasera'); });
+  [0, S - fg].forEach(z => B(P, Hs - ag - fc, z, fl, fc, fg, 'fald', 'Faldón'));
+  [0, S - fg].forEach(x => B(x, Hs - ag - fc, P, fg, fc, fl, 'fald', 'Faldón'));
+  [0, S - fg].forEach(x => B(x, 100, P, fg, fc, fl, 'fald', 'Travesaño bajo'));
+  B(0, Hs - ag, 0, S, ag, S - P, 'asiento', 'Asiento', { cl: 2, ca: 2 });
+  [Hs + hr - fc, Hs + hr / 2 - fc / 2].forEach(y => B(P, y, S - P, fl, fc, fg, 'fald', 'Respaldo'));
+  return { ...r, m: { pata: `Pino ${fmt(P)}×${fmt(P)}`, fald: `Pino ${fmt(fg)}×${fmt(fc)}`, asiento: `${t.asientoMat || 'Contrachapado'} ${fmt(ag)} mm` }, tipos: { pata: 'barra', fald: 'barra', asiento: 'tablero' } };
+}
+function montajeSilla(t, add, pasos, notas) {
+  const P = num(t.pata), ag = num(t.asientoG);
+  add('Faldones, travesaños y respaldo a las patas (2 por unión)', `4 × ${tornHasta(P + 25)}`, 2 * 14);
+  add('Asiento a los faldones, desde abajo', `3,5 × ${tornMax(ag + 15)}`, 8);
+  pasos.push('Corta las piezas y redondea todas las aristas: es para niños.',
+    'Monta los dos costados: pata delantera y trasera con su faldón y su travesaño bajo.',
+    'Únelos con los faldones de delante y de detrás y con los dos listones del respaldo.',
+    'Atornilla el asiento desde abajo, a través de los faldones.');
+  notas.push('Encola todas las uniones; con espigas y cola queda más firme que solo con tornillos.');
+}
+
+/* Torre de aprendizaje: laterales de tablero, escalón delante, plataforma y barandillas. */
+function modeloTorre(t) {
+  const W = num(t.ancho), D = num(t.fondo), H = num(t.alto), hp = num(t.plataforma), hs = num(t.escalon), g = num(t.grosor), lg = num(t.lg), lc = num(t.lc);
+  const r = lienzoModelo(), { B } = r, Wi = W - 2 * g, dp = 220;
+  if (hs >= hp - 100) r.errors.push('El escalón tiene que quedar al menos 10 cm por debajo de la plataforma.');
+  if (H - hp < 400) r.errors.push('La barandilla tiene que quedar al menos 40 cm por encima de la plataforma.');
+  if (W < 400 || D < 400) r.avisos.push('Menos de 40 × 40 cm de base puede volcar con un niño encaramado.');
+  r.info.push('Pon la plataforma a la altura que deje la encimera a la altura del ombligo del niño; con agujeros a varias alturas, crece con él.');
+  [0, W - g].forEach(x => B(x, 0, 0, g, H, D, 'tab', 'Lateral', { cl: 2 }));
+  B(g, hp - g, dp, Wi, g, D - dp, 'tab', 'Plataforma', { cl: 1 });
+  B(g, hs - g, 0, Wi, g, dp, 'tab', 'Escalón', { cl: 1 });
+  B(g, 0, D - g, Wi, hp - g, g, 'tab', 'Trasera baja');
+  [H - lc, hp + (H - hp) / 2].forEach(y => { B(g, y, dp - lg, Wi, lc, lg, 'list', 'Barandilla'); B(g, y, D - lg, Wi, lc, lg, 'list', 'Barandilla'); });
+  return { ...r, cargas: [['Plataforma', 'tab', Wi, D - dp, g]], m: { tab: `${t.mat || 'Contrachapado'} ${fmt(g)} mm`, list: `Pino ${fmt(lg)}×${fmt(lc)}` }, tipos: { tab: 'tablero', list: 'barra' }, roles: { list: 'trav' }, notasVistas: ['Recorta ventanas grandes en los laterales para que pese menos y se vea al niño.'] };
+}
+function montajeTorre(t, add, pasos, notas) {
+  const g = num(t.grosor);
+  add('Plataforma, escalón y trasera a los laterales (4 por unión)', `4 × ${tornHasta(g + 30)}`, 4 * 2 * 3);
+  add('Barandillas a los laterales', `4 × ${tornHasta(g + 30)}`, 2 * 2 * 4);
+  pasos.push('Corta los laterales y recorta en ellos ventanas con la caladora (deja al menos 8 cm de marco). Lija mucho todos los bordes.',
+    'Une el escalón, la plataforma y la trasera baja a un lateral, y luego el otro.',
+    'Atornilla las barandillas de delante y de detrás a la altura de las manos.');
+  notas.push('Encola todas las uniones y comprueba que no cojea antes de usarla.', 'Nunca dejes al niño solo en la torre.');
+}
+
+/* Caseta de perro: suelo elevado, paredes de tablero con hueco de puerta y tejado plano con vuelo. */
+function modeloCaseta(t) {
+  const W = num(t.ancho), D = num(t.fondo), Hw = num(t.alto), dw = num(t.puerta), hd = num(t.altoPuerta), g = num(t.grosor);
+  const r = lienzoModelo(), { B } = r, y0 = 70 + g, lado = (W - 2 * g - dw) / 2;
+  if (lado < 80) r.errors.push('La puerta es demasiado ancha para la caseta.');
+  if (hd > Hw - 80) r.errors.push('La puerta es demasiado alta para la pared.');
+  r.info.push('Tamaño: el perro tiene que poder girarse dentro; el hueco de la puerta, un poco más alto que su lomo.');
+  r.avisos.push('Usa contrachapado fenólico o marino y pinta por fuera; inclina un poco el tejado hacia atrás para que escurra.');
+  [40, W - 80].forEach(x => B(x, 0, 0, 40, 70, D, 'rast', 'Rastrel'));
+  B(0, 70, 0, W, g, D, 'tab', 'Suelo');
+  B(0, y0, D - g, W, Hw, g, 'tab', 'Trasera');
+  [0, W - g].forEach(x => B(x, y0, 0, g, Hw, D - g, 'tab', 'Costado'));
+  B(g, y0, 0, lado, Hw, g, 'tab', 'Frente'); B(W - g - lado, y0, 0, lado, Hw, g, 'tab', 'Frente');
+  B(g + lado, y0 + hd, 0, dw, Hw - hd, g, 'tab', 'Dintel');
+  B(-60, y0 + Hw, -100, W + 120, g, D + 160, 'tab', 'Tejado');
+  return { ...r, m: { tab: `${t.mat || 'Contrachapado fenólico'} ${fmt(g)} mm`, rast: 'Pino tratado 40×70' }, tipos: { tab: 'tablero', rast: 'barra' }, roles: { rast: 'trav' } };
+}
+function montajeCaseta(t, add, pasos, notas) {
+  const g = num(t.grosor), W = num(t.ancho), D = num(t.fondo);
+  add('Paredes, suelo y tejado (cada 15 cm)', `4 × ${tornHasta(g + 25)}`, Math.ceil(2 * (W + D) / 150) * 3);
+  add('Suelo a los rastreles', `4 × ${tornHasta(g + 30)}`, 8);
+  pasos.push('Corta las piezas y redondea los bordes del hueco de la puerta.',
+    'Atornilla el suelo a los rastreles: así no toca el suelo y no se pudre.',
+    'Levanta la trasera y los costados sobre el suelo; luego los dos trozos del frente y el dintel.',
+    'Pon el tejado con un listón de 1-2 cm bajo la parte de atrás para que caiga el agua.');
+  notas.push('Cubre el tejado con tela asfáltica. Dale dos manos de pintura de exterior.');
+}
+
+const MAS_PLANTILLAS = {
+  listonero: {
+    nombre: 'Listonero de pared', modelo: modeloListonero, montaje: montajeListonero, cat: 'taller', nivel: 1,
+    defaults: { alto: 1800, fondo: 400, nPostes: 3, nBrazos: 4, sepPostes: 800, g: 40, c: 70 },
+    hint: 'Soporte de pared para guardar listones, tablas y recortes en horizontal, en brazos de listón.',
+    fields: [['t', 'Listonero (mm)'], ['alto', 'Alto de los postes'], ['fondo', 'Largo de los brazos'], ['nPostes', 'Postes'], ['sepPostes', 'Separación entre postes'], ['nBrazos', 'Brazos por poste'], ['t', 'Listón (mm)'], ['g', 'Grosor'], ['c', 'Canto']],
+    campos: { list: ['g', 'c'] },
+  },
+  carro: {
+    nombre: 'Carro de herramientas', modelo: modeloCuerpo, montaje: montajeCuerpo, cat: 'taller', nivel: 2,
+    defaults: { ancho: 600, alto: 850, fondo: 450, grosor: 18, mat: 'Contrachapado', zocalo: 0, ruedas: 75, nBaldas: 2, nDiv: 0, puertas: 0, trasera: 'si', traseraMat: 'Contrachapado', traseraG: 6 },
+    hint: 'Mueble con ruedas para tener las herramientas a mano: cuerpo de tablero con baldas, ruedas con freno.',
+    fields: [['t', 'Carro (mm)'], ['ancho', 'Ancho'], ['alto', 'Alto total, con ruedas'], ['fondo', 'Fondo'], ['ruedas', 'Alto de las ruedas'], ['nBaldas', 'Baldas'], ['t', 'Tableros'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)'], ['trasera', 'Trasera', SI_NO], ['traseraMat', 'Trasera: material', 'txt'], ['traseraG', 'Trasera: grosor (mm)']],
+    campos: { cuerpo: ['mat', 'grosor'], trasera: ['traseraMat', 'traseraG'] },
+  },
+  cajaHerr: {
+    nombre: 'Caja de herramientas con asa', modelo: modeloCajaHerr, montaje: montajeCajaHerr, cat: 'taller', nivel: 1,
+    defaults: { largo: 500, ancho: 220, alto: 150, altoAsa: 280, grosor: 15, mat: 'Contrachapado', asa: 28 },
+    hint: 'Caja abierta de tablero con dos testeros altos y un asa de listón para llevar las herramientas.',
+    fields: [['t', 'Caja (mm)'], ['largo', 'Largo'], ['ancho', 'Ancho'], ['alto', 'Alto de los costados'], ['altoAsa', 'Alto de los testeros'], ['asa', 'Grosor del asa'], ['t', 'Tablero'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)']],
+    campos: { tab: ['mat', 'grosor'] },
+  },
+  armarioHerr: {
+    nombre: 'Armario de herramientas de pared', modelo: modeloCuerpo, montaje: montajeCuerpo, cat: 'taller', nivel: 2,
+    defaults: { ancho: 800, alto: 700, fondo: 200, grosor: 18, mat: 'Contrachapado', zocalo: 0, ruedas: 0, nBaldas: 2, nDiv: 0, puertas: 2, trasera: 'si', traseraMat: 'Contrachapado', traseraG: 15 },
+    hint: 'Armario poco profundo para colgar en la pared, con dos puertas y baldas. La trasera gruesa sirve para colgar herramientas.',
+    fields: [['t', 'Armario (mm)'], ['ancho', 'Ancho'], ['alto', 'Alto'], ['fondo', 'Fondo'], ['nBaldas', 'Baldas'], ['puertas', 'Puertas (0, 1 o 2)'], ['t', 'Tableros'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)'], ['trasera', 'Trasera', SI_NO], ['traseraMat', 'Trasera: material', 'txt'], ['traseraG', 'Trasera: grosor (mm)']],
+    campos: { cuerpo: ['mat', 'grosor'], trasera: ['traseraMat', 'traseraG'] },
+  },
+  bancoComedor: {
+    nombre: 'Banco de comedor', modelo: modeloMesaCentro, montaje: montajeMesaCentro, cat: 'casa', nivel: 1,
+    defaults: { largo: 1200, ancho: 350, alto: 450, vuelo: 25, pata: 57, faldG: 22, faldC: 100, balda: 'no', alturaBalda: 150, tapaMat: 'Contrachapado', tapaG: 18, baldaMat: 'Contrachapado', baldaG: 15 },
+    hint: 'Banco corrido para la mesa: cuatro patas, faldones y asiento de tablero.',
+    fields: PLANTILLAS_MODELO.mesaCentro.fields, campos: PLANTILLAS_MODELO.mesaCentro.campos,
+  },
+  muebleTV: {
+    nombre: 'Mueble de TV', modelo: modeloCuerpo, montaje: montajeCuerpo, cat: 'casa', nivel: 2,
+    defaults: { ancho: 1400, alto: 450, fondo: 400, grosor: 18, mat: 'Melamina blanca', zocalo: 60, ruedas: 0, nBaldas: 0, nDiv: 2, puertas: 0, trasera: 'si', traseraMat: 'DM', traseraG: 3 },
+    hint: 'Mueble bajo y ancho de tablero con divisiones verticales: tres huecos para aparatos y cajas.',
+    fields: [['t', 'Mueble (mm)'], ['ancho', 'Ancho'], ['alto', 'Alto'], ['fondo', 'Fondo'], ['zocalo', 'Zócalo (0 = sin zócalo)'], ['nDiv', 'Divisiones verticales'], ['nBaldas', 'Baldas en cada hueco'], ['t', 'Tableros'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)'], ['trasera', 'Trasera', SI_NO], ['traseraMat', 'Trasera: material', 'txt'], ['traseraG', 'Trasera: grosor (mm)']],
+    campos: { cuerpo: ['mat', 'grosor'], trasera: ['traseraMat', 'traseraG'] },
+  },
+  consola: {
+    nombre: 'Consola de recibidor', modelo: modeloMesaCentro, montaje: montajeMesaCentro, cat: 'casa', nivel: 2,
+    defaults: { largo: 1000, ancho: 300, alto: 800, vuelo: 20, pata: 57, faldG: 22, faldC: 100, balda: 'si', alturaBalda: 200, tapaMat: 'Contrachapado', tapaG: 18, baldaMat: 'Contrachapado', baldaG: 15 },
+    hint: 'Mesa estrecha y alta para la entrada o detrás del sofá, con balda baja.',
+    fields: PLANTILLAS_MODELO.mesaCentro.fields, campos: PLANTILLAS_MODELO.mesaCentro.campos,
+  },
+  perchero: {
+    nombre: 'Perchero de pared', modelo: modeloPerchero, montaje: montajePerchero, cat: 'casa', nivel: 1,
+    defaults: { largo: 800, tg: 22, tc: 145, nColg: 5, balda: 'si' },
+    hint: 'Tabla para la entrada con colgadores para abrigos y una balda encima para gorros y llaves.',
+    fields: [['t', 'Perchero (mm)'], ['largo', 'Largo'], ['nColg', 'Colgadores'], ['balda', 'Balda encima', SI_NO], ['t', 'Tabla (mm)'], ['tg', 'Grosor'], ['tc', 'Ancho']],
+    campos: { tabla: ['tg', 'tc'] },
+  },
+  cubos: {
+    nombre: 'Estantería de cubos', modelo: modeloCubos, montaje: montajeCubos, cat: 'almacenaje', nivel: 1,
+    defaults: { filas: 3, columnas: 3, celda: 330, fondo: 350, grosor: 18, mat: 'Contrachapado', trasera: 'no', traseraMat: 'DM', traseraG: 3 },
+    hint: 'Cuadrícula de casillas iguales para cajas de tela o de madera. Sirve tumbada como mueble bajo.',
+    fields: [['t', 'Estantería (mm)'], ['filas', 'Filas'], ['columnas', 'Columnas'], ['celda', 'Casilla por dentro (ancho y alto)'], ['fondo', 'Fondo'], ['t', 'Tableros'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)'], ['trasera', 'Trasera', SI_NO], ['traseraMat', 'Trasera: material', 'txt'], ['traseraG', 'Trasera: grosor (mm)']],
+    campos: { tab: ['mat', 'grosor'], trasera: ['traseraMat', 'traseraG'] },
+  },
+  botellero: {
+    nombre: 'Botellero de casillas', modelo: modeloCubos, montaje: montajeCubos, cat: 'almacenaje', nivel: 2,
+    defaults: { filas: 4, columnas: 4, celda: 105, fondo: 300, grosor: 12, mat: 'Contrachapado', trasera: 'no', traseraMat: 'DM', traseraG: 3 },
+    hint: 'Casillas de 10 cm para guardar botellas tumbadas: muchas divisiones iguales, ideal para practicar el corte en serie.',
+    fields: [['t', 'Botellero (mm)'], ['filas', 'Filas'], ['columnas', 'Columnas'], ['celda', 'Casilla por dentro'], ['fondo', 'Fondo'], ['t', 'Tableros'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)'], ['trasera', 'Trasera', SI_NO]],
+    campos: { tab: ['mat', 'grosor'] },
+  },
+  cajonCama: {
+    nombre: 'Cajón bajo la cama', modelo: modeloCajonCama, montaje: montajeCajonCama, cat: 'almacenaje', nivel: 1,
+    defaults: { largo: 900, ancho: 600, alto: 170, grosor: 15, mat: 'Contrachapado', fondoMat: 'Contrachapado', fondoG: 6 },
+    hint: 'Caja baja con ruedas para aprovechar el hueco bajo la cama.',
+    fields: [['t', 'Cajón (mm, por fuera)'], ['largo', 'Largo'], ['ancho', 'Ancho'], ['alto', 'Alto total, con ruedas'], ['t', 'Tableros'], ['mat', 'Paredes: material', 'txt'], ['grosor', 'Paredes: grosor (mm)'], ['fondoMat', 'Fondo: material', 'txt'], ['fondoG', 'Fondo: grosor (mm)']],
+    campos: { tab: ['mat', 'grosor'], fondo: ['fondoMat', 'fondoG'] },
+  },
+  compostero: {
+    nombre: 'Compostero', modelo: modeloJardinera, montaje: montajeJardinera, cat: 'jardin', nivel: 1,
+    defaults: { largo: 1000, ancho: 1000, alto: 800, patas: 0, fondo: 'no', hueco: 20, tg: 22, tc: 100, pg: 70, pc: 70 },
+    hint: 'Cajón de tablas sin fondo y con aire entre ellas para hacer compost sobre la tierra.',
+    fields: [['t', 'Compostero (mm)'], ['largo', 'Largo'], ['ancho', 'Ancho'], ['alto', 'Alto'], ['hueco', 'Aire entre tablas'], ['t', 'Madera (mm)'], ['tg', 'Tabla: grosor'], ['tc', 'Tabla: ancho'], ['pg', 'Poste: grosor'], ['pc', 'Poste: canto']],
+    campos: { tabla: ['tg', 'tc'], poste: ['pg', 'pc'] },
+  },
+  macetero: {
+    nombre: 'Macetero cuadrado', modelo: modeloJardinera, montaje: montajeJardinera, cat: 'jardin', nivel: 1,
+    defaults: { largo: 400, ancho: 400, alto: 400, patas: 0, fondo: 'si', tg: 22, tc: 100, pg: 40, pc: 70 },
+    hint: 'Cubremacetas de tablas para terraza: cuatro postes, paredes de tablas y fondo que drena.',
+    fields: PLANTILLAS_MODELO.jardinera.fields, campos: PLANTILLAS_MODELO.jardinera.campos,
+  },
+  arenero: {
+    nombre: 'Arenero con asientos', modelo: modeloJardinera, montaje: montajeJardinera, cat: 'ninos', nivel: 1,
+    defaults: { largo: 1200, ancho: 1200, alto: 290, patas: 0, fondo: 'no', asientos: 'si', tg: 22, tc: 145, pg: 70, pc: 70 },
+    hint: 'Cajón de arena de tablas con un asiento en cada esquina. Pon malla antihierbas debajo.',
+    fields: [['t', 'Arenero (mm)'], ['largo', 'Largo'], ['ancho', 'Ancho'], ['alto', 'Alto'], ['asientos', 'Asientos en las esquinas', SI_NO], ['t', 'Madera (mm)'], ['tg', 'Tabla: grosor'], ['tc', 'Tabla: ancho'], ['pg', 'Poste: grosor'], ['pc', 'Poste: canto']],
+    campos: { tabla: ['tg', 'tc'], poste: ['pg', 'pc'] },
+  },
+  lenero: {
+    nombre: 'Leñero', modelo: modeloLenero, montaje: montajeLenero, cat: 'jardin', nivel: 2,
+    defaults: { ancho: 1500, fondo: 700, alto: 1500, pata: 70, travG: 40, travC: 70, tg: 22, tc: 145 },
+    hint: 'Estructura de postes con suelo y trasera de tablas separadas y tejadillo, para guardar la leña seca.',
+    fields: [['t', 'Leñero (mm)'], ['ancho', 'Ancho'], ['fondo', 'Fondo'], ['alto', 'Alto'], ['t', 'Madera (mm)'], ['pata', 'Poste (cuadrado)'], ['travG', 'Travesaño: grosor'], ['travC', 'Travesaño: canto'], ['tg', 'Tabla: grosor'], ['tc', 'Tabla: ancho']],
+    campos: { pata: ['pata'], trav: ['travG', 'travC'], tabla: ['tg', 'tc'] },
+  },
+  mesaJardin: {
+    nombre: 'Mesa de jardín', modelo: modeloBancoJardin, montaje: montajeBancoJardin, cat: 'jardin', nivel: 2,
+    defaults: { largo: 1600, ancho: 750, alto: 750, pata: 70, travG: 40, travC: 70, tg: 22, tc: 145, respaldo: 'no', altoRespaldo: 0 },
+    hint: 'Mesa de exterior con patas gruesas, bastidor de travesaños y tapa de tablas.',
+    fields: [['t', 'Mesa (mm)'], ['largo', 'Largo'], ['ancho', 'Ancho'], ['alto', 'Alto'], ['t', 'Madera (mm)'], ['pata', 'Pata (cuadrada)'], ['travG', 'Travesaño: grosor'], ['travC', 'Travesaño: canto'], ['tg', 'Tabla: grosor'], ['tc', 'Tabla: ancho']],
+    campos: PLANTILLAS_MODELO.bancoJardin.campos,
+  },
+  nido: {
+    nombre: 'Nido para pájaros', modelo: modeloNido, montaje: montajeNido, cat: 'jardin', nivel: 1,
+    defaults: { alto: 250, agujero: 32, tg: 22, tc: 145 },
+    hint: 'Caja nido hecha con una sola tabla, con tejado desmontable para limpiarla.',
+    fields: [['t', 'Nido (mm)'], ['alto', 'Alto'], ['agujero', 'Diámetro del agujero'], ['t', 'Tabla (mm)'], ['tg', 'Grosor'], ['tc', 'Ancho']],
+    campos: { tabla: ['tg', 'tc'] },
+  },
+  escalonada: {
+    nombre: 'Jardinera escalonada', modelo: modeloEscalonada, montaje: montajeEscalonada, cat: 'jardin', nivel: 2,
+    defaults: { ancho: 800, fondoCaja: 250, niveles: 3, sube: 300, filas: 2, tg: 22, tc: 100, pg: 40, pc: 40 },
+    hint: 'Tres cajas de tablas en escalera, cada una más alta y más atrás: huerto de aromáticas para balcón.',
+    fields: [['t', 'Jardinera (mm)'], ['ancho', 'Ancho'], ['fondoCaja', 'Fondo de cada caja'], ['niveles', 'Niveles'], ['sube', 'Altura entre niveles'], ['filas', 'Tablas de alto por caja'], ['t', 'Madera (mm)'], ['tg', 'Tabla: grosor'], ['tc', 'Tabla: ancho'], ['pg', 'Pata: grosor'], ['pc', 'Pata: canto']],
+    campos: { tabla: ['tg', 'tc'], poste: ['pg', 'pc'] },
+  },
+  mesaInfantil: {
+    nombre: 'Mesa infantil', modelo: modeloMesaCentro, montaje: montajeMesaCentro, cat: 'ninos', nivel: 1,
+    defaults: { largo: 700, ancho: 500, alto: 500, vuelo: 25, pata: 57, faldG: 22, faldC: 70, balda: 'no', alturaBalda: 150, tapaMat: 'Contrachapado', tapaG: 18, baldaMat: 'Contrachapado', baldaG: 15 },
+    hint: 'Mesa baja para dibujar y jugar: unos 50 cm de alto para sillas de 30 cm.',
+    fields: PLANTILLAS_MODELO.mesaCentro.fields, campos: PLANTILLAS_MODELO.mesaCentro.campos,
+  },
+  silla: {
+    nombre: 'Silla infantil', modelo: modeloSilla, montaje: montajeSilla, cat: 'ninos', nivel: 2,
+    defaults: { asiento: 300, alto: 300, altoRespaldo: 250, pata: 40, faldG: 20, faldC: 60, asientoMat: 'Contrachapado', asientoG: 15 },
+    hint: 'Silla pequeña de listón con asiento de tablero y respaldo de dos listones.',
+    fields: [['t', 'Silla (mm)'], ['asiento', 'Lado del asiento'], ['alto', 'Alto del asiento'], ['altoRespaldo', 'Alto del respaldo sobre el asiento'], ['t', 'Madera (mm)'], ['pata', 'Pata (cuadrada)'], ['faldG', 'Faldón: grosor'], ['faldC', 'Faldón: canto'], ['t', 'Asiento'], ['asientoMat', 'Material', 'txt'], ['asientoG', 'Grosor (mm)']],
+    campos: { pata: ['pata'], fald: ['faldG', 'faldC'], asiento: ['asientoMat', 'asientoG'] },
+  },
+  torre: {
+    nombre: 'Torre de aprendizaje', modelo: modeloTorre, montaje: montajeTorre, cat: 'ninos', nivel: 3,
+    defaults: { ancho: 450, fondo: 500, alto: 950, plataforma: 450, escalon: 220, grosor: 18, mat: 'Contrachapado', lg: 22, lc: 100 },
+    hint: 'Plataforma con barandillas para que los peques lleguen a la encimera de la cocina sin peligro.',
+    fields: [['t', 'Torre (mm)'], ['ancho', 'Ancho'], ['fondo', 'Fondo'], ['alto', 'Alto total'], ['plataforma', 'Alto de la plataforma'], ['escalon', 'Alto del escalón'], ['t', 'Tablero'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)'], ['t', 'Barandillas (mm)'], ['lg', 'Grosor'], ['lc', 'Canto']],
+    campos: { tab: ['mat', 'grosor'], list: ['lg', 'lc'] },
+  },
+  caseta: {
+    nombre: 'Caseta de perro', modelo: modeloCaseta, montaje: montajeCaseta, cat: 'ninos', nivel: 2,
+    defaults: { ancho: 700, fondo: 900, alto: 650, puerta: 300, altoPuerta: 450, grosor: 15, mat: 'Contrachapado fenólico' },
+    hint: 'Caseta de tablero sobre rastreles, con hueco de puerta y tejado con vuelo.',
+    fields: [['t', 'Caseta (mm)'], ['ancho', 'Ancho'], ['fondo', 'Fondo'], ['alto', 'Alto de las paredes'], ['puerta', 'Ancho de la puerta'], ['altoPuerta', 'Alto de la puerta'], ['t', 'Tablero'], ['mat', 'Material', 'txt'], ['grosor', 'Grosor (mm)']],
+    campos: { tab: ['mat', 'grosor'] },
+  },
+  comedero: {
+    nombre: 'Comedero elevado', modelo: modeloMesaCentro, montaje: montajeMesaCentro, cat: 'ninos', nivel: 1,
+    defaults: { largo: 450, ancho: 250, alto: 200, vuelo: 15, pata: 40, faldG: 20, faldC: 60, balda: 'no', alturaBalda: 80, tapaMat: 'Contrachapado', tapaG: 18, baldaMat: 'Contrachapado', baldaG: 15 },
+    hint: 'Mesita baja para los cuencos del perro o el gato: haz dos agujeros en la tapa con la caladora a la medida de los cuencos.',
+    fields: PLANTILLAS_MODELO.mesaCentro.fields, campos: PLANTILLAS_MODELO.mesaCentro.campos,
+  },
+};
+Object.values(MAS_PLANTILLAS).forEach(T => { T.build = (t) => piezasDeModelo(T.modelo(t)); T.vistas = vistasDeModelo(T.modelo); });
+Object.assign(PLANTILLAS_MODELO, MAS_PLANTILLAS);
 
 const TEMPLATES = {
   banco: {
@@ -3042,7 +3536,14 @@ $('#proj-name').addEventListener('input', e => { state.nombre = e.target.value; 
 // Plantillas para elegir al crear un proyecto: a pantalla completa, por categorías y dificultad, con miniatura 3D y la elegida en grande.
 const CATS = [['taller', 'Taller y garaje', 't-pino'], ['casa', 'Casa', 't-roble'], ['almacenaje', 'Almacenaje', 't-pizarra'], ['jardin', 'Jardín y exterior', 't-salvia'], ['ninos', 'Niños y mascotas', 't-gris']];
 const NIVELES = { 1: 'Fácil', 2: 'Media', 3: 'Avanzada' };
-const NP = { tipo: 'banco', minis: {}, nivel: 0, q: '' };
+const NP_KEY = 'despiece-nuevo-v1';
+const NP = { tipo: 'banco', minis: {}, nivel: 0, q: '', plegadas: (() => { try { const x = JSON.parse(localStorage.getItem(NP_KEY)); return Array.isArray(x && x.plegadas) ? x.plegadas : []; } catch (e) { return []; } })() };
+// Plegar o desplegar una categoría se recuerda (salvo mientras se busca, que se abren todas).
+$('#np-grid').addEventListener('toggle', (e) => {
+  const d = e.target; if (!d.matches || !d.matches('details.np-cat') || NP.q.trim()) return;
+  const c = d.dataset.cat; NP.plegadas = NP.plegadas.filter(x => x !== c); if (!d.open) NP.plegadas.push(c);
+  try { localStorage.setItem(NP_KEY, JSON.stringify({ plegadas: NP.plegadas })); } catch (er) {}
+}, true);
 const npNombre = (k) => TEMPLATES[k] ? TEMPLATES[k].nombre : 'Sin plantilla';
 const npDefaults = (k) => ({ ...TEMPLATES[k].defaults });
 const sinAcento = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -3066,9 +3567,10 @@ function renderNpGrid() {
   };
   const secs = CATS.map(([c, nombre, tinta]) => {
     const ks = Object.keys(TEMPLATES).filter(k => TEMPLATES[k].cat === c && cuadra(k)).sort((a, b) => TEMPLATES[a].nivel - TEMPLATES[b].nivel);
-    return ks.length ? `<section class="np-cat ${tinta}"><h3>${nombre} <small>${ks.length}</small></h3><div class="np-grid">${ks.map(npTarjeta).join('')}</div></section>` : '';
+    const abierta = q || !NP.plegadas.includes(c);
+    return ks.length ? `<details class="np-cat ${tinta}" data-cat="${c}"${abierta ? ' open' : ''}><summary><h3>${nombre} <small>${ks.length}</small></h3></summary><div class="np-grid">${ks.map(npTarjeta).join('')}</div></details>` : '';
   });
-  if (cuadra(LIBRE) && !NP.nivel) secs.push(`<section class="np-cat t-gris"><h3>Desde cero</h3><div class="np-grid">${npTarjeta(LIBRE)}</div></section>`);
+  if (cuadra(LIBRE) && !NP.nivel) secs.push(`<details class="np-cat t-gris" data-cat="libre"${q || !NP.plegadas.includes('libre') ? ' open' : ''}><summary><h3>Desde cero</h3></summary><div class="np-grid">${npTarjeta(LIBRE)}</div></details>`);
   $('#np-grid').innerHTML = secs.join('') || '<p class="np-vacio">No hay plantillas con ese nombre. Prueba otra palabra, o descríbelo abajo y que Claude prepare el proyecto.</p>';
 }
 const npOps = () => [...document.querySelectorAll('#np-grid .np-op')];
