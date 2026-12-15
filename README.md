@@ -2,14 +2,14 @@
 
 App web para sacar el despiece de un mueble, el plan de cortes, los planos de cada pieza con sus medidas, cantos y veta (y del mueble montado, de frente y de lado), los pasos de montaje, las uniones (tornillo, clavo, espiga con cola o galleta con cola, para todo el proyecto o unión por unión) con la ferretería y la cola que hacen falta, la lista para la tienda y el coste. La «Hoja de taller» lo imprime todo o lo guarda en PDF. 
 
-Cada lunes llega un recordatorio por Telegram con las fichas de Obramat, Leroy Merlin y Brico Depôt y su último precio, para revisarlos a mano.
+El primer lunes de cada mes llega un recordatorio por Telegram con las fichas de Obramat, Leroy Merlin y Brico Depôt y su último precio, para revisarlos a mano.
 
 - `index.html`: la app. Se publica con GitHub Pages y lee `prices.json`.
 - `sw.js`, `manifest.webmanifest` e `icons/`: para instalarla y usarla sin conexión. Si añades archivos que la app necesita, ponlos en la lista de `sw.js` y sube su `VERSION`.
 - `vendor/`: three.js (licencia MIT), para la vista 3D.
 - `prices.json`: los productos de cada tienda con su precio y la fecha en que se revisó.
 - `scripts/recordatorio_precios.py`: manda por Telegram la lista de fichas con su precio y su enlace.
-- `.github/workflows/precios.yml`: lo ejecuta cada lunes. También puedes lanzarlo a mano.
+- `.github/workflows/precios.yml`: lo ejecuta los lunes y solo avisa el primero del mes. También puedes lanzarlo a mano.
 
 Además:
 
@@ -27,7 +27,7 @@ Además:
 - **Diario del proyecto**: notas, fotos, gasto real y horas, comparados con lo previsto.
 - **Calendario**: reparte el trabajo en tus días de taller desde la fecha que elijas, marca las sesiones hechas, dice arriba qué toca hoy y lo exporta al calendario del móvil (.ics).
 - **Manos libres** en el modo taller: lee en voz alta el siguiente corte o paso; en Chrome de Android entiende «hecho», «repite», «atrás» y «para».
-- **Historial de precios**: cada cambio de precio en `prices.json` se apunta en su `historial` (lo hace `.github/workflows/historial-precios.yml` con `scripts/historial_precios.py`) y, si ha bajado, llega un aviso por Telegram. El recordatorio de los lunes también enseña lo que ha bajado en el último mes.
+- **Historial de precios**: cada cambio de precio en `prices.json` se apunta en su `historial` (lo hace `.github/workflows/historial-precios.yml` con `scripts/historial_precios.py`) y, si ha bajado, llega un aviso por Telegram. El recordatorio mensual también enseña lo que ha bajado en el último mes.
 - **Instalable y sin conexión**: desde el móvil, «Instalar en el móvil» (en iPhone, Compartir → Añadir a pantalla de inicio). Funciona en el taller sin cobertura con los últimos precios que descargó.
 
 Plantillas: banco de trabajo, estantería, mesa, cajonera, armario con puertas, estantería de garaje, taburete y caja de almacenaje. También puedes describir el mueble (o hacerle una foto) y pedírselo a Claude: en «+ Nuevo», «Copiar instrucciones» prepara el mensaje para pegarlo en claude.ai y la respuesta se pega de vuelta para crear el proyecto. No hace falta clave de API.
@@ -52,8 +52,13 @@ En `prices.json`, cada material (`pata`, `trav`, `tapa`, `balda`, `rueda`, `mela
 
 ## Revisar los precios
 
-Las tres tiendas bloquean las consultas automáticas (Obramat y Leroy Merlin con DataDome, Brico Depôt con Cloudflare), incluso desde una conexión doméstica, así que los precios se revisan a mano. Cuando llegue el recordatorio:
+Las tres tiendas bloquean las consultas automáticas (Obramat y Leroy Merlin con DataDome, Brico Depôt con Cloudflare), incluso desde una conexión doméstica, así que los precios se revisan a mano, una vez al mes. El recordatorio de Telegram llega el primer lunes de cada mes (desde *Actions → Recordatorio de precios → Run workflow* se puede lanzar cuando quieras). Cuando llegue:
 
-1. Abre las fichas del mensaje. Las marcadas con ⏳ llevan más de 30 días sin revisar.
+- Lo más rápido: pide a Claude en el proyecto «actualiza los precios»; los revisa con el navegador de la app de Claude y cambia `prices.json`.
+1. Si lo haces tú, abre las fichas del mensaje. Las marcadas con ⏳ llevan más de 30 días sin revisar.
 2. Si un precio ha cambiado, pulsa «Editar prices.json» en el mensaje y cambia `precio`. Si quieres que la app enseñe si ha subido o bajado, copia el precio viejo en `precio_anterior`.
 3. Pon la fecha de hoy en `comprobado` de esa ficha y en `actualizado` arriba del todo, y guarda (*Commit changes*). La app usa los precios nuevos en cuanto se publica.
+
+### Precios en la app
+
+Cada producto enseña «aprox.» y la fecha en que se miró su precio (en naranja si hace más de 45 días). Con «✎ corregir» se pone el precio que ves en tu tienda: se guarda en ese navegador (`localStorage`, clave `despiece-precios-propios-v1`), se usa en todos los proyectos en lugar del de la lista y va en la «Copia de todos». «Usar el de la lista» lo quita. La app descarga `prices.json` al abrirse, así que una lista nueva llega sin tocar el código.

@@ -2,7 +2,8 @@ name: Recordatorio de precios
 
 on:
   schedule:
-    # Lunes a las 06:23 UTC (07:23 en Madrid en invierno, 08:23 en verano)
+    # Cada lunes a las 06:23 UTC (07:23 en Madrid en invierno, 08:23 en verano); el aviso solo sale
+    # el primer lunes del mes (ver «Mandar recordatorio»). Desde Actions se puede lanzar a mano cuando quieras.
     - cron: "23 6 * * 1"
   workflow_dispatch: {}
 
@@ -20,14 +21,27 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: ¿Toca este mes?
+        id: toca
+        # Una vez al mes: el primer lunes (día 1 a 7). Lanzado a mano, siempre.
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%-d)" -le 7 ]; then
+            echo "si=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "No es el primer lunes del mes: no se manda el aviso."
+          fi
+
       - uses: actions/setup-python@v6
+        if: steps.toca.outputs.si == '1'
         with:
           python-version: "3.12"
 
       - name: Instalar dependencias
+        if: steps.toca.outputs.si == '1'
         run: pip install requests==2.32.3
 
       - name: Mandar recordatorio
+        if: steps.toca.outputs.si == '1'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

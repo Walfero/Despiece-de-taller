@@ -1,4 +1,4 @@
-"""Recordatorio semanal para revisar a mano los precios de prices.json.
+"""Recordatorio mensual (primer lunes del mes) para revisar a mano los precios de prices.json.
 
 Las webs de Obramat, Leroy Merlin y Brico Depôt bloquean las consultas automáticas
 (DataDome y Cloudflare piden un navegador real), así que el precio no se puede leer
@@ -46,7 +46,7 @@ def antiguo(iso: str | None, hoy: dt.date) -> bool:
 
 def mensaje(data: dict, hoy: dt.date) -> str:
     partes = [
-        "<b>Precios del taller: revisión semanal</b>",
+        "<b>Precios del taller: revisión del mes</b>",
         f"Última actualización de prices.json: {fecha(data.get('actualizado'))}",
     ]
     bajadas = []
@@ -68,7 +68,9 @@ def mensaje(data: dict, hoy: dt.date) -> str:
     partes += [
         "",
         f"⏳ = revisado hace más de {DIAS_ANTIGUO} días.",
-        "Si alguno ha cambiado, pon el precio nuevo en prices.json (y la fecha en «comprobado» y «actualizado»).",
+        "Lo más rápido: escribe a Claude en el proyecto «actualiza los precios» y los revisa con tu navegador.",
+        "O a mano: si alguno ha cambiado, pon el precio nuevo en prices.json (y la fecha en «comprobado» y «actualizado»).",
+        "La app descarga la lista nueva al abrirse; los precios que hayas corregido en tu móvil siguen mandando.",
     ]
     if edit := os.environ.get("EDIT_URL"):
         partes.append(f'<a href="{escape(edit, quote=True)}">Editar prices.json</a>')
