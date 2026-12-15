@@ -120,6 +120,17 @@ pre.shop { margin: 0; white-space: pre-wrap; font: 13px/1.55 var(--font-mono); b
 .f-store { grid-column: 1 / -1; min-width: 0; }
 .f-name select + input { margin-top: 4px; }
 .hint.warn { color: var(--accent); margin-top: 4px; }
+.pmeta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.pmeta.viejo { color: var(--accent); }
+.pmeta.propio { color: var(--ok, var(--ink)); font-weight: 600; }
+.pmeta button.enlace { font-weight: 600; }
+#precio-dlg { border: 1px solid var(--line); border-radius: 10px; padding: 18px; max-width: min(420px, 92vw); background: var(--surface); color: var(--ink); }
+#precio-dlg::backdrop { background: rgb(0 0 0 / .35); }
+#precio-dlg h3 { margin: 0 0 8px; }
+#precio-dlg p { margin: 0 0 8px; }
+#precio-dlg input { width: 100%; font-size: 18px; padding: 8px; margin: 4px 0 8px; box-sizing: border-box; }
+.pd-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+@media print { .pmeta button, #precio-dlg { display: none !important; } }
 table.prev a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 2px; }
 .fieldset-title { grid-column: 1 / -1; font: 600 13px/1.2 var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
 table.prev { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -911,6 +922,75 @@ let CATALOGO = {
     { tienda: 'Leroy Merlin', producto: 'Papel de lija Dexter, grano 180 (23×28 cm)', grano: 180, ud: 1, precio: 0.52, url: 'https://www.leroymerlin.es/productos/papel-de-lija-dexter-con-grano-de-180-81897186.html', nota: 'Precio de una copia de octubre: confírmalo en la ficha.' },
   ],
 };
+/* Precios propios: el que ves en tu tienda manda sobre el de la lista (prices.json). Se guardan en este navegador. */
+const PP_KEY = 'despiece-precios-propios-v1';
+const PRECIO_VIEJO_DIAS = 45;
+let PRECIOS_PROPIOS = {};
+try { const x = JSON.parse(localStorage.getItem(PP_KEY) || '{}'); if (x && typeof x === 'object') PRECIOS_PROPIOS = x; } catch (e) {}
+const guardarPreciosPropios = () => { try { localStorage.setItem(PP_KEY, JSON.stringify(PRECIOS_PROPIOS)); } catch (e) {} };
+const clavePrecio = (o) => o.id || (o.tienda + '|' + o.producto);
+const hoyPrecio = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const fechaPrecio = (iso) => { const d = new Date(String(iso) + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const diasPrecio = (iso) => { const d = new Date(String(iso) + 'T12:00:00'); return isNaN(d) ? Infinity : (Date.now() - d) / 864e5; };
+// Guarda el precio de la lista aparte (precioLista) y pone en «precio» el tuyo si lo has corregido.
+function aplicarPreciosPropios() {
+  Object.values(CATALOGO).forEach(l => (l || []).forEach(o => {
+    if (o.precioLista == null) o.precioLista = o.precio;
+    const pp = PRECIOS_PROPIOS[clavePrecio(o)];
+    const ok = pp && Number.isFinite(Number(pp.precio)) && Number(pp.precio) >= 0;
+    o.precio = ok ? Number(pp.precio) : o.precioLista;
+    o.propio = ok ? String(pp.fecha || '') : null;
+  }));
+}
+aplicarPreciosPropios();
+// Línea bajo cada producto: «aprox. · visto el 17 nov 2026 · ✎ corregir» o «Tu precio, 15 dic 2026 · ✎ corregir».
+function precioMetaHTML(o) {
+  if (!o || !o.url) return '';
+  const b = `<button type="button" class="enlace" data-corregir="${esc(clavePrecio(o))}" aria-label="Corregir el precio de ${esc(o.producto)}">✎ corregir</button>`;
+  if (o.propio) return `<div class="pmeta propio">Tu precio${o.propio ? ', ' + fechaPrecio(o.propio) : ''} (lista: ${eurTxt(o.precioLista)}) · ${b}</div>`;
+  const f = o.comprobado, viejo = !f || diasPrecio(f) > PRECIO_VIEJO_DIAS;
+  return `<div class="pmeta${viejo ? ' viejo' : ''}">aprox. · ${f ? 'visto el ' + fechaPrecio(f) : 'lista del ' + PRECIOS_FECHA}${viejo && f ? ' (hace tiempo)' : ''} · ${b}</div>`;
+}
+function ofertaPorClave(k) {
+  for (const l of Object.values(CATALOGO)) for (const o of (l || [])) if (clavePrecio(o) === k) return o;
+  return null;
+}
+function corregirPrecio(k) {
+  const o = ofertaPorClave(k); if (!o) return;
+  let dlg = document.getElementById('precio-dlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog'); dlg.id = 'precio-dlg';
+    dlg.innerHTML = `<form method="dialog">
+      <h3>Corregir precio</h3>
+      <p id="pd-prod"></p>
+      <p class="hint" id="pd-lista"></p>
+      <label class="small" for="pd-precio">Precio que ves en tu tienda (€)</label>
+      <input id="pd-precio" type="number" min="0" step="0.01" inputmode="decimal">
+      <p class="hint">Se guarda en este navegador y se usa en todos tus proyectos, en lugar del de la lista.</p>
+      <div class="pd-botones"><button value="guardar" class="primary">Guardar</button><button value="lista" id="pd-volver">Usar el de la lista</button><button value="cancelar" formnovalidate>Cancelar</button></div>
+    </form>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', () => {
+      const key = dlg.dataset.clave, v = dlg.returnValue;
+      if (v === 'guardar') {
+        const p = parseFloat(String($('#pd-precio').value).replace(',', '.'));
+        if (!Number.isFinite(p) || p < 0) return;
+        const o2 = ofertaPorClave(key);
+        if (o2 && Math.abs(p - o2.precioLista) < 0.005) delete PRECIOS_PROPIOS[key];
+        else PRECIOS_PROPIOS[key] = { precio: Math.round(p * 100) / 100, fecha: hoyPrecio() };
+      } else if (v === 'lista') delete PRECIOS_PROPIOS[key];
+      else return;
+      guardarPreciosPropios(); aplicarPreciosPropios(); renderMats(); compute();
+    });
+  }
+  dlg.dataset.clave = k; dlg.returnValue = '';
+  dlg.querySelector('#pd-prod').innerHTML = fichaHTML(o, `${esc(o.tienda)} · ${esc(o.producto)}`);
+  dlg.querySelector('#pd-lista').textContent = `En la lista: ${eurTxt(o.precioLista)}${o.comprobado ? ', visto el ' + fechaPrecio(o.comprobado) : ''}.` + (o.propio ? ` El tuyo: ${eurTxt(o.precio)}.` : '');
+  dlg.querySelector('#pd-volver').hidden = !o.propio;
+  const inp = dlg.querySelector('#pd-precio'); inp.value = o.precio.toFixed(2);
+  dlg.showModal(); inp.focus(); inp.select();
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-corregir]'); if (b) { e.preventDefault(); corregirPrecio(b.dataset.corregir); } });
 // Papel de un material en el catálogo de precios, deducido de su nombre (p. ej. «Melamina blanca 16 mm», «DM 3 mm», «Pino 45×70»).
 function rolPorNombre(nombre) {
   const n = String(nombre || '').toLowerCase();
@@ -1075,7 +1155,7 @@ function tiendaSelect(m) {
   const aviso = o ? (o.aviso && !coincide(m, o) ? o.aviso : (!coincide(m, o) ? `Ese producto no es de ${med}: cambia la medida en la plantilla o elige otro.` : ''))
     : (!of.length && m.oferta !== 'manual' ? `No tengo precio de ${med} en ninguna tienda: escribe el precio a mano o elige otra medida.` : '');
   return `<div class="f-store"><label class="small" for="ms-${m.id}">Tienda</label><select id="ms-${m.id}" data-f="oferta">${opts.join('')}</select>
-    ${aviso ? `<p class="hint warn">${esc(aviso)}</p>` : ''}</div>`;
+    ${o ? precioMetaHTML(o) : ''}${aviso ? `<p class="hint warn">${esc(aviso)}</p>` : ''}</div>`;
 }
 
 // Material: desplegable con la lista del catálogo; «Otro» deja escribir el nombre.
@@ -1370,7 +1450,7 @@ function compute() {
   shopText = shop.join('\n');
   $('#shop').textContent = shopText;
   const shown = compras.filter(c => c.n > 0 && c.m.tipo !== 'unidad');
-  const enlace = (o, p) => `${fichaHTML(o, `${p ? p + ' × ' : ''}${esc(o.tienda)} · ${esc(o.producto)}`)}${o.nota ? `<div class="hint">${esc(o.nota)}</div>` : ''}`;
+  const enlace = (o, p) => `${fichaHTML(o, `${p ? p + ' × ' : ''}${esc(o.tienda)} · ${esc(o.producto)}`)}${precioMetaHTML(o)}${o.nota ? `<div class="hint">${esc(o.nota)}</div>` : ''}`;
   const yaTengo = (k, on) => `<label class="tengo"><input type="checkbox" data-tengo="${esc(k)}" ${on ? 'checked' : ''}> Ya lo tengo</label>`;
   const fila = (nombre, k, on, prod, ud, total) => `<tr${on ? ' class="tengo-si"' : ''}><td>${esc(nombre)}${yaTengo(k, on)}</td><td>${on ? '<span class="hint">Ya lo tienes en el taller</span>' : prod}</td><td class="n">${on ? '' : ud}</td><td class="n">${on ? '—' : total}</td></tr>`;
   const sinPrecio = '<span class="hint">Sin precio en el catálogo</span>';
@@ -1378,8 +1458,8 @@ function compute() {
   const ferrFilas = ferr.map(x => fila(x.tipo === 'cola' ? 'Cola' : NOMBRE_FERR[x.tipo] + ' ' + x.medida, x.clave, x.tengo, x.pack ? enlace(x.pack.o) : sinPrecio, x.pack ? `${x.pack.p} × ${eurTxt(x.pack.o.precio)}` : '', x.pack ? eurTxt(x.pack.coste) : '—')).join('');
   const acFilas = (acab ? acab.lineas : []).map(x => fila(x.nombre.split(':')[0], x.clave, x.tengo, x.pack ? enlace(x.pack.o) : sinPrecio, x.pack ? `${x.pack.p} × ${eurTxt(x.pack.o.precio)}` : '', x.pack ? eurTxt(x.pack.coste) : '—')).join('');
   $('#buy').innerHTML = shown.length || uniFilas || ferrFilas || acFilas ? `<table class="prev"><thead><tr><th>Material</th><th>Tienda y producto</th><th style="text-align:right">Ud.</th><th style="text-align:right">Total</th></tr></thead><tbody>` +
-    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td>${fichaHTML(c.of, `${esc(c.of.tienda)} · ${esc(c.of.producto)}`)}${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + uniFilas + ferrFilas + acFilas +
-    `</tbody></table><p class="hint">Precios revisados a mano en las webs de las tiendas (última vez: ${PRECIOS_FECHA}), con IVA. Pueden variar según la tienda; confírmalos antes de comprar.</p>` : '<p class="hint">Ningún material tiene tienda asignada.</p>';
+    shown.map(c => `<tr><td>${esc(c.m.nombre)}</td><td>${fichaHTML(c.of, `${esc(c.of.tienda)} · ${esc(c.of.producto)}`)}${precioMetaHTML(c.of)}${c.of.precio_anterior ? `<div class="hint">Antes ${eurTxt(c.of.precio_anterior)} ${c.of.precio < c.of.precio_anterior ? '· ha bajado' : '· ha subido'}</div>` : ''}${c.of.estado && c.of.estado.startsWith('fallo') ? `<div class="hint warn">No se pudo comprobar la última vez; el precio puede estar desactualizado.</div>` : ''}${c.of.nota ? `<div class="hint">${esc(c.of.nota)}</div>` : ''}${c.of.aviso ? `<div class="hint warn">${esc(c.of.aviso)}</div>` : ''}</td><td class="n">${c.n} × ${eurTxt(c.of.precio)}</td><td class="n">${eurTxt(c.n * c.of.precio)}</td></tr>`).join('') + uniFilas + ferrFilas + acFilas +
+    `</tbody></table><p class="hint">Precios aproximados, con IVA, revisados a mano en las webs de las tiendas (lista del ${PRECIOS_FECHA}). Cambian según la tienda y la provincia: si en la tuya es otro, pulsa «✎ corregir» y la app usará el tuyo.</p>` : '<p class="hint">Ningún material tiene tienda asignada.</p>';
   $('#plans').innerHTML = plans || '<p class="hint">Añade piezas para ver los planos de corte.</p>';
   costeProyecto = { cost, priced, anyCost };
   const tiempo = tiempoDe(mont, acab);
@@ -1389,7 +1469,7 @@ function compute() {
     [fmt(nPieces), 'piezas a cortar'],
     [fmt(nBars), nBars === 1 ? 'barra' : 'barras'],
     [fmt(nSheets), nSheets === 1 ? 'tablero' : 'tableros'],
-    [anyCost ? eur(cost) + (priced ? '' : '*') : '—', anyCost && !priced ? 'coste (*faltan precios)' : 'coste estimado'],
+    [anyCost ? eur(cost) + (priced ? '' : '*') : '—', anyCost && !priced ? 'coste aprox. (*faltan precios)' : 'coste aprox.'],
     ...(tiempo.min > 0 ? [[`≈ ${horasTxt(tiempo.min)}`, `de trabajo · ${tiempo.sesiones.length} ${tiempo.sesiones.length === 1 ? 'sesión' : 'sesiones'}`]] : []),
   ].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
   ultimoCorte = corte; renderRetalesResumen(); renderAcabado(); renderComparar(); renderAhorro(tiempo); renderTiempo(tiempo); renderCarga();
@@ -3813,7 +3893,7 @@ const nombreArchivo = (n) => (String(n || 'proyecto').normalize('NFD').replace(/
 const avisoArchivo = (t) => { $('#io-msg').textContent = t; setTimeout(() => { if ($('#io-msg').textContent === t) $('#io-msg').textContent = ''; }, 5000); };
 
 $('#exp-uno').addEventListener('click', () => descargar(`despiece-${nombreArchivo(state.nombre)}.json`, { app: 'despiece-taller', version: 2, proyecto: state }));
-$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list, retales: retalesTaller(), tengo: tengoTaller(), sesion: sesionTaller(), herramientas: herrTaller() }));
+$('#exp-todo').addEventListener('click', () => descargar(`despiece-copia-${new Date().toISOString().slice(0, 10)}.json`, { app: 'despiece-taller', version: 2, list: store.list, retales: retalesTaller(), tengo: tengoTaller(), sesion: sesionTaller(), herramientas: herrTaller(), precios: PRECIOS_PROPIOS }));
 $('#imp-btn').addEventListener('click', () => $('#imp-file').click());
 $('#imp-file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -3825,6 +3905,10 @@ $('#imp-file').addEventListener('change', async (e) => {
   if (ret.length) retalesTaller().push(...ret);
   if (d.tengo && typeof d.tengo === 'object') Object.keys(d.tengo).slice(0, 300).forEach(k => { if (/^[fua]\|/.test(k) && k.length <= 160 && d.tengo[k]) tengoTaller()[k] = 1; });
   if (d.herramientas && typeof d.herramientas === 'object') Object.keys(d.herramientas).slice(0, 200).forEach(k => { if (/^[a-z0-9.]{1,40}$/i.test(k) && d.herramientas[k]) herrTaller()[k] = String(typeof d.herramientas[k] === 'string' ? d.herramientas[k] : k).slice(0, 120); });
+  if (d.precios && typeof d.precios === 'object') {
+    Object.keys(d.precios).slice(0, 500).forEach(k => { const x = d.precios[k], p = Number(x && x.precio); if (k.length <= 200 && Number.isFinite(p) && p >= 0 && p < 1e5) PRECIOS_PROPIOS[k] = { precio: Math.round(p * 100) / 100, fecha: /^\d{4}-\d{2}-\d{2}$/.test(String(x.fecha)) ? String(x.fecha) : '' }; });
+    guardarPreciosPropios(); aplicarPreciosPropios(); renderMats();
+  }
   store.list.push(...nuevos); openProject(nuevos[0].id);
   avisoArchivo(nuevos.length === 1 ? `Añadido «${nuevos[0].nombre}».` : `Añadidos ${nuevos.length} proyectos; tus proyectos de antes siguen ahí.`);
 });
@@ -5326,8 +5410,9 @@ $('#diario').addEventListener('click', (e) => {
 // prices.json guarda en cada producto «historial»: [[fecha, precio], …]. Lo rellena la acción de GitHub al cambiar un precio.
 function historialDe(o) {
   const h = Array.isArray(o && o.historial) ? o.historial.filter(x => Array.isArray(x) && x.length >= 2 && num(x[1]) >= 0).map(x => [String(x[0]), num(x[1])]) : [];
-  if (!h.length && o) { if (o.precio_anterior != null) h.push(['', num(o.precio_anterior)]); h.push([o.comprobado || '', num(o.precio)]); }
-  if (h.length && Math.abs(h[h.length - 1][1] - num(o.precio)) > 0.001) h.push([o.comprobado || '', num(o.precio)]);
+  const pl = o ? num(o.precioLista ?? o.precio) : 0;
+  if (!h.length && o) { if (o.precio_anterior != null) h.push(['', num(o.precio_anterior)]); h.push([o.comprobado || '', pl]); }
+  if (h.length && Math.abs(h[h.length - 1][1] - pl) > 0.001) h.push([o.comprobado || '', pl]);
   return h;
 }
 const fechaMes = (iso) => { const f = deISO(iso); return f ? f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : 'antes'; };
@@ -5517,7 +5602,7 @@ fetch('prices.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(d => {
     if (!d || !d.productos) return;
-    CATALOGO = d.productos;
+    CATALOGO = d.productos; aplicarPreciosPropios();
     if (d.actualizado) {
       const f = new Date(d.actualizado + 'T12:00:00');
       PRECIOS_FECHA = isNaN(f) ? d.actualizado : f.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
